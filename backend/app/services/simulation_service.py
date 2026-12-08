@@ -40,6 +40,11 @@ def build_prompt(event_text: str, precedents: str) -> str:
       a figure for the current event.
     - Do not put figures in text fields unless the evidence states them.
     - If important information is missing, say so in executive_summary.
+    - location is the place where the current event happens, not a destination or
+      the base of a company. Use the most specific place that the event text names.
+      Its coordinates are the approximate centre of that place (for a strait or a
+      sea, a point on the water). They are the only figures that you may take from
+      general knowledge. Return null for location if the text names no place.
     - Set owner to null when no responsible party can be identified.
 
     Scores (your own judgement, integers from 0 to 100):
@@ -52,6 +57,11 @@ def build_prompt(event_text: str, precedents: str) -> str:
     Return ONLY valid JSON, without markdown, in this schema:
 
     {{
+        "location": {{
+            "name": "<text>",
+            "latitude": <decimal degrees>,
+            "longitude": <decimal degrees>
+        }} or null,
         "risk_score": <integer>,
         "executive_summary": "<text>",
         "recommended_strategy": {{

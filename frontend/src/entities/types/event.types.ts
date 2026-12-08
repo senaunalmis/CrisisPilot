@@ -1,6 +1,11 @@
+export interface EventLocation {
+  name: string
+  latitude: number
+  longitude: number
+}
+
 export interface Event {
   id: string
-  regionId: string
   zoneName: string
   /** null when the analysis has no risk score (records created before it existed) */
   riskScore: number | null
@@ -11,7 +16,10 @@ export interface Event {
   description?: string
   source?: string
   sourceUrl?: string
-  region?: string
+  /** Place name, or "Unknown" */
+  region: string
+  /** null when the text names no place (or the record is older than this field) */
+  location: EventLocation | null
   analysis?: {
     crisis_level?: string
     executive_summary?: string

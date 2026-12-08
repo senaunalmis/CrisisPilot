@@ -128,8 +128,8 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
             <div className="text-data-metric text-right text-on-surface">{getStatusLabel(selectedEvent.status)}</div>
           </div>
           <div className="bg-surface-container border border-outline-variant p-2 rounded col-span-2">
-            <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">REGION ID</div>
-            <div className="text-data-metric text-on-surface">{selectedEvent.regionId}</div>
+            <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">LOCATION</div>
+            <div className="text-data-metric text-on-surface">{selectedEvent.region}</div>
           </div>
         </div>
 

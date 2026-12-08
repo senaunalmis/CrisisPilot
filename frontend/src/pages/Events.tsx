@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useEvents } from '@/hooks/useEvents'
 import { useSelectedEvent } from '@/hooks/useSelectedEvent'
 import { LoadingState, ErrorState } from '@/shared/ui'
@@ -31,6 +32,23 @@ export const Events = () => {
   const [showToast, setShowToast] = useState(false)
   const [matchingTexts, setMatchingTexts] = useState<Set<string> | null>(null)
   
+  const handleEventOpen = useCallback(async (eventId: string) => {
+    try {
+      setSelectedEvent(await eventService.getEventById(eventId))
+    } catch {
+      setToastMessage('The analysis could not be opened.')
+      setShowToast(true)
+    }
+  }, [setSelectedEvent])
+
+  // The dashboard map links to /events?event=<id>
+  const [searchParams] = useSearchParams()
+  const linkedEventId = searchParams.get('event')
+
+  useEffect(() => {
+    if (linkedEventId) handleEventOpen(linkedEventId)
+  }, [linkedEventId, handleEventOpen])
+
   useEffect(() => {
     const searchEvents = async () => {
       if (!search.trim()) {
@@ -63,15 +81,6 @@ export const Events = () => {
   const events = matchingTexts
     ? allEvents.filter((event) => matchingTexts.has(event.description ?? ''))
     : allEvents
-
-  const handleEventOpen = async (eventId: string) => {
-    try {
-      setSelectedEvent(await eventService.getEventById(eventId))
-    } catch {
-      setToastMessage('The analysis could not be opened.')
-      setShowToast(true)
-    }
-  }
 
   const handleShare = () => {
     if (!selectedEvent) return

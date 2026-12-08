@@ -23,6 +23,7 @@ from app.services.dashboard_service import build_dashboard_metrics
 
 def valid_output(**changes) -> dict:
     output = {
+        "location": {"name": "Suez Canal", "latitude": 30.5, "longitude": 32.3},
         "risk_score": 85,
         "executive_summary": "Canal blocked.",
         "recommended_strategy": {"name": "Reroute", "reason": "Canal is closed."},
@@ -56,6 +57,10 @@ class ResponseAnalysisTest(unittest.TestCase):
         result = ResponseAnalysis.model_validate(valid_output()).model_dump()
         self.assertIsNone(result["supply_chain_impact"]["delay_days"])
 
+    def test_event_without_a_named_place_has_no_location(self):
+        result = ResponseAnalysis.model_validate(valid_output(location=None))
+        self.assertIsNone(result.location)
+
     def test_crisis_level_follows_risk_score(self):
         for score, level in [
             (0, "Low"), (29, "Low"), (30, "Medium"), (59, "Medium"),
@@ -73,6 +78,8 @@ class ResponseAnalysisTest(unittest.TestCase):
             {"supply_chain_impact": {}},
             {"supply_chain_impact": {"delay_days": "unknown", "cost_increase_percent": None}},
             {"executive_summary": ""},
+            {"location": {"name": "Suez", "latitude": 95, "longitude": 32}},
+            {"location": {"name": "Suez", "latitude": None, "longitude": None}},
         ]:
             with self.subTest(changes), self.assertRaises(ValidationError):
                 ResponseAnalysis.model_validate(valid_output(**changes))
@@ -142,6 +149,8 @@ class DashboardMetricsTest(unittest.TestCase):
         self.assertEqual(metrics["activeDisruptions"], 2)
         self.assertEqual(metrics["criticalAlerts"], 1)
         self.assertEqual(metrics["recentEscalations"][0]["level"], "Critical")
+        self.assertEqual(metrics["activeMissions"][0]["location"], "Suez Canal")
+        self.assertIsNone(metrics["activeMissions"][1]["location"])
         self.assertIsNone(metrics["activeMissions"][1]["risk"])
 
     def test_no_events_means_unknown_risk(self):

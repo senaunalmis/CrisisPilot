@@ -38,6 +38,7 @@ def build_dashboard_metrics(events: list[dict]) -> dict:
         "activeMissions": [
             {
                 "name": event.get("title") or event["event_text"],
+                "location": (analysis.get("location") or {}).get("name"),
                 "risk": analysis.get("risk_score"),
                 "projectedReduction": (
                     analysis.get("expected_outcome") or {}

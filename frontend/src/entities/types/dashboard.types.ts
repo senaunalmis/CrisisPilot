@@ -39,6 +39,7 @@ export interface RecentEscalation {
 
 export interface ActiveMission {
   name: string
+  location: string | null
   risk: number | null
   projectedReduction: number | null
 }

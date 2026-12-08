@@ -76,7 +76,7 @@ export const Dashboard = () => {
   const missions: Mission[] = metrics.activeMissions.map((mission, index) => ({
     id: `M-${String(index + 1).padStart(3, '0')}`,
     name: mission.name,
-    region: 'Global',
+    region: mission.location ?? 'Unknown',
     riskScore: mission.risk,
     projectedReduction: mission.projectedReduction,
     status: 'active' as const,

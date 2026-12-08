@@ -1,7 +1,10 @@
 import apiClient from './apiClient'
-import type { Event, EventFilters, EventListResponse } from '@/entities/types'
+import type { Event, EventLocation, EventFilters, EventListResponse } from '@/entities/types'
 
-type BackendAnalysis = NonNullable<Event['analysis']> & { risk_score?: number }
+type BackendAnalysis = NonNullable<Event['analysis']> & {
+  risk_score?: number
+  location?: EventLocation | null
+}
 
 // Backend event type
 interface BackendEvent {
@@ -47,7 +50,6 @@ const mapBackendEventToFrontend = (backendEvent: BackendEvent): Event => {
 
   return {
     id: backendEvent._id,
-    regionId: backendEvent._id.substring(0, 6),
     zoneName: backendEvent.title ?? backendEvent.event_text,
     description: backendEvent.event_text,
     source: backendEvent.source,
@@ -56,7 +58,8 @@ const mapBackendEventToFrontend = (backendEvent: BackendEvent): Event => {
     primaryThreatVector: analysis?.recommended_strategy?.name ?? 'Unknown',
     status,
     timestamp: backendEvent.created_at,
-    region: 'Global',
+    region: analysis?.location?.name ?? 'Unknown',
+    location: analysis?.location ?? null,
     analysis: {
       crisis_level: analysis?.crisis_level,
       executive_summary: analysis?.executive_summary,
