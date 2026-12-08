@@ -26,13 +26,10 @@ const getStatusLabel = (status: Event['status']) => {
 
 export const EventFeed = ({ events, selectedEvent, onEventSelect }: EventFeedProps) => {
   return (
-    <div className="w-80 border-r border-outline-variant bg-surface flex flex-col flex-shrink-0 z-10">
-      <div className="p-density-med border-b border-outline-variant bg-surface-container">
-        <h2 className="text-label-caps font-label-caps text-on-surface">Live Event Feed</h2>
-      </div>
-
-      {/* Feed Items */}
-      <div className="flex-1 overflow-y-auto p-density-high space-y-2">
+    <div className="flex-1 overflow-y-auto p-density-high space-y-2">
+        {events.length === 0 && (
+          <p className="text-on-surface-variant text-sm p-2">No analyzed events.</p>
+        )}
         {events.map((event) => (
           <div
             key={event.id}
@@ -47,13 +44,12 @@ export const EventFeed = ({ events, selectedEvent, onEventSelect }: EventFeedPro
               <span className={`text-[10px] font-label-caps px-1.5 py-0.5 border rounded ${getStatusColor(event.status)}`}>
                 {getStatusLabel(event.status)}
               </span>
-              <span className="font-reasoning-log text-on-surface-variant text-[11px]">Just now</span>
+              <span className="font-reasoning-log text-on-surface-variant text-[11px]">{new Date(event.timestamp).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
             </div>
             <h3 className="text-body-sm font-body-sm font-bold text-on-surface mb-1 truncate">{event.zoneName}</h3>
             <p className="font-reasoning-log text-on-surface-variant text-[12px] truncate">{event.primaryThreatVector}</p>
           </div>
         ))}
-      </div>
     </div>
   )
 }

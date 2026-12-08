@@ -39,8 +39,8 @@ export const HighRiskRegionsTable = ({ regions }: HighRiskRegionsTableProps) => 
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-outline-variant text-[10px] font-label-caps text-on-surface-variant uppercase bg-surface-container">
-              <th className="py-2 px-density-med font-normal">Region ID</th>
-              <th className="py-2 px-density-med font-normal">Zone Name</th>
+              <th className="py-2 px-density-med font-normal">Location</th>
+              <th className="py-2 px-density-med font-normal">Event</th>
               <th className="py-2 px-density-med font-normal text-right">Risk Score</th>
               <th className="py-2 px-density-med font-normal">Primary Threat Vector</th>
               <th className="py-2 px-density-med font-normal text-right">Status</th>
@@ -52,7 +52,7 @@ export const HighRiskRegionsTable = ({ regions }: HighRiskRegionsTableProps) => 
                 key={region.id}
                 className="border-b border-outline-variant hover:bg-surface-variant/30 transition-colors"
               >
-                <td className="py-2 px-density-med text-on-surface-variant">{region.regionId}</td>
+                <td className="py-2 px-density-med text-on-surface-variant">{region.region}</td>
                 <td className="py-2 px-density-med text-on-surface">{region.zoneName}</td>
                 <td className={`py-2 px-density-med text-right ${getRiskScoreColor(region.riskScore)}`}>
                   {formatMetric(region.riskScore, { digits: 1 })}

@@ -12,6 +12,12 @@ class RecommendedStrategy(BaseModel):
     reason: NonEmptyText
 
 
+class EventLocation(BaseModel):
+    name: NonEmptyText
+    latitude: Annotated[float, Field(ge=-90, le=90)]
+    longitude: Annotated[float, Field(ge=-180, le=180)]
+
+
 # Nullable fields below have no default on purpose: the model must state
 # explicitly that a value is unknown instead of leaving it out.
 class ExpectedOutcome(BaseModel):
@@ -34,6 +40,7 @@ class PriorityAction(BaseModel):
 class ResponseAnalysis(BaseModel):
     """Validated output of the response simulation."""
 
+    location: EventLocation | None
     risk_score: Score
     executive_summary: NonEmptyText
     recommended_strategy: RecommendedStrategy

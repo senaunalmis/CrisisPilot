@@ -3,47 +3,19 @@ from bson.errors import InvalidId
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.services.elasticsearch_service import search_similar
-from app.services.elasticsearch_service import index_event
 from app.repositories.event_repository import EventRepository
-from app.services.simulation_service import AnalysisError, simulate_response
+from app.services.analysis_service import analyze_and_store
+from app.services.simulation_service import simulate_response
 from app.services.elasticsearch_service import search_events
 from app.models.analysis import SimulationRequest
-from datetime import datetime, timezone
 router = APIRouter()
 
 class EventRequest(BaseModel):
     event: str
 
-def run_simulation(event_text: str) -> dict:
-    try:
-        return simulate_response(event_text)
-    except AnalysisError as error:
-        raise HTTPException(status_code=502, detail=str(error)) from error
-
 @router.post("/analyze")
 def analyze(request: EventRequest):
-
-    result = run_simulation(
-        request.event
-    )
-
-    now = datetime.now(timezone.utc)
-    
-    EventRepository.create(
-        {
-            "event_text": request.event,
-            "response": result,
-            "created_at": now
-        }
-    )
-
-    index_event({
-        "event_text": request.event,
-        "risk_score": result["risk_score"],
-        "crisis_level": result["crisis_level"],
-        "created_at": now.isoformat()
-    })
-    return result
+    return analyze_and_store(request.event)["response"]
 
 @router.get("/events")
 def get_events():
@@ -60,7 +32,7 @@ def get_events():
 @router.post("/simulate")
 def simulate(request: SimulationRequest):
 
-    result = run_simulation(
+    result = simulate_response(
         request.event
     )
 

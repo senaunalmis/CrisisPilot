@@ -30,14 +30,15 @@ def build_dashboard_metrics(events: list[dict]) -> dict:
         "stabilityIndex": stability_index,
         "recentEscalations": [
             {
-                "title": event["event_text"],
+                "title": event.get("title") or event["event_text"],
                 "level": analysis.get("crisis_level") or "Unknown"
             }
             for event, analysis in list(zip(events, analyses))[:5]
         ],
         "activeMissions": [
             {
-                "name": event["event_text"],
+                "name": event.get("title") or event["event_text"],
+                "location": (analysis.get("location") or {}).get("name"),
                 "risk": analysis.get("risk_score"),
                 "projectedReduction": (
                     analysis.get("expected_outcome") or {}

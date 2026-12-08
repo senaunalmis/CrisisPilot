@@ -1,19 +1,6 @@
-import logging
-
-import httpx
-from google.genai import errors
-from pydantic import ValidationError
-
 from app.models.analysis import ResponseAnalysis
-from app.services.gemini_service import client
+from app.services.gemini_service import generate_validated
 from app.services.historical_event_service import find_precedents, format_precedents
-from app.utils.json_parser import parse_json_response
-
-logger = logging.getLogger(__name__)
-
-
-class AnalysisError(Exception):
-    """The AI model was unreachable or returned an unusable analysis."""
 
 
 def build_prompt(event_text: str, precedents: str) -> str:
@@ -53,6 +40,11 @@ def build_prompt(event_text: str, precedents: str) -> str:
       a figure for the current event.
     - Do not put figures in text fields unless the evidence states them.
     - If important information is missing, say so in executive_summary.
+    - location is the place where the current event happens, not a destination or
+      the base of a company. Use the most specific place that the event text names.
+      Its coordinates are the approximate centre of that place (for a strait or a
+      sea, a point on the water). They are the only figures that you may take from
+      general knowledge. Return null for location if the text names no place.
     - Set owner to null when no responsible party can be identified.
 
     Scores (your own judgement, integers from 0 to 100):
@@ -65,6 +57,11 @@ def build_prompt(event_text: str, precedents: str) -> str:
     Return ONLY valid JSON, without markdown, in this schema:
 
     {{
+        "location": {{
+            "name": "<text>",
+            "latitude": <decimal degrees>,
+            "longitude": <decimal degrees>
+        }} or null,
         "risk_score": <integer>,
         "executive_summary": "<text>",
         "recommended_strategy": {{
@@ -96,29 +93,6 @@ def build_prompt(event_text: str, precedents: str) -> str:
 
 
 def simulate_response(event_text: str) -> dict:
-    try:
-        precedents = format_precedents(find_precedents(event_text))
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=build_prompt(event_text, precedents),
-            config={"response_mime_type": "application/json"}
-        )
-    except (errors.APIError, httpx.HTTPError) as error:
-        logger.error("Gemini request failed: %s", type(error).__name__)
-        raise AnalysisError("The AI model is currently unavailable.") from error
-
-    try:
-        analysis = ResponseAnalysis.model_validate(
-            parse_json_response(response.text or "")
-        )
-    except ValidationError as error:
-        logger.error(
-            "Gemini output failed validation: %s",
-            [(item["loc"], item["type"]) for item in error.errors()]
-        )
-        raise AnalysisError("The AI model returned an invalid analysis.") from error
-    except ValueError as error:
-        logger.error("Gemini output is not valid JSON")
-        raise AnalysisError("The AI model returned an invalid analysis.") from error
-
-    return analysis.model_dump()
+    precedents = format_precedents(find_precedents(event_text))
+    prompt = build_prompt(event_text, precedents)
+    return generate_validated(prompt, ResponseAnalysis).model_dump()
