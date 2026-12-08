@@ -1,6 +1,6 @@
 export interface TelemetryMetric {
   label: string
-  value: number
+  value: number | null
   maxValue?: number
   unit?: string
   trend?: number
@@ -12,9 +12,8 @@ export interface Mission {
   id: string
   name: string
   region: string
-  riskScore: number
-  progress: number
-  projectedReduction: number
+  riskScore: number | null
+  projectedReduction: number | null
   status: 'active' | 'completed' | 'failed'
 }
 
@@ -40,15 +39,15 @@ export interface RecentEscalation {
 
 export interface ActiveMission {
   name: string
-  risk: number
-  progress: number
+  risk: number | null
+  projectedReduction: number | null
 }
 
 export interface DashboardMetrics {
-  globalRiskScore: number
+  globalRiskScore: number | null
   activeDisruptions: number
   criticalAlerts: number
-  stabilityIndex: number
+  stabilityIndex: number | null
   recentEscalations: RecentEscalation[]
   activeMissions: ActiveMission[]
 }

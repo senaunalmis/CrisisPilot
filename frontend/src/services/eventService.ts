@@ -1,15 +1,21 @@
 import apiClient from './apiClient'
 import type { Event, EventFilters, EventListResponse } from '@/entities/types'
 
+type BackendAnalysis = NonNullable<Event['analysis']> & { risk_score?: number }
+
 // Backend event type
 interface BackendEvent {
   _id: string
   event_text: string
   
-  analysis?: any
-  response?: any
+  analysis?: BackendAnalysis
+  response?: BackendAnalysis
 
   created_at: string
+}
+
+interface EventSearchResult {
+  event_text: string
 }
 
 interface BackendEventListResponse {
@@ -40,7 +46,7 @@ const mapBackendEventToFrontend = (backendEvent: BackendEvent): Event => {
     id: backendEvent._id,
     regionId: backendEvent._id.substring(0, 6),
     zoneName: backendEvent.event_text,
-    riskScore:  analysis?.confidence_score ?? 0,
+    riskScore: analysis?.risk_score ?? null,
     primaryThreatVector: analysis?.recommended_strategy?.name ?? 'Unknown',
     status,
     timestamp: backendEvent.created_at,
@@ -84,10 +90,10 @@ export const eventService = {
       filteredEvents = filteredEvents.filter(e => e.region === filters.region)
     }
     if (filters?.minRiskScore) {
-      filteredEvents = filteredEvents.filter(e => e.riskScore >= filters.minRiskScore!)
+      filteredEvents = filteredEvents.filter(e => e.riskScore !== null && e.riskScore >= filters.minRiskScore!)
     }
     if (filters?.maxRiskScore) {
-      filteredEvents = filteredEvents.filter(e => e.riskScore <= filters.maxRiskScore!)
+      filteredEvents = filteredEvents.filter(e => e.riskScore !== null && e.riskScore <= filters.maxRiskScore!)
     }
     
     return {
@@ -103,8 +109,8 @@ export const eventService = {
     return mapBackendEventToFrontend(response.data)
   },
 
-  async searchEvents(query: string) {
-  const response = await apiClient.get(
+  async searchEvents(query: string): Promise<EventSearchResult[]> {
+  const response = await apiClient.get<{ results: EventSearchResult[] }>(
     `/events/search?q=${encodeURIComponent(query)}`
   )
 

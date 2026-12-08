@@ -10,3 +10,7 @@ class EventRepository:
     @staticmethod
     def get_all():
         return list(db.events.find())
+
+    @staticmethod
+    def get_by_id(event_id):
+        return db.events.find_one({"_id": event_id})

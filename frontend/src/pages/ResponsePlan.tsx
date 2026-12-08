@@ -5,6 +5,15 @@ import {
 } from '@/widgets'
 import { useLatestCriticalEvent } from '@/hooks/useLatestCriticalEvent'
 import { ErrorState, Badge, Icon, Card } from '@/shared/ui'
+import { formatMetric } from '@/utils/formatMetric'
+
+const getRiskTextColor = (riskScore: number | null) => {
+  if (riskScore === null) return 'text-on-surface-variant'
+  if (riskScore >= 80) return 'text-[#F85149]'
+  if (riskScore >= 60) return 'text-[#D29922]'
+  return 'text-[#238636]'
+}
+
 interface OutcomeSimulationProps {
   currentRisk: number
   riskReduction: number
@@ -96,6 +105,8 @@ export const ResponsePlan = () => {
     )
   }
 
+  const riskReduction = event.analysis?.expected_outcome?.risk_reduction_percent
+
   return (
     <main className="flex-1 p-gutter overflow-y-auto overflow-x-hidden flex flex-col gap-2">
       {/* ROW 1: Mission Briefing (Full Width) */}
@@ -109,16 +120,16 @@ export const ResponsePlan = () => {
               {event.status.toUpperCase()}
             </Badge>
             <span className="text-label-caps text-on-surface-variant text-[10px]">
-              CONFIDENCE: {event.analysis?.confidence_score ?? 0}%
+              CONFIDENCE: {formatMetric(event.analysis?.confidence_score, { suffix: '%' })}
             </span>
           </div>
           <div className="flex flex-wrap gap-4 mb-3 text-[10px] uppercase tracking-wider text-on-surface-variant">
                 <span>
-                    Risk Score: {event.riskScore}
+                    Risk Score: {formatMetric(event.riskScore)}
                 </span>
 
                 <span>
-                    Confidence: {event.analysis?.confidence_score ?? 0}%
+                    Confidence: {formatMetric(event.analysis?.confidence_score, { suffix: '%' })}
                 </span>
 
                 <span>
@@ -160,19 +171,19 @@ export const ResponsePlan = () => {
               <div className="flex items-center gap-2">
                 <Icon name="trending_down" className="text-[#238636] text-[14px]" />
                 <span className="text-data-metric text-data-metric text-sm font-bold text-[#238636]">
-                  -{event.analysis.expected_outcome.risk_reduction_percent ?? 0}% Risk
+                  Risk reduction: {formatMetric(event.analysis.expected_outcome.risk_reduction_percent, { suffix: '%' })}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <Icon name="schedule" className="text-[#238636] text-[14px]" />
                 <span className="text-data-metric text-data-metric text-sm font-bold text-[#238636]">
-                  -{event.analysis.expected_outcome.delay_reduction_percent ?? 0}% Delay
+                  Delay reduction: {formatMetric(event.analysis.expected_outcome.delay_reduction_percent, { suffix: '%' })}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <Icon name="savings" className="text-[#238636] text-[14px]" />
                 <span className="text-data-metric text-data-metric text-sm font-bold text-[#238636]">
-                  -{event.analysis.expected_outcome.cost_saving_percent ?? 0}% Cost
+                  Cost saving: {formatMetric(event.analysis.expected_outcome.cost_saving_percent, { suffix: '%' })}
                 </span>
               </div>
             </div>
@@ -203,23 +214,23 @@ export const ResponsePlan = () => {
                   <div className="flex items-center gap-2">
                     <Icon name="schedule" className="text-[#F85149] text-[14px]" />
                     <span className="text-data-metric text-data-metric text-sm font-bold text-[#F85149]">
-                      {event.analysis.supply_chain_impact.delay_days ?? 0}d
+                      {formatMetric(event.analysis.supply_chain_impact.delay_days, { suffix: 'd' })}
                     </span>
                     <span className="text-label-caps text-on-surface-variant text-[10px] uppercase">Delay</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Icon name="attach_money" className="text-[#F85149] text-[14px]" />
                     <span className="text-data-metric text-data-metric text-sm font-bold text-[#F85149]">
-                      +{event.analysis.supply_chain_impact.cost_increase_percent ?? 0}%
+                      {formatMetric(event.analysis.supply_chain_impact.cost_increase_percent, { prefix: '+', suffix: '%' })}
                     </span>
                     <span className="text-label-caps text-on-surface-variant text-[10px] uppercase">Cost</span>
                   </div>
                 </>
               ) : null}
               <div className="flex items-center gap-2">
-                <Icon name="monitoring" className={event.riskScore >= 80 ? 'text-[#F85149]' : event.riskScore >= 60 ? 'text-[#D29922]' : 'text-[#238636]' + " text-[14px]"} />
-                <span className={`text-data-metric text-data-metric text-sm font-bold ${event.riskScore >= 80 ? 'text-[#F85149]' : event.riskScore >= 60 ? 'text-[#D29922]' : 'text-[#238636]'}`}>
-                  {event.riskScore}
+                <Icon name="monitoring" className={`${getRiskTextColor(event.riskScore)} text-[14px]`} />
+                <span className={`text-data-metric text-data-metric text-sm font-bold ${getRiskTextColor(event.riskScore)}`}>
+                  {formatMetric(event.riskScore)}
                 </span>
                 <span className="text-label-caps text-on-surface-variant text-[10px] uppercase">Risk</span>
               </div>
@@ -247,7 +258,7 @@ export const ResponsePlan = () => {
                 </div>
 
                 <div className="text-lg font-bold text-[#388BFD]">
-                    {event.analysis?.confidence_score ?? 0}%
+                    {formatMetric(event.analysis?.confidence_score, { suffix: '%' })}
                 </div>
                 </div>
 
@@ -277,7 +288,7 @@ export const ResponsePlan = () => {
                 </div>
 
                 <div className="text-lg font-bold text-[#238636]">
-                    {event.analysis?.expected_outcome?.risk_reduction_percent ?? 0}%
+                    {formatMetric(event.analysis?.expected_outcome?.risk_reduction_percent, { suffix: '%' })}
                 </div>
                 </div>
             </div>
@@ -306,10 +317,13 @@ export const ResponsePlan = () => {
             Expected Outcome Simulation
           </span>
         </div>
-        <OutcomeSimulation
-          currentRisk={event.riskScore}
-          riskReduction={event.analysis?.expected_outcome?.risk_reduction_percent ?? 0}
-        />
+        {event.riskScore !== null && typeof riskReduction === 'number' ? (
+          <OutcomeSimulation currentRisk={event.riskScore} riskReduction={riskReduction} />
+        ) : (
+          <p className="text-on-surface-variant text-xs">
+            Not enough evidence to project a risk reduction.
+          </p>
+        )}
       </Card>
 
       {/* Footer Info */}
@@ -320,7 +334,7 @@ export const ResponsePlan = () => {
         </div>
         <div className="flex items-center gap-2 text-on-surface-variant">
           <Icon name="psychology" className="text-[14px]" />
-          <span>AI Confidence: {event.analysis?.confidence_score ?? 0}%</span>
+          <span>AI Confidence: {formatMetric(event.analysis?.confidence_score, { suffix: '%' })}</span>
         </div>
       </div>
     </main>

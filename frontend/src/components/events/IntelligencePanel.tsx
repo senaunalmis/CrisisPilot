@@ -3,6 +3,7 @@ import { ExpectedOutcomeMetrics } from './ExpectedOutcomeMetrics'
 import { TopActionsList } from './TopActionsList'
 import { SecondaryRisksList } from './SecondaryRisksList'
 import type { Event } from '@/entities/types'
+import { formatMetric } from '@/utils/formatMetric'
 
 interface IntelligencePanelProps {
   selectedEvent: Event | null
@@ -33,6 +34,9 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
       </div>
     )
   }
+
+  const confidence = selectedEvent.analysis?.confidence_score ?? 0
+  const riskScore = selectedEvent.riskScore ?? 0
 
   return (
     <div className="w-96 border-l border-outline-variant bg-surface flex flex-col flex-shrink-0 z-10 shadow-[-10px_0_20px_rgba(0,0,0,0.5)]">
@@ -79,10 +83,10 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
               <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">CONFIDENCE SCORE</div>
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-data-metric font-bold">{selectedEvent.analysis?.confidence_score || selectedEvent.riskScore.toFixed(1)}%</span>
+                  <span className="text-data-metric font-bold">{formatMetric(selectedEvent.analysis?.confidence_score, { suffix: '%' })}</span>
                   <span className="text-xs text-on-surface-variant">
-                    {(selectedEvent.analysis?.confidence_score || selectedEvent.riskScore) >= 80 ? 'High Confidence' :
-                     (selectedEvent.analysis?.confidence_score || selectedEvent.riskScore) >= 60 ? 'Medium Confidence' :
+                    {confidence >= 80 ? 'High Confidence' :
+                     confidence >= 60 ? 'Medium Confidence' :
                      'Low Confidence'}
                   </span>
                 </div>
@@ -90,9 +94,9 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
                   <div
                     className="h-2 rounded-full transition-all"
                     style={{
-                      width: `${selectedEvent.analysis?.confidence_score || selectedEvent.riskScore}%`,
-                      backgroundColor: (selectedEvent.analysis?.confidence_score || selectedEvent.riskScore) >= 80 ? '#238636' :
-                                      (selectedEvent.analysis?.confidence_score || selectedEvent.riskScore) >= 60 ? '#d29922' :
+                      width: `${confidence}%`,
+                      backgroundColor: confidence >= 80 ? '#238636' :
+                                      confidence >= 60 ? '#d29922' :
                                       '#F85149'
                     }}
                   />
@@ -107,11 +111,11 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
           <div className="bg-surface-container border border-outline-variant p-2 rounded">
             <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RISK SCORE</div>
             <div className={`text-data-metric text-right ${
-              selectedEvent.riskScore >= 90 ? 'text-error' :
-              selectedEvent.riskScore >= 70 ? 'text-[#d29922]' :
+              riskScore >= 90 ? 'text-error' :
+              riskScore >= 70 ? 'text-[#d29922]' :
               'text-on-surface'
             }`}>
-              {selectedEvent.riskScore.toFixed(1)}
+              {formatMetric(selectedEvent.riskScore, { digits: 1 })}
             </div>
           </div>
           <div className="bg-surface-container border border-outline-variant p-2 rounded">

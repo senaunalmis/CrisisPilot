@@ -1,6 +1,7 @@
 import { Card } from '@/shared/ui'
 import { Icon } from '@/shared/ui'
 import type { TelemetryMetric } from '@/entities/types'
+import { formatMetric } from '@/utils/formatMetric'
 
 interface TelemetryCardProps {
   metric: TelemetryMetric
@@ -45,14 +46,14 @@ export const TelemetryCard = ({ metric }: TelemetryCardProps) => {
       </div>
       <div className="flex items-baseline gap-2">
         <span className={`font-data-metric text-data-metric text-2xl font-bold ${getStatusColor(metric.status)}`}>
-          {metric.value}
+          {formatMetric(metric.value)}
         </span>
-        {metric.maxValue && (
+        {metric.value !== null && metric.maxValue && (
           <span className="font-data-metric text-data-metric text-on-surface-variant text-sm">
             /{metric.maxValue}
           </span>
         )}
-        {metric.unit && (
+        {metric.value !== null && metric.unit && (
           <span className="font-data-metric text-data-metric text-on-surface-variant text-sm">
             {metric.unit}
           </span>

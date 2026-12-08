@@ -1,20 +1,21 @@
 import { useParams } from 'react-router-dom'
 import { useSimulation } from '@/hooks/useSimulation'
-import { Card, Badge, LoadingState, ErrorState } from '@/shared/ui'
+import { Card, Badge, IncompleteNotice } from '@/shared/ui'
 import { AgentMissionCenter } from '@/widgets'
 
 export const SimulationDetail = () => {
   const { id } = useParams<{ id: string }>()
-  const { data, isLoading, error } = useSimulation(id || '')
-
-  if (isLoading) return <LoadingState />
-  if (error) return <ErrorState message="Failed to load simulation" />
+  const { data } = useSimulation(id || '')
 
   return (
     <main className="flex-1 p-gutter overflow-y-auto">
       <div className="mb-6">
         <h1 className="text-headline-md font-headline-md font-bold text-on-surface">Simulation Detail</h1>
         <p className="text-on-surface-variant text-sm mt-1">Simulation ID: {id}</p>
+      </div>
+
+      <div className="mb-6">
+        <IncompleteNotice missing="Simulations are not stored yet. This page needs a backend endpoint that returns a saved simulation." />
       </div>
 
       {data && (
@@ -68,7 +69,7 @@ export const SimulationDetail = () => {
                     Projected Metrics
                   </div>
                   <div className="space-y-4">
-                    {data.results.metrics.map((metric: any, index: number) => (
+                    {data.results.metrics.map((metric, index) => (
                       <div key={index} className="border-b border-outline-variant pb-4 last:border-0">
                         <div className="text-on-surface text-sm font-bold mb-1">{metric.name}</div>
                         <div className="flex items-center gap-2">

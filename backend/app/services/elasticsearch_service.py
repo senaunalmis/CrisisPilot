@@ -53,13 +53,9 @@ def get_similar_events(query: str):
     for hit in result["hits"]["hits"]:
         source = hit["_source"]
 
-        similar.append(
-            f"""
-Event: {source.get('event_text')}
-Risk Score: {source.get('risk_score')}
-Crisis Level: {source.get('crisis_level')}
-"""
-        )
+        # Stored scores are earlier AI output, not evidence, so they are
+        # deliberately kept out of the prompt.
+        similar.append(f"- {source.get('event_text')}")
 
     return "\n".join(similar)
 
