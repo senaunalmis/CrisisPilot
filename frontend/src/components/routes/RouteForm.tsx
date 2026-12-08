@@ -1,0 +1,99 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import type { RouteOptions, RoutePlanRequest } from '@/entities/types'
+import { PortInput, PortList, formatPort } from './PortInput'
+
+const DEFAULT_SPEED_KNOTS = '14'
+const MAX_SPEED_KNOTS = 50
+
+interface RouteFormProps {
+  options: RouteOptions
+  /** Passages near the event. They start as closed, and the user can change them. */
+  affectedPassages: string[]
+  isPlanning: boolean
+  onSubmit: (request: RoutePlanRequest) => void
+}
+
+export const RouteForm = ({ options, affectedPassages, isPlanning, onSubmit }: RouteFormProps) => {
+  const [origin, setOrigin] = useState('')
+  const [destination, setDestination] = useState('')
+  const [speed, setSpeed] = useState(DEFAULT_SPEED_KNOTS)
+  const [closedPassages, setClosedPassages] = useState(affectedPassages)
+
+  const portCodes = useMemo(
+    () => new Map(options.ports.map((port) => [formatPort(port), port.code])),
+    [options.ports]
+  )
+  const originCode = portCodes.get(origin)
+  const destinationCode = portCodes.get(destination)
+  const speedKnots = Number(speed)
+  const isReady =
+    originCode !== undefined &&
+    destinationCode !== undefined &&
+    originCode !== destinationCode &&
+    speedKnots > 0 &&
+    speedKnots <= MAX_SPEED_KNOTS
+
+  const togglePassage = (id: string) =>
+    setClosedPassages((current) =>
+      current.includes(id) ? current.filter((passage) => passage !== id) : [...current, id]
+    )
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!isReady) return
+    onSubmit({
+      origin: originCode,
+      destination: destinationCode,
+      closed_passages: closedPassages,
+      speed_knots: speedKnots,
+    })
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="p-density-med space-y-3 border-b border-outline-variant">
+      <PortList ports={options.ports} />
+      <PortInput label="From" value={origin} onChange={setOrigin} />
+      <PortInput label="To" value={destination} onChange={setDestination} />
+
+      <fieldset>
+        <legend className="text-[11px] text-on-surface-variant mb-1">Closed passages (you decide)</legend>
+        <div className="grid grid-cols-2 gap-1">
+          {options.passages.map((passage) => (
+            <label key={passage.id} className="flex items-center gap-1.5 text-xs text-on-surface">
+              <input
+                type="checkbox"
+                checked={closedPassages.includes(passage.id)}
+                onChange={() => togglePassage(passage.id)}
+              />
+              {passage.name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="flex items-center justify-between text-[11px] text-on-surface-variant">
+        Ship speed (knots)
+        <input
+          type="number"
+          min="1"
+          max={MAX_SPEED_KNOTS}
+          step="0.5"
+          value={speed}
+          onChange={(event) => setSpeed(event.target.value)}
+          className="w-20 bg-surface-container-lowest border border-outline-variant rounded px-2 py-1 text-sm text-on-surface"
+        />
+      </label>
+
+      <button
+        type="submit"
+        disabled={!isReady || isPlanning}
+        className="w-full bg-primary text-on-primary py-2 rounded font-label-caps font-bold hover:bg-primary/90 disabled:opacity-50"
+      >
+        {isPlanning ? 'Calculating...' : 'Calculate routes'}
+      </button>
+      {!isReady && (
+        <p className="text-[11px] text-on-surface-variant">Choose two different ports from the suggestions.</p>
+      )}
+    </form>
+  )
+}

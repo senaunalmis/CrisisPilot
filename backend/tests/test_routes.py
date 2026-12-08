@@ -1,0 +1,110 @@
+"""Uses the real sea network of the searoute package. No service is needed."""
+import os
+import unittest
+from unittest.mock import patch
+
+os.environ.setdefault("GEMINI_API_KEY", "test-key")
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.services.route_service import find_passages_near, get_ports, plan_routes
+
+
+def plan(origin, destination, *closed, speed=14):
+    return plan_routes(origin, destination, list(closed), speed)
+
+
+class RoutePlanTest(unittest.TestCase):
+    def test_closed_suez_leads_around_africa(self):
+        result = plan("SGSIN", "NLRTM", "suez")
+        best = result["alternatives"][0]
+        self.assertFalse(result["isUsualOpen"])
+        self.assertIn("Suez Canal", result["usual"]["passages"])
+        self.assertIn("Cape of Good Hope", best["passages"])
+        self.assertGreater(best["distanceNm"], result["usual"]["distanceNm"])
+
+    def test_matches_published_voyage_times(self):
+        # EIA (1 February 2024), tanker at 14 knots, Persian Gulf to Rotterdam
+        # area: 19 days through Suez, nearly 35 days around the Cape.
+        result = plan("SARTA", "NLRTM", "suez")
+        self.assertAlmostEqual(result["usual"]["days"], 19, delta=1)
+        self.assertAlmostEqual(result["alternatives"][0]["days"], 35, delta=2)
+
+    def test_route_starts_and_ends_at_the_ports(self):
+        for origin, destination in [("SGSIN", "NLRTM"), ("JPYOK", "USLAX"), ("USLAX", "JPYOK")]:
+            line = plan(origin, destination)["usual"]["coordinates"]
+            for code, point in [(origin, line[0]), (destination, line[-1])]:
+                port = get_ports()[code]
+                self.assertAlmostEqual((point[0] - port["x"]) % 360 % 360, 0, places=6)
+                self.assertEqual(point[1], port["y"])
+            jumps = [abs(a[0] - b[0]) for a, b in zip(line, line[1:])]
+            self.assertLess(max(jumps), 180)
+
+    def test_inland_places_are_not_ports(self):
+        self.assertNotIn("USDEN", get_ports())
+        self.assertIn("TRMER", get_ports())
+
+    def test_alternatives_are_sorted_distinct_and_avoid_closed_passages(self):
+        alternatives = plan("CNSHA", "NLRTM", "suez")["alternatives"]
+        distances = [route["distanceNm"] for route in alternatives]
+        passages = [tuple(route["passages"]) for route in alternatives]
+        self.assertGreater(len(alternatives), 1)
+        self.assertEqual(distances, sorted(distances))
+        self.assertEqual(len(passages), len(set(passages)))
+        self.assertFalse(any("Suez Canal" in names for names in passages))
+
+    def test_days_follow_speed(self):
+        slow, fast = (plan("SGSIN", "NLRTM", "suez", speed=s) for s in (10, 20))
+        self.assertAlmostEqual(slow["usual"]["days"], 2 * fast["usual"]["days"], delta=0.2)
+        self.assertEqual(slow["usual"]["extraDays"], 0)
+        self.assertGreater(slow["alternatives"][0]["extraDays"], 0)
+
+    def test_port_behind_a_closed_strait_has_no_alternative(self):
+        result = plan("QARLF", "NLRTM", "ormuz")
+        self.assertFalse(result["isUsualOpen"])
+        self.assertEqual(result["alternatives"], [])
+
+    def test_usual_route_stays_open_when_the_closure_is_elsewhere(self):
+        result = plan("SGSIN", "NLRTM", "panama")
+        self.assertTrue(result["isUsualOpen"])
+        self.assertNotIn(result["usual"], result["alternatives"])
+
+
+class AffectedPassagesTest(unittest.TestCase):
+    def test_finds_the_passage_of_an_event(self):
+        hormuz = {"latitude": 26.57, "longitude": 56.25}
+        self.assertEqual(find_passages_near(hormuz), ["ormuz"])
+        self.assertEqual(find_passages_near({"latitude": 73, "longitude": 165}), [])
+        self.assertEqual(find_passages_near(None), [])
+
+
+class RouteEndpointTest(unittest.TestCase):
+    def setUp(self):
+        self.api = TestClient(app)
+
+    def post(self, **changes):
+        body = {"origin": "SGSIN", "destination": "NLRTM", "speed_knots": 14}
+        return self.api.post("/api/routes", json=body | changes).status_code
+
+    def test_rejects_unusable_requests(self):
+        self.assertEqual(self.post(), 200)
+        self.assertEqual(self.post(origin="XXXXX"), 400)
+        self.assertEqual(self.post(origin="NLRTM"), 400)
+        self.assertEqual(self.post(closed_passages=["south_africa"]), 400)
+        self.assertEqual(self.post(speed_knots=0), 422)
+
+    def test_affected_passages_of_an_event(self):
+        url = "/api/routes/affected-passages/"
+        location = {"name": "Suez", "latitude": 30.5, "longitude": 32.3}
+        with patch("app.routes.routes.EventRepository") as repository:
+            repository.get_by_id.return_value = {"response": {"location": location}}
+            response = self.api.get(url + "65a000000000000000000001")
+            self.assertEqual(response.json(), {"passages": ["suez"]})
+            repository.get_by_id.return_value = None
+            self.assertEqual(self.api.get(url + "65a000000000000000000001").status_code, 404)
+        self.assertEqual(self.api.get(url + "not-an-id").status_code, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -17,7 +17,7 @@ Unlike traditional news monitoring tools, CrisisPilot focuses on operational dec
 ### Requirements
 
 - Node.js LTS and npm
-- Python 3.11 or later
+- Python 3.12 or later
 - Docker Desktop (for MongoDB and Elasticsearch), or accessible installations of these services
 - A Gemini API key (for AI analysis and simulation requests)
 
@@ -170,16 +170,17 @@ Generates operational recommendations including:
 
 ---
 
-## Quantum Optimization Layer (In Progress)
+## Route Planning
 
-Experimental optimization engine designed to evaluate alternative supply chain routes.
+Calculates alternative sea routes when a passage such as the Suez Canal is closed. Passages near an event are preselected, and the user decides which ones are closed.
 
-Future objectives:
+Routes come from a shortest path algorithm, not from an AI model. The network and ports are from the [searoute](https://github.com/genthalili/searoute-py) package (Oak Ridge National Laboratory and Eurostat shipping lanes, UN/LOCODE ports). Results cover distance and sailing time only and are not for navigation.
 
-* Route optimization
-* Delay minimization
-* Cost reduction
-* Resource allocation
+---
+
+## Future Work: Quantum Optimization
+
+Not implemented. A possible experiment is to assign many shipments to routes with limited capacity and compare a quantum algorithm with a classical solver.
 
 ---
 

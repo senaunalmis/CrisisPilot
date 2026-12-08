@@ -4,6 +4,7 @@ import { Dashboard } from '@/pages/Dashboard'
 import { Events } from '@/pages/Events'
 import { AnalysisDetail } from '@/pages/AnalysisDetail'
 import { SimulationDetail } from '@/pages/SimulationDetail'
+import { RoutePlanner } from '@/pages/RoutePlanner'
 import { ResponsePlan } from '@/pages/ResponsePlan'
 import { IncompleteNotice } from '@/shared/ui'
 
@@ -26,6 +27,7 @@ export const AppRouter = () => {
           />
           <Route path="/analysis/:id" element={<AnalysisDetail />} />
           <Route path="/simulation/:id" element={<SimulationDetail />} />
+          <Route path="/routes" element={<RoutePlanner />} />
           <Route path="/response" element={<ResponsePlan />} />
         </Routes>
       </div>

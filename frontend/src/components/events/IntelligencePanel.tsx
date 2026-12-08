@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Icon } from '@/shared/ui'
 import { ExpectedOutcomeMetrics } from './ExpectedOutcomeMetrics'
 import { TopActionsList } from './TopActionsList'
@@ -132,6 +133,13 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
             <div className="text-data-metric text-on-surface">{selectedEvent.region}</div>
           </div>
         </div>
+
+        <Link
+          to={`/routes?event=${selectedEvent.id}`}
+          className="block text-center border border-primary text-primary py-2 rounded font-label-caps hover:bg-primary/10"
+        >
+          Find alternative routes
+        </Link>
 
         {/* Action Buttons */}
         <div className="flex gap-2 pt-4 border-t border-outline-variant">
