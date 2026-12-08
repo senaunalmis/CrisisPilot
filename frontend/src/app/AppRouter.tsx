@@ -5,6 +5,7 @@ import { Events } from '@/pages/Events'
 import { AnalysisDetail } from '@/pages/AnalysisDetail'
 import { SimulationDetail } from '@/pages/SimulationDetail'
 import { ResponsePlan } from '@/pages/ResponsePlan'
+import { IncompleteNotice } from '@/shared/ui'
 
 export const AppRouter = () => {
   return (
@@ -15,6 +16,14 @@ export const AppRouter = () => {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/events" element={<Events />} />
+          <Route
+            path="/analysis"
+            element={
+              <main className="flex-1 p-gutter overflow-y-auto">
+                <IncompleteNotice missing="The Impact Analysis page is on the impactAnalysis branch. It still has to be merged and connected to real data." />
+              </main>
+            }
+          />
           <Route path="/analysis/:id" element={<AnalysisDetail />} />
           <Route path="/simulation/:id" element={<SimulationDetail />} />
           <Route path="/response" element={<ResponsePlan />} />

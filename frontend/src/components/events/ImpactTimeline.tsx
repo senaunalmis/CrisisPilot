@@ -1,4 +1,5 @@
 import type { Event } from '@/entities/types'
+import { formatMetric } from '@/utils/formatMetric'
 
 interface ImpactTimelineProps {
   selectedEvent: Event | null
@@ -42,7 +43,7 @@ export const ImpactTimeline = ({ selectedEvent }: ImpactTimelineProps) => {
         </div>
         <div className="flex flex-col items-center gap-2 flex-1">
           <div className="px-2 py-1 bg-surface-variant border border-outline-variant text-on-surface text-[10px] font-label-caps rounded text-center w-full">
-            Delay: {selectedEvent.analysis?.supply_chain_impact?.delay_days || 0} days
+            Delay: {formatMetric(selectedEvent.analysis?.supply_chain_impact?.delay_days, { suffix: ' days' })}
           </div>
           <div className="h-px w-full bg-outline-variant relative">
             <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-1.5 h-1.5 border-t border-r border-outline-variant rotate-45" />
@@ -53,7 +54,7 @@ export const ImpactTimeline = ({ selectedEvent }: ImpactTimelineProps) => {
             selectedEvent.status === 'critical' ? 'bg-error border-error text-on-error shadow-[0_0_10px_rgba(255,180,171,0.3)]' :
             'bg-surface-variant border-outline-variant text-on-surface'
           }`}>
-            Cost: +{selectedEvent.analysis?.supply_chain_impact?.cost_increase_percent || 0}%
+            Cost: {formatMetric(selectedEvent.analysis?.supply_chain_impact?.cost_increase_percent, { prefix: '+', suffix: '%' })}
           </div>
         </div>
       </div>

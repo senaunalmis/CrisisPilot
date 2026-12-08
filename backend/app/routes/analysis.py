@@ -1,10 +1,11 @@
-from fastapi import APIRouter
+from bson import ObjectId
+from bson.errors import InvalidId
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.services.elasticsearch_service import search_similar
 from app.services.elasticsearch_service import index_event
 from app.repositories.event_repository import EventRepository
-from app.services.simulation_service import simulate_response
-from app.services.simulation_service import simulate_response
+from app.services.simulation_service import AnalysisError, simulate_response
 from app.services.elasticsearch_service import search_events
 from app.models.analysis import SimulationRequest
 from datetime import datetime, timezone
@@ -13,10 +14,16 @@ router = APIRouter()
 class EventRequest(BaseModel):
     event: str
 
+def run_simulation(event_text: str) -> dict:
+    try:
+        return simulate_response(event_text)
+    except AnalysisError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
 @router.post("/analyze")
 def analyze(request: EventRequest):
 
-    result = simulate_response(
+    result = run_simulation(
         request.event
     )
 
@@ -30,13 +37,10 @@ def analyze(request: EventRequest):
         }
     )
 
-    risk_score = result.get("confidence_score", 50)
-    crisis_level = result.get("crisis_level", "Medium")
-
     index_event({
         "event_text": request.event,
-        "risk_score": risk_score,
-        "crisis_level": crisis_level,
+        "risk_score": result["risk_score"],
+        "crisis_level": result["crisis_level"],
         "created_at": now.isoformat()
     })
     return result
@@ -56,7 +60,7 @@ def get_events():
 @router.post("/simulate")
 def simulate(request: SimulationRequest):
 
-    result = simulate_response(
+    result = run_simulation(
         request.event
     )
 
@@ -79,3 +83,17 @@ def search_events(q: str):
             for hit in results["hits"]["hits"]
         ]
     }
+
+# Declared after /events/search so that "search" is not read as an event id.
+@router.get("/events/{event_id}")
+def get_event(event_id: str):
+    try:
+        event = EventRepository.get_by_id(ObjectId(event_id))
+    except InvalidId as error:
+        raise HTTPException(status_code=404, detail="Event not found.") from error
+
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found.")
+
+    event["_id"] = str(event["_id"])
+    return event

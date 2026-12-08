@@ -1,4 +1,5 @@
 import type { Event } from '@/entities/types'
+import { formatMetric } from './formatMetric'
 
 export const generateBriefing = (event: Event): string => {
   const topActions = event.analysis?.top_actions?.map(a => typeof a === 'string' ? a : a.action).join(', ') || 'N/A'
@@ -21,7 +22,7 @@ ${topActions}
 
 RISK SCORE
 -----------
-${event.riskScore.toFixed(1)}
+${formatMetric(event.riskScore, { digits: 1 })}
 
 STATUS
 ------
@@ -29,7 +30,7 @@ ${event.status.toUpperCase()}
 `
 
   if (event.analysis?.expected_outcome) {
-    const expectedOutcome = `Delay: ${event.analysis.expected_outcome.delay_reduction_percent || 0}%, Cost: ${event.analysis.expected_outcome.cost_saving_percent || 0}%, Risk: ${event.analysis.expected_outcome.risk_reduction_percent || 0}%`
+    const expectedOutcome = `Delay: ${formatMetric(event.analysis.expected_outcome.delay_reduction_percent, { suffix: '%' })}, Cost: ${formatMetric(event.analysis.expected_outcome.cost_saving_percent, { suffix: '%' })}, Risk: ${formatMetric(event.analysis.expected_outcome.risk_reduction_percent, { suffix: '%' })}`
     briefing = briefing.replace(
       'TOP ACTIONS',
       `EXPECTED OUTCOME

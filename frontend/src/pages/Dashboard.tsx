@@ -49,7 +49,7 @@ export const Dashboard = () => {
       label: 'Global Risk Score',
       value: metrics.globalRiskScore,
       maxValue: 100,
-      status: metrics.globalRiskScore >= 80 ? 'critical' : metrics.globalRiskScore >= 60 ? 'warning' : 'stable',
+      status: metrics.globalRiskScore === null ? undefined : metrics.globalRiskScore >= 80 ? 'critical' : metrics.globalRiskScore >= 60 ? 'warning' : 'stable',
       icon: 'monitoring',
     },
     {
@@ -68,7 +68,7 @@ export const Dashboard = () => {
       label: 'Stability Index',
       value: metrics.stabilityIndex,
       unit: '%',
-      status: metrics.stabilityIndex >= 90 ? 'stable' : metrics.stabilityIndex >= 70 ? 'warning' : 'critical',
+      status: metrics.stabilityIndex === null ? undefined : metrics.stabilityIndex >= 90 ? 'stable' : metrics.stabilityIndex >= 70 ? 'warning' : 'critical',
       icon: 'check_circle',
     },
   ]
@@ -78,8 +78,7 @@ export const Dashboard = () => {
     name: mission.name,
     region: 'Global',
     riskScore: mission.risk,
-    progress: mission.progress,
-    projectedReduction: Math.round(mission.progress * 0.7),
+    projectedReduction: mission.projectedReduction,
     status: 'active' as const,
   }))
 
@@ -101,7 +100,6 @@ export const Dashboard = () => {
     }
   )
 
-  // Keep mock data for components not provided by backend
   const agentSteps = events.slice(0, 4).map((event) => ({
     step:
       event.analysis?.recommended_strategy?.name ??
@@ -110,7 +108,7 @@ export const Dashboard = () => {
     status: 'complete' as const,
 
     confidence:
-      event.analysis?.confidence_score ?? 0,
+      event.analysis?.confidence_score,
 
     timestamp: new Date(event.timestamp)
       .toLocaleTimeString(),

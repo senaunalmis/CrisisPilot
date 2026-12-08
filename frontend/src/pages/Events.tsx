@@ -20,23 +20,24 @@ export const Events = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [toastMessage, setToastMessage] = useState('')
   const [showToast, setShowToast] = useState(false)
-  const [filteredEvents, setFilteredEvents] = useState<any[]>([])
+  const [matchingTexts, setMatchingTexts] = useState<Set<string> | null>(null)
   
   useEffect(() => {
     const searchEvents = async () => {
       if (!search.trim()) {
-        setFilteredEvents([])
+        setMatchingTexts(null)
         return
       }
 
       try {
         const results = await eventService.searchEvents(search)
 
-        console.log('Elastic results:', results)
-
-        setFilteredEvents(results)
+        setMatchingTexts(new Set(results.map((result) => result.event_text)))
       } catch (err) {
         console.error(err)
+        setMatchingTexts(null)
+        setToastMessage('Search failed. Showing all events.')
+        setShowToast(true)
       }
     }
 
@@ -48,7 +49,10 @@ export const Events = () => {
   if (isLoading) return <LoadingState />
   if (error) return <ErrorState message="Failed to load events" />
 
-  const events = data?.events || []
+  const allEvents = data?.events || []
+  const events = matchingTexts
+    ? allEvents.filter((event) => matchingTexts.has(event.zoneName))
+    : allEvents
 
   const handleShare = () => {
     if (!selectedEvent) return

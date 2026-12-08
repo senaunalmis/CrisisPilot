@@ -1,5 +1,6 @@
 import { Card, Badge } from '@/shared/ui'
 import type { Event } from '@/entities/types'
+import { formatMetric } from '@/utils/formatMetric'
 
 interface HighRiskRegionsTableProps {
   regions: Event[]
@@ -17,7 +18,8 @@ export const HighRiskRegionsTable = ({ regions }: HighRiskRegionsTableProps) => 
     }
   }
 
-  const getRiskScoreColor = (score: number) => {
+  const getRiskScoreColor = (score: number | null) => {
+    if (score === null) return 'text-on-surface-variant'
     if (score >= 90) return 'text-[#F85149]'
     if (score >= 70) return 'text-primary'
     return 'text-on-surface'
@@ -53,7 +55,7 @@ export const HighRiskRegionsTable = ({ regions }: HighRiskRegionsTableProps) => 
                 <td className="py-2 px-density-med text-on-surface-variant">{region.regionId}</td>
                 <td className="py-2 px-density-med text-on-surface">{region.zoneName}</td>
                 <td className={`py-2 px-density-med text-right ${getRiskScoreColor(region.riskScore)}`}>
-                  {region.riskScore.toFixed(1)}
+                  {formatMetric(region.riskScore, { digits: 1 })}
                 </td>
                 <td className="py-2 px-density-med text-on-surface-variant">{region.primaryThreatVector}</td>
                 <td className="py-2 px-density-med text-right">

@@ -1,29 +1,62 @@
-from pydantic import BaseModel
-from app.services.simulation_service import simulate_response
-class AlternativeRoute(BaseModel):
-    route: str
-    delay_days: int
+from typing import Annotated, Literal
 
-class EconomicImpact(BaseModel):
-    daily_loss_estimate: str
-    confidence: float
+from pydantic import BaseModel, Field, computed_field
 
-class CrisisAnalysis(BaseModel):
-    event_name: str
-    event_type: list[str]
-    risk_score: int
-    severity: str
+Score = Annotated[int, Field(ge=0, le=100)]
+NonEmptyText = Annotated[str, Field(min_length=1)]
+CrisisLevel = Literal["Low", "Medium", "High", "Critical"]
 
-    affected_regions: list[str]
-    affected_industries: list[str]
 
-    economic_impact: EconomicImpact
+class RecommendedStrategy(BaseModel):
+    name: NonEmptyText
+    reason: NonEmptyText
 
-    recommended_actions: list[str]
 
-    alternative_routes: list[AlternativeRoute]
+# Nullable fields below have no default on purpose: the model must state
+# explicitly that a value is unknown instead of leaving it out.
+class ExpectedOutcome(BaseModel):
+    delay_reduction_percent: float | None
+    cost_saving_percent: float | None
+    risk_reduction_percent: float | None
 
-    confidence_score: int
+
+class SupplyChainImpact(BaseModel):
+    delay_days: Annotated[float, Field(ge=0)] | None
+    cost_increase_percent: float | None
+
+
+class PriorityAction(BaseModel):
+    priority: Annotated[int, Field(ge=1)]
+    action: NonEmptyText
+    owner: str | None
+
+
+class ResponseAnalysis(BaseModel):
+    """Validated output of the response simulation."""
+
+    risk_score: Score
+    executive_summary: NonEmptyText
+    recommended_strategy: RecommendedStrategy
+    expected_outcome: ExpectedOutcome
+    why_not_other_options: list[str]
+    top_actions: list[PriorityAction]
+    supply_chain_impact: SupplyChainImpact
+    recommended_hubs: list[str]
+    secondary_risks: list[str]
+    confidence_score: Score
+
+    @computed_field
+    @property
+    def crisis_level(self) -> CrisisLevel:
+        """Derived from risk_score so that the two can never disagree."""
+        if self.risk_score >= 80:
+            return "Critical"
+        if self.risk_score >= 60:
+            return "High"
+        if self.risk_score >= 30:
+            return "Medium"
+        return "Low"
+
 
 class SimulationRequest(BaseModel):
     event: str
