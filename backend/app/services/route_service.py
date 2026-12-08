@@ -35,6 +35,8 @@ NEVER_USED = ["northwest", "bering", "don-volga"]
 
 MAX_ALTERNATIVES = 3
 NEAR_PASSAGE_KM = 300
+# The port list also has inland places such as Denver. They are left out.
+MAX_PORT_ACCESS_KM = 100
 
 # searoute keeps the closed passages in a shared network object.
 _network_lock = Lock()
@@ -46,10 +48,15 @@ class RouteError(ValueError):
 
 @cache
 def get_ports() -> dict[str, dict]:
+    network = searoute.setup_M()
+
+    def is_near_network(point) -> bool:
+        return distance(point, network.kdtree.query(point)) <= MAX_PORT_ACCESS_KM
+
     return {
         port["port"]: port
         for _, port in searoute.setup_P().nodes(data=True)
-        if port.get("port")
+        if port.get("port") and is_near_network((port["x"], port["y"]))
     }
 
 
@@ -159,7 +166,6 @@ def find_route(start, end, closed: frozenset) -> dict | None:
             end,
             units="naut",
             restrictions=[*NEVER_USED, *closed],
-            append_orig_dest=False,
             return_passages=True
         )
 
@@ -167,10 +173,17 @@ def find_route(start, end, closed: frozenset) -> dict | None:
     if not coordinates:
         return None
 
+    # The network route starts and ends at the points nearest to the ports.
+    # Straight lines connect them to the ports. Across the 180th meridian the
+    # route counts on past 180 degrees, so the end point has to follow.
+    first, last = coordinates[0], coordinates[-1]
+    turns = round((last[0] - end[0]) / 360)
+    access_nm = distance(start, first, "naut") + distance(last, end, "naut")
+
     return {
-        "distance_nm": feature.properties["length"],
+        "distance_nm": feature.properties["length"] + access_nm,
         "passages": frozenset(feature.properties["traversed_passages"]),
-        "coordinates": coordinates,
+        "coordinates": [start, *coordinates, (end[0] + 360 * turns, end[1])],
     }
 
 

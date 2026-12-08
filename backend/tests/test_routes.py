@@ -8,7 +8,7 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.services.route_service import find_passages_near, plan_routes
+from app.services.route_service import find_passages_near, get_ports, plan_routes
 
 
 def plan(origin, destination, *closed, speed=14):
@@ -22,9 +22,28 @@ class RoutePlanTest(unittest.TestCase):
         self.assertFalse(result["isUsualOpen"])
         self.assertIn("Suez Canal", result["usual"]["passages"])
         self.assertIn("Cape of Good Hope", best["passages"])
-        # Widely published distances: about 8,300 and 11,800 nautical miles.
-        self.assertAlmostEqual(result["usual"]["distanceNm"], 8300, delta=300)
-        self.assertAlmostEqual(best["distanceNm"], 11800, delta=300)
+        self.assertGreater(best["distanceNm"], result["usual"]["distanceNm"])
+
+    def test_matches_published_voyage_times(self):
+        # EIA (1 February 2024), tanker at 14 knots, Persian Gulf to Rotterdam
+        # area: 19 days through Suez, nearly 35 days around the Cape.
+        result = plan("SARTA", "NLRTM", "suez")
+        self.assertAlmostEqual(result["usual"]["days"], 19, delta=1)
+        self.assertAlmostEqual(result["alternatives"][0]["days"], 35, delta=2)
+
+    def test_route_starts_and_ends_at_the_ports(self):
+        for origin, destination in [("SGSIN", "NLRTM"), ("JPYOK", "USLAX"), ("USLAX", "JPYOK")]:
+            line = plan(origin, destination)["usual"]["coordinates"]
+            for code, point in [(origin, line[0]), (destination, line[-1])]:
+                port = get_ports()[code]
+                self.assertAlmostEqual((point[0] - port["x"]) % 360 % 360, 0, places=6)
+                self.assertEqual(point[1], port["y"])
+            jumps = [abs(a[0] - b[0]) for a, b in zip(line, line[1:])]
+            self.assertLess(max(jumps), 180)
+
+    def test_inland_places_are_not_ports(self):
+        self.assertNotIn("USDEN", get_ports())
+        self.assertIn("TRMER", get_ports())
 
     def test_alternatives_are_sorted_distinct_and_avoid_closed_passages(self):
         alternatives = plan("CNSHA", "NLRTM", "suez")["alternatives"]
