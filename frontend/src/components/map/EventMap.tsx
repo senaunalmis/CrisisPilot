@@ -4,6 +4,7 @@ import { Map, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Event, EventLocation } from '@/entities/types'
+import { RouteLines, type MapRoute } from './RouteLines'
 import { MAP_STYLE_URL, customizeMapStyle } from './mapStyle'
 
 setWorkerUrl(workerUrl)
@@ -27,11 +28,13 @@ export interface EventMapProps {
   events: Event[]
   selectedEvent?: Event | null
   onEventSelect: (event: Event) => void
+  routes?: MapRoute[]
 }
 
-export const EventMap = ({ events, selectedEvent, onEventSelect }: EventMapProps) => {
+export const EventMap = ({ events, selectedEvent, onEventSelect, routes }: EventMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<Map | null>(null)
+  const [isStyleReady, setIsStyleReady] = useState(false)
   const [notice, setNotice] = useState('Loading map...')
 
   useEffect(() => {
@@ -51,7 +54,10 @@ export const EventMap = ({ events, selectedEvent, onEventSelect }: EventMapProps
     }
 
     created.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
-    created.on('style.load', () => customizeMapStyle(created))
+    created.on('style.load', () => {
+      customizeMapStyle(created)
+      setIsStyleReady(true)
+    })
     created.on('load', () => setNotice(''))
     created.on('error', () => {
       if (!created.isStyleLoaded()) setNotice('The map background could not be loaded.')
@@ -60,6 +66,7 @@ export const EventMap = ({ events, selectedEvent, onEventSelect }: EventMapProps
 
     return () => {
       setMap(null)
+      setIsStyleReady(false)
       created.remove()
     }
   }, [])
@@ -82,6 +89,8 @@ export const EventMap = ({ events, selectedEvent, onEventSelect }: EventMapProps
   return (
     <div className="relative w-full h-full bg-[#0b1626]">
       <div ref={containerRef} className="w-full h-full" />
+
+      {map && isStyleReady && routes && <RouteLines map={map} routes={routes} />}
 
       {map &&
         locatedEvents.map((event) => {

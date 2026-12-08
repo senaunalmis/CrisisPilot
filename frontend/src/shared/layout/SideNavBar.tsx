@@ -5,6 +5,7 @@ const navItems = [
   { path: '/', label: 'Dashboard', icon: 'dashboard' },
   { path: '/events', label: 'Live Events', icon: 'sensors' },
   { path: '/analysis', label: 'Impact Analysis', icon: 'analytics' },
+  { path: '/routes', label: 'Route Planner', icon: 'alt_route' },
   { path: '/response', label: 'Response Plans', icon: 'quick_reference_all' },
 ]
 

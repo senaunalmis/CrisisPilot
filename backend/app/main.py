@@ -9,6 +9,7 @@ from app.services.historical_event_service import create_historical_index
 from app.services.signal_service import poll_signals
 from app.routes.analysis import router as analysis_router
 from app.routes.dashboard import router as dashboard_router
+from app.routes.routes import router as routes_router
 from app.routes.signals import router as signals_router
 
 app = FastAPI(
@@ -25,6 +26,10 @@ app.include_router(
 )
 app.include_router(
     signals_router,
+    prefix="/api"
+)
+app.include_router(
+    routes_router,
     prefix="/api"
 )
 
