@@ -5,8 +5,8 @@ from google.genai import errors
 from pydantic import ValidationError
 
 from app.models.analysis import ResponseAnalysis
-from app.services.elasticsearch_service import get_similar_events
 from app.services.gemini_service import client
+from app.services.historical_event_service import find_precedents, format_precedents
 from app.utils.json_parser import parse_json_response
 
 logger = logging.getLogger(__name__)
@@ -16,7 +16,7 @@ class AnalysisError(Exception):
     """The AI model was unreachable or returned an unusable analysis."""
 
 
-def build_prompt(event_text: str, similar_events: str) -> str:
+def build_prompt(event_text: str, precedents: str) -> str:
     return f"""
     You are CrisisPilot, a decision support system for military logistics staff.
 
@@ -38,7 +38,7 @@ def build_prompt(event_text: str, similar_events: str) -> str:
 
     Similar Past Events:
 
-    {similar_events or "None found."}
+    {precedents or "None found."}
 
     Evidence rules:
 
@@ -96,12 +96,11 @@ def build_prompt(event_text: str, similar_events: str) -> str:
 
 
 def simulate_response(event_text: str) -> dict:
-    prompt = build_prompt(event_text, get_similar_events(event_text))
-
     try:
+        precedents = format_precedents(find_precedents(event_text))
         response = client.models.generate_content(
             model="gemini-2.5-flash",
-            contents=prompt,
+            contents=build_prompt(event_text, precedents),
             config={"response_mime_type": "application/json"}
         )
     except (errors.APIError, httpx.HTTPError) as error:
