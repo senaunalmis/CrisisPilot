@@ -36,29 +36,6 @@ def search_similar(query: str):
         }
     )
 
-def get_similar_events(query: str):
-
-    result = es.search(
-        index=INDEX_NAME,
-        query={
-            "match": {
-                "event_text": query
-            }
-        },
-        size=3
-    )
-
-    similar = []
-
-    for hit in result["hits"]["hits"]:
-        source = hit["_source"]
-
-        # Stored scores are earlier AI output, not evidence, so they are
-        # deliberately kept out of the prompt.
-        similar.append(f"- {source.get('event_text')}")
-
-    return "\n".join(similar)
-
 def search_events(query: str):
 
     result = es.search(

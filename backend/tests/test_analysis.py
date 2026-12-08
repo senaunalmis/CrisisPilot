@@ -17,7 +17,7 @@ from pydantic import ValidationError
 
 from app.main import app
 from app.models.analysis import ResponseAnalysis
-from app.services import elasticsearch_service, simulation_service
+from app.services import simulation_service
 from app.services.dashboard_service import build_dashboard_metrics
 
 
@@ -78,28 +78,19 @@ class ResponseAnalysisTest(unittest.TestCase):
                 ResponseAnalysis.model_validate(valid_output(**changes))
 
 
-class SimilarEventsTest(unittest.TestCase):
-    def test_earlier_ai_scores_are_not_used_as_evidence(self):
-        hits = {"hits": {"hits": [{"_source": {
-            "event_text": "Port closed", "risk_score": 73, "crisis_level": "High",
-        }}]}}
-        with patch.object(elasticsearch_service, "es", SimpleNamespace(search=lambda **_: hits)):
-            self.assertEqual(elasticsearch_service.get_similar_events("port"), "- Port closed")
-
-
 class AnalyzeEndpointTest(unittest.TestCase):
     def setUp(self):
         logging.disable(logging.CRITICAL)
         self.addCleanup(logging.disable, logging.NOTSET)
         for target in [
-            "app.services.simulation_service.get_similar_events",
+            "app.services.simulation_service.find_precedents",
             "app.routes.analysis.EventRepository",
             "app.routes.analysis.index_event",
         ]:
             patcher = patch(target)
             setattr(self, target.rsplit(".", 1)[1], patcher.start())
             self.addCleanup(patcher.stop)
-        self.get_similar_events.return_value = ""
+        self.find_precedents.return_value = []
         self.api = TestClient(app)
 
     def analyze(self):
