@@ -49,6 +49,11 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
             </span>
           </div>
           <h2 className="text-headline-md font-headline-md font-bold text-on-surface leading-tight">{selectedEvent.zoneName}</h2>
+          {selectedEvent.sourceUrl && (
+            <a href={selectedEvent.sourceUrl} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">
+              Source: {selectedEvent.source}
+            </a>
+          )}
         </div>
         <button onClick={onEventClose} className="text-on-surface-variant hover:text-on-surface">
           <Icon name="close" />

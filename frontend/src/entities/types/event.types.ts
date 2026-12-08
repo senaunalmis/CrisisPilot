@@ -7,7 +7,10 @@ export interface Event {
   primaryThreatVector: string
   status: 'critical' | 'elevated' | 'stable' | 'monitoring'
   timestamp: string
+  /** Full text that was analyzed */
   description?: string
+  source?: string
+  sourceUrl?: string
   region?: string
   analysis?: {
     crisis_level?: string

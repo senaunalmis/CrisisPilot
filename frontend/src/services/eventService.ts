@@ -7,7 +7,10 @@ type BackendAnalysis = NonNullable<Event['analysis']> & { risk_score?: number }
 interface BackendEvent {
   _id: string
   event_text: string
-  
+  title?: string
+  source?: string
+  source_url?: string
+
   analysis?: BackendAnalysis
   response?: BackendAnalysis
 
@@ -45,7 +48,10 @@ const mapBackendEventToFrontend = (backendEvent: BackendEvent): Event => {
   return {
     id: backendEvent._id,
     regionId: backendEvent._id.substring(0, 6),
-    zoneName: backendEvent.event_text,
+    zoneName: backendEvent.title ?? backendEvent.event_text,
+    description: backendEvent.event_text,
+    source: backendEvent.source,
+    sourceUrl: backendEvent.source_url,
     riskScore: analysis?.risk_score ?? null,
     primaryThreatVector: analysis?.recommended_strategy?.name ?? 'Unknown',
     status,

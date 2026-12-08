@@ -17,7 +17,7 @@ from pydantic import ValidationError
 
 from app.main import app
 from app.models.analysis import ResponseAnalysis
-from app.services import simulation_service
+from app.services import gemini_service
 from app.services.dashboard_service import build_dashboard_metrics
 
 
@@ -43,7 +43,7 @@ def valid_output(**changes) -> dict:
 
 def gemini_returns(text):
     return patch.object(
-        simulation_service,
+        gemini_service,
         "client",
         SimpleNamespace(models=SimpleNamespace(
             generate_content=lambda **_: SimpleNamespace(text=text)
@@ -84,8 +84,8 @@ class AnalyzeEndpointTest(unittest.TestCase):
         self.addCleanup(logging.disable, logging.NOTSET)
         for target in [
             "app.services.simulation_service.find_precedents",
-            "app.routes.analysis.EventRepository",
-            "app.routes.analysis.index_event",
+            "app.services.analysis_service.EventRepository",
+            "app.services.analysis_service.index_event",
         ]:
             patcher = patch(target)
             setattr(self, target.rsplit(".", 1)[1], patcher.start())
@@ -116,17 +116,18 @@ class AnalyzeEndpointTest(unittest.TestCase):
             raise httpx.ConnectError("secret detail")
 
         client = SimpleNamespace(models=SimpleNamespace(generate_content=fail))
-        with patch.object(simulation_service, "client", client):
+        with patch.object(gemini_service, "client", client):
             response = self.analyze()
         self.assertEqual(response.status_code, 502)
         self.assertNotIn("secret", response.text)
 
     def test_event_detail(self):
         event_id = "65a000000000000000000001"
-        self.EventRepository.get_by_id.return_value = {"_id": event_id, "event_text": "x"}
-        self.assertEqual(self.api.get(f"/api/events/{event_id}").json()["_id"], event_id)
-        self.EventRepository.get_by_id.return_value = None
-        self.assertEqual(self.api.get(f"/api/events/{event_id}").status_code, 404)
+        with patch("app.routes.analysis.EventRepository") as repository:
+            repository.get_by_id.return_value = {"_id": event_id, "event_text": "x"}
+            self.assertEqual(self.api.get(f"/api/events/{event_id}").json()["_id"], event_id)
+            repository.get_by_id.return_value = None
+            self.assertEqual(self.api.get(f"/api/events/{event_id}").status_code, 404)
         self.assertEqual(self.api.get("/api/events/not-an-id").status_code, 404)
 
 
