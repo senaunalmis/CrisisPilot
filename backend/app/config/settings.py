@@ -19,11 +19,16 @@ class Settings:
     evren_api_key = os.getenv("EVREN_API_KEY")
     evren_base_url = os.getenv("EVREN_BASE_URL", "https://evren-llmapi.ssyz.org.tr/v1")
     evren_model = os.getenv("EVREN_MODEL", "gemma-4-31b")
+    # Sent with every request, so that the switch on the EVREN key page cannot
+    # change the results unnoticed.
+    evren_thinking = os.getenv("EVREN_THINKING", "true").lower() == "true"
 
     @property
     def analysis_model(self) -> str:
         """The model that writes analyses, as it is recorded with each one."""
-        return self.evren_model if self.llm_provider == "evren" else self.gemini_model
+        if self.llm_provider == "gemini":
+            return self.gemini_model
+        return f"{self.evren_model} (thinking)" if self.evren_thinking else self.evren_model
     # Minutes between automatic news checks. 0 turns them off.
     news_poll_minutes = int(os.getenv("NEWS_POLL_MINUTES", "15"))
 
