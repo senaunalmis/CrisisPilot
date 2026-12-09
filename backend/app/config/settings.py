@@ -11,8 +11,24 @@ class Settings:
     # retired model to its replacement without an error, so check the
     # deprecations page before changing or keeping this.
     gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+    # "gemini" or "evren". Embeddings always come from Gemini.
+    llm_provider = os.getenv("LLM_PROVIDER", "gemini").lower()
+    # EVREN, the platform of the Presidency of Defence Industries. Its API is
+    # OpenAI-compatible. Name a model: "auto" lets the platform choose, and
+    # results could then not be reproduced.
+    evren_api_key = os.getenv("EVREN_API_KEY")
+    evren_base_url = os.getenv("EVREN_BASE_URL", "https://evren-llmapi.ssyz.org.tr/v1")
+    evren_model = os.getenv("EVREN_MODEL", "gemma-4-31b")
+
+    @property
+    def analysis_model(self) -> str:
+        """The model that writes analyses, as it is recorded with each one."""
+        return self.evren_model if self.llm_provider == "evren" else self.gemini_model
     # Minutes between automatic news checks. 0 turns them off.
     news_poll_minutes = int(os.getenv("NEWS_POLL_MINUTES", "15"))
 
+
+if Settings.llm_provider not in ("gemini", "evren"):
+    raise ValueError("LLM_PROVIDER must be gemini or evren.")
 
 settings = Settings()
