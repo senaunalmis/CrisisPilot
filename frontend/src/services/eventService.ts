@@ -78,6 +78,12 @@ const mapBackendEventToFrontend = (backendEvent: BackendEvent): Event => {
       supply_chain_impact: analysis?.supply_chain_impact,
 
       recommended_hubs: analysis?.recommended_hubs,
+      key_facts: analysis?.key_facts,
+      courses_of_action: analysis?.courses_of_action,
+      recommended_course: analysis?.recommended_course,
+      recommendation_reason: analysis?.recommendation_reason,
+      grounding: analysis?.grounding,
+      precedents: analysis?.precedents,
   },
   }
 }

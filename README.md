@@ -271,7 +271,11 @@ Provides:
 
 ## AI Layer
 
-### Gemini 2.5 Flash
+### Gemini 3.8 Flash
+
+The model is `gemini-3.8-flash` (stable, no shutdown date announced in December 2026). Set `GEMINI_MODEL` in `backend/.env` to use another one. Google routes a retired model to its replacement without an error: `gemini-2.5-flash` has been answered by `gemini-3.5-flash-lite` since 1 December 2026. Check the [deprecations page](https://ai.google.dev/gemini-api/docs/deprecations) before changing the model or reporting results.
+
+Embeddings use `gemini-embedding-001` (shutdown date 14 May 2028). Changing the embedding model means indexing all events again, because vectors from different models cannot be compared.
 
 Used for:
 

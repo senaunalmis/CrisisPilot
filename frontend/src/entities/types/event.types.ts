@@ -1,3 +1,5 @@
+import type { CheckedClaim, CourseOfAction, GroundingSummary, Precedent } from './analysis.types'
+
 export interface EventLocation {
   name: string
   latitude: number
@@ -40,6 +42,13 @@ export interface Event {
       cost_increase_percent?: number | null
     }
     recommended_hubs?: string[]
+    /** Missing in records created before courses of action existed */
+    key_facts?: CheckedClaim[]
+    courses_of_action?: CourseOfAction[]
+    recommended_course?: number
+    recommendation_reason?: string
+    grounding?: GroundingSummary
+    precedents?: Precedent[]
   }
 }
 

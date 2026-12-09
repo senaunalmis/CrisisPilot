@@ -3,6 +3,7 @@ import { Icon } from '@/shared/ui'
 import { ExpectedOutcomeMetrics } from './ExpectedOutcomeMetrics'
 import { TopActionsList } from './TopActionsList'
 import { SecondaryRisksList } from './SecondaryRisksList'
+import { CoursesOfAction } from './CoursesOfAction'
 import type { Event } from '@/entities/types'
 import { formatMetric } from '@/utils/formatMetric'
 
@@ -75,13 +76,17 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
                 <p>{selectedEvent.analysis.executive_summary}</p>
               </div>
             ) : null}
-            <div>
-              <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RECOMMENDED STRATEGY</div>
-              <p>{selectedEvent.analysis?.recommended_strategy?.name || selectedEvent.primaryThreatVector}</p>
-              {selectedEvent.analysis?.recommended_strategy?.reason ? (
-                <p className="text-on-surface-variant text-xs mt-1">{selectedEvent.analysis.recommended_strategy.reason}</p>
-              ) : null}
-            </div>
+            {selectedEvent.analysis?.courses_of_action?.length ? (
+              <CoursesOfAction event={selectedEvent} />
+            ) : (
+              <div>
+                <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RECOMMENDED STRATEGY</div>
+                <p>{selectedEvent.analysis?.recommended_strategy?.name || selectedEvent.primaryThreatVector}</p>
+                {selectedEvent.analysis?.recommended_strategy?.reason ? (
+                  <p className="text-on-surface-variant text-xs mt-1">{selectedEvent.analysis.recommended_strategy.reason}</p>
+                ) : null}
+              </div>
+            )}
             <ExpectedOutcomeMetrics event={selectedEvent} />
             <TopActionsList event={selectedEvent} />
             <SecondaryRisksList event={selectedEvent} />

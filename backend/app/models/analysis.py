@@ -5,11 +5,35 @@ from pydantic import BaseModel, Field, computed_field
 Score = Annotated[int, Field(ge=0, le=100)]
 NonEmptyText = Annotated[str, Field(min_length=1)]
 CrisisLevel = Literal["Low", "Medium", "High", "Critical"]
+RiskLevel = Literal["Low", "Medium", "High"]
+
+COURSE_COUNT = 3
+# The disruption event itself. Past events are cited by their id, e.g. EVT-001.
+CURRENT_EVENT_SOURCE = "EVENT"
 
 
 class RecommendedStrategy(BaseModel):
     name: NonEmptyText
     reason: NonEmptyText
+
+
+class Claim(BaseModel):
+    """A statement of fact and the evidence it rests on.
+
+    An empty source list marks the statement as an assumption.
+    """
+
+    statement: NonEmptyText
+    sources: list[NonEmptyText]
+
+
+class CourseOfAction(BaseModel):
+    name: NonEmptyText
+    description: NonEmptyText
+    advantages: list[NonEmptyText]
+    disadvantages: list[NonEmptyText]
+    risk: RiskLevel
+    claims: list[Claim]
 
 
 class EventLocation(BaseModel):
@@ -43,14 +67,36 @@ class ResponseAnalysis(BaseModel):
     location: EventLocation | None
     risk_score: Score
     executive_summary: NonEmptyText
-    recommended_strategy: RecommendedStrategy
+    key_facts: list[Claim]
+    courses_of_action: Annotated[
+        list[CourseOfAction],
+        Field(min_length=COURSE_COUNT, max_length=COURSE_COUNT)
+    ]
+    # 1-based number of the course that the model would choose. A person decides.
+    recommended_course: Annotated[int, Field(ge=1, le=COURSE_COUNT)]
+    recommendation_reason: NonEmptyText
     expected_outcome: ExpectedOutcome
-    why_not_other_options: list[str]
     top_actions: list[PriorityAction]
     supply_chain_impact: SupplyChainImpact
     recommended_hubs: list[str]
     secondary_risks: list[str]
     confidence_score: Score
+
+    @computed_field
+    @property
+    def recommended_strategy(self) -> RecommendedStrategy:
+        """The recommended course in the shape that earlier records use."""
+        course = self.courses_of_action[self.recommended_course - 1]
+        return RecommendedStrategy(name=course.name, reason=self.recommendation_reason)
+
+    @computed_field
+    @property
+    def why_not_other_options(self) -> list[str]:
+        return [
+            f"{course.name}: {'; '.join(course.disadvantages)}"
+            for number, course in enumerate(self.courses_of_action, start=1)
+            if number != self.recommended_course and course.disadvantages
+        ]
 
     @computed_field
     @property

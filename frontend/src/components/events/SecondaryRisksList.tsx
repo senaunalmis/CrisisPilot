@@ -1,4 +1,3 @@
-import { Badge } from '@/shared/ui'
 import type { Event } from '@/entities/types'
 
 interface SecondaryRisksListProps {
@@ -14,21 +13,10 @@ export const SecondaryRisksList = ({ event }: SecondaryRisksListProps) => {
       <div className="space-y-2">
         {event.analysis.secondary_risks.map((item, index) => {
           const risk = typeof item === 'string' ? item : item.action || JSON.stringify(item)
-          const riskText = risk.toLowerCase()
-          let riskLevel = 'LOW'
-          if (riskText.includes('piracy') || riskText.includes('congestion') || riskText.includes('shortage')) {
-            riskLevel = 'HIGH'
-          } else if (riskText.includes('fuel') || riskText.includes('emissions')) {
-            riskLevel = 'MEDIUM'
-          }
+          // The analysis gives no level for secondary risks, so none is shown.
           return (
             <div key={index} className="bg-surface-container border border-outline-variant p-2 rounded">
-              <div className="flex items-start gap-2">
-                <Badge variant={riskLevel === 'HIGH' ? 'critical' : riskLevel === 'MEDIUM' ? 'warning' : 'stable'}>
-                  {riskLevel}
-                </Badge>
-                <p className="text-sm text-on-surface leading-tight">{risk}</p>
-              </div>
+              <p className="text-sm text-on-surface leading-tight">{risk}</p>
             </div>
           )
         })}
