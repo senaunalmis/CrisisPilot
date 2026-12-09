@@ -203,39 +203,72 @@ class AnalyzeEndpointTest(unittest.TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertNotIn("secret", response.text)
 
-    def test_evren_writes_the_analysis_when_chosen(self):
-        answer = httpx.Response(
-            200,
-            json={"choices": [{"message": {"content": json.dumps(valid_output())}}]},
-            request=httpx.Request("POST", "https://evren.test/chat/completions"),
-        )
-        with (
-            patch.object(settings, "llm_provider", "evren"),
-            patch.object(settings, "evren_model", "gemma-4-31b"),
-            patch.object(evren_client.httpx, "post", return_value=answer) as post,
-        ):
-            response = self.analyze()
+    def evren_answers(self, *answers):
+        """Analyses go to EVREN, which gives these responses in turn."""
+        request = httpx.Request("POST", "https://evren.test/chat/completions")
+        responses = [
+            answer if isinstance(answer, Exception) else httpx.Response(answer[0], json=answer[1], request=request)
+            for answer in answers
+        ]
+        for name, value in [("llm_provider", "evren"), ("evren_model", "gemma-4-31b"), ("evren_thinking", True)]:
+            patcher = patch.object(settings, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        sleep = patch.object(evren_client.time, "sleep")
+        self.sleep = sleep.start()
+        self.addCleanup(sleep.stop)
+        post = patch.object(evren_client.httpx, "post", side_effect=responses)
+        self.post = post.start()
+        self.addCleanup(post.stop)
+
+    @staticmethod
+    def chat(content, finish_reason="stop"):
+        return {"choices": [{"message": {"content": content}, "finish_reason": finish_reason}]}
+
+    def test_evren_writes_the_analysis_with_thinking_on(self):
+        self.evren_answers((200, self.chat(json.dumps(valid_output()))))
+        response = self.analyze()
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.EventRepository.create.call_args.args[0]["response"]["model"], "gemma-4-31b")
-        sent = post.call_args.kwargs["json"]
+        stored = self.EventRepository.create.call_args.args[0]["response"]
+        self.assertEqual(stored["model"], "gemma-4-31b (thinking)")
+        sent = self.post.call_args.kwargs["json"]
         self.assertEqual(sent["model"], "gemma-4-31b")
+        self.assertIs(sent["thinking"], True)
         self.assertEqual(sent["response_format"], {"type": "json_object"})
 
-    def test_evren_failures_are_errors_without_details(self):
-        request = httpx.Request("POST", "https://evren.test/chat/completions")
-        for answer in [
-            httpx.Response(429, json={"error": "secret quota detail"}, request=request),
-            httpx.Response(200, json={"unexpected": "secret shape"}, request=request),
-        ]:
-            with (
-                self.subTest(answer.status_code),
-                patch.object(settings, "llm_provider", "evren"),
-                patch.object(evren_client.httpx, "post", return_value=answer),
-            ):
+    def test_evren_temporary_failures_are_retried(self):
+        self.evren_answers(
+            (503, {"error": "busy"}),
+            httpx.ReadTimeout("queue"),
+            (200, self.chat(json.dumps(valid_output()))),
+        )
+        self.assertEqual(self.analyze().status_code, 200)
+        self.assertEqual(self.post.call_count, 3)
+        self.assertEqual(self.sleep.call_count, 2)
+
+    def test_evren_gives_up_after_the_last_retry(self):
+        self.evren_answers(*[(429, {"error": "secret quota detail"})] * 3)
+        response = self.analyze()
+        self.assertEqual(response.status_code, 502)
+        self.assertNotIn("secret", response.text)
+        self.assertEqual(self.post.call_count, 3)
+        self.EventRepository.create.assert_not_called()
+
+    def test_evren_permanent_failures_are_not_retried(self):
+        self.evren_answers((401, {"error": "secret key detail"}))
+        response = self.analyze()
+        self.assertEqual(response.status_code, 502)
+        self.assertNotIn("secret", response.text)
+        self.assertEqual(self.post.call_count, 1)
+
+    def test_evren_answer_missing_is_an_invalid_analysis(self):
+        for body in [{"unexpected": "secret shape"}, self.chat(None, finish_reason="length")]:
+            with self.subTest(body):
+                self.evren_answers((200, body))
                 response = self.analyze()
-            self.assertEqual(response.status_code, 502)
-            self.assertNotIn("secret", response.text)
+                self.assertEqual(response.status_code, 502)
+                self.assertNotIn("secret", response.text)
         self.EventRepository.create.assert_not_called()
 
     def test_event_detail(self):

@@ -299,7 +299,7 @@ EVREN_API_KEY=your_evren_key
 EVREN_MODEL=gemma-4-31b
 ```
 
-`EVREN_BASE_URL` defaults to `https://evren-llmapi.ssyz.org.tr/v1`. Name a model rather than `auto`, so that results can be reproduced. Each analysis records the model that wrote it. Usage is paid in platform credits, which cost twice as much on weekdays between 09:00 and 18:00 (Turkish time), so run long evaluations outside those hours. Prompts are logged by the platform, and its terms let it use what is created on it, so send only public information. Embeddings still come from Gemini.
+`EVREN_BASE_URL` defaults to `https://evren-llmapi.ssyz.org.tr/v1`. Thinking mode is requested explicitly with each call (`EVREN_THINKING`, default `true`), so the switch on the key page does not change results; the recorded model name then reads `gemma-4-31b (thinking)`. Busy-queue errors (429, 5xx) and timeouts are retried twice, after 15 and 60 seconds. Name a model rather than `auto`, so that results can be reproduced. Each analysis records the model that wrote it. Usage is paid in platform credits, which cost twice as much on weekdays between 09:00 and 18:00 (Turkish time), so run long evaluations outside those hours. Prompts are logged by the platform, and its terms let it use what is created on it, so send only public information. Embeddings still come from Gemini.
 
 ### Embeddings
 
