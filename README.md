@@ -178,6 +178,20 @@ Routes come from a shortest path algorithm, not from an AI model. The network an
 
 ---
 
+## Decision Log
+
+A person chooses one of the three courses of action, or describes another action, and gives a reason and their name. Each decision is added to a log that is never changed: a new decision becomes the current one and the earlier one stays. The log keeps whether the AI recommendation was followed, the model and the grounding rate of the analysis. There are no user accounts yet, so names are not verified.
+
+## Evaluation
+
+`backend/scripts/run_evaluation.py` analyzes each historical event from its first-day description under three conditions: no past events (`llm_only`), past events found by keyword search (`keyword`), and by semantic search (`semantic`). The tested event is never given as a past event (leave-one-out). Results go to `backend/eval_results/`: one row per analysis, the full analyses for scoring by people, and averages per condition.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_evaluation --repeats 3 --checked-only
+```
+
+Only report results on events checked by a second person. A full run needs events × 3 conditions × repeats requests; the Gemini free tier allows 20 requests a day per model, so a full run needs a paid API key. The script stops after 3 failures in a row.
+
 ## Future Work: Quantum Optimization
 
 Not implemented. A possible experiment is to assign many shipments to routes with limited capacity and compare a quantum algorithm with a classical solver.

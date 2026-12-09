@@ -1,5 +1,6 @@
 from app.config.settings import settings
 from app.models.analysis import COURSE_COUNT, CURRENT_EVENT_SOURCE, ResponseAnalysis
+from app.models.historical_event import HistoricalEvent
 from app.services.gemini_service import generate_validated
 from app.services.grounding_service import ground_analysis
 from app.services.historical_event_service import find_precedents, format_precedents
@@ -121,7 +122,14 @@ def build_prompt(event_text: str, precedents: str) -> str:
 
 
 def simulate_response(event_text: str) -> dict:
-    precedents = find_precedents(event_text)
+    return analyze_with_precedents(event_text, find_precedents(event_text))
+
+
+def analyze_with_precedents(event_text: str, precedents: list[HistoricalEvent]) -> dict:
+    """The analysis, given the past events to use as evidence.
+
+    The evaluation calls this directly to compare ways of finding them.
+    """
     prompt = build_prompt(event_text, format_precedents(precedents))
     analysis = generate_validated(prompt, ResponseAnalysis)
 
