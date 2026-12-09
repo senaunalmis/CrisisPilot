@@ -4,6 +4,8 @@ import { ExpectedOutcomeMetrics } from './ExpectedOutcomeMetrics'
 import { TopActionsList } from './TopActionsList'
 import { SecondaryRisksList } from './SecondaryRisksList'
 import { CoursesOfAction } from './CoursesOfAction'
+import { useEventDecisions } from '@/hooks/useDecisions'
+import { formatDecision } from '@/components/decisions/DecisionHistory'
 import type { Event } from '@/entities/types'
 import { formatMetric } from '@/utils/formatMetric'
 
@@ -24,6 +26,9 @@ const getStatusLabel = (status: Event['status']) => {
 }
 
 export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateResponse, onShare }: IntelligencePanelProps) => {
+  const decisions = useEventDecisions(selectedEvent?.id)
+  const currentDecision = decisions.data?.[0]
+
   if (!selectedEvent) {
     return (
       <div className="w-96 border-l border-outline-variant bg-surface flex flex-col flex-shrink-0 z-10 shadow-[-10px_0_20px_rgba(0,0,0,0.5)]">
@@ -139,6 +144,16 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
           </div>
         </div>
 
+        {currentDecision && (
+          <div className="border border-primary rounded p-2 text-xs">
+            <div className="text-[10px] font-label-caps text-primary">DECISION</div>
+            <p className="text-on-surface font-bold">{formatDecision(currentDecision)}</p>
+            <p className="text-on-surface-variant">
+              {currentDecision.decided_by}, {new Date(currentDecision.decided_at).toLocaleString()}
+            </p>
+          </div>
+        )}
+
         <Link
           to={`/routes?event=${selectedEvent.id}`}
           className="block text-center border border-primary text-primary py-2 rounded font-label-caps hover:bg-primary/10"
@@ -152,7 +167,7 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
             onClick={onGenerateResponse}
             className="flex-1 bg-primary text-on-primary py-2 rounded font-label-caps font-bold hover:bg-primary/90 transition-colors"
           >
-            Generate Response
+            {currentDecision ? 'View decision' : 'Decide'}
           </button>
           <button
             onClick={onShare}

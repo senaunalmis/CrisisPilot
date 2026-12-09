@@ -3,6 +3,9 @@ import { ExpectedOutcomeMetrics } from './ExpectedOutcomeMetrics'
 import { TopActionsList } from './TopActionsList'
 import { SecondaryRisksList } from './SecondaryRisksList'
 import { CoursesOfAction } from './CoursesOfAction'
+import { DecisionForm } from '@/components/decisions/DecisionForm'
+import { DecisionHistory } from '@/components/decisions/DecisionHistory'
+import { useEventDecisions } from '@/hooks/useDecisions'
 import type { Event } from '@/entities/types'
 
 interface GenerateResponseModalProps {
@@ -12,13 +15,15 @@ interface GenerateResponseModalProps {
 }
 
 export const GenerateResponseModal = ({ isOpen, onClose, selectedEvent }: GenerateResponseModalProps) => {
+  const decisions = useEventDecisions(selectedEvent?.id)
   if (!selectedEvent) return null
+  const courses = selectedEvent.analysis?.courses_of_action ?? []
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Operational Response Plan"
+      title="Decide on the Response"
     >
       <div className="space-y-4">
         <div>
@@ -40,6 +45,18 @@ export const GenerateResponseModal = ({ isOpen, onClose, selectedEvent }: Genera
         <ExpectedOutcomeMetrics event={selectedEvent} />
         <TopActionsList event={selectedEvent} />
         <SecondaryRisksList event={selectedEvent} />
+        <DecisionHistory decisions={decisions.data ?? []} />
+        {courses.length > 0 ? (
+          <DecisionForm
+            eventId={selectedEvent.id}
+            courses={courses}
+            recommendedCourse={selectedEvent.analysis?.recommended_course}
+          />
+        ) : (
+          <p className="text-sm text-on-surface-variant border-t border-outline-variant pt-3">
+            This analysis was made before courses of action existed. Analyze the event again to decide on it.
+          </p>
+        )}
       </div>
     </Modal>
   )
