@@ -1,1 +1,345 @@
-[]
+[
+  {
+    "id": "EVT-001",
+    "name": "Ever Given grounding blocks the Suez Canal",
+    "start_date": "2021-03-23",
+    "location": "Suez Canal, Egypt",
+    "chokepoint": "Suez",
+    "type": [
+      "maritime",
+      "chokepoint blockage",
+      "accident"
+    ],
+    "day0_description": "At 07:40 local time a 400-metre, 20,000 TEU container ship sailing from Tanjung Pelepas to Rotterdam lost steering in a sandstorm with winds above 40 knots. It ran aground near kilometre 151 of the Suez Canal and swung sideways, blocking the canal in both directions. It was fifth in a northbound convoy, with 15 vessels behind it. The crew are unhurt. The cause is not yet established.",
+    "actual_outcome": {
+      "duration_days": 6,
+      "observed_delay_days": null,
+      "rerouting": "Ships that did not wait sailed around the Cape of Good Hope, which can add up to two weeks to a voyage.",
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Suez Canal Authority hired the salvor Boskalis (Smit Salvage)",
+        "About 30,000 m3 of sand dredged around the bow",
+        "11 harbour tugs and 2 seagoing tugs used to pull the ship free",
+        "Fuel and about 9,000 t of ballast water removed",
+        "Canal reopened on 29 March 2021 at 19:00 local time; backlog cleared by 3 April"
+      ],
+      "secondary_effects": [
+        "Congestion at Antwerp and Rotterdam delayed barge transport inland",
+        "Livestock loading for the canal route suspended in Romania and Spain",
+        "Ship detained in Egypt for more than 100 days over a compensation claim",
+        "Egypt announced widening of narrow canal sections"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/2021_Suez_Canal_obstruction",
+      "https://boskalis.com/press/press-releases-and-company-news/detail/suez-canal-unblocked-we-pulled-it-off.html",
+      "https://www.cnbc.com/2021/03/25/suez-canal-blockage-is-delaying-an-estimated-400-million-an-hour-in-goods.html"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-002",
+    "name": "Houthi missile attacks on container ships near Bab el-Mandeb",
+    "start_date": "2023-12-15",
+    "location": "Southern Red Sea and Bab el-Mandeb strait",
+    "chokepoint": "Bab el-Mandeb",
+    "type": [
+      "maritime",
+      "chokepoint",
+      "armed attack",
+      "contested logistics"
+    ],
+    "day0_description": "Houthi forces in Yemen claim missile attacks on the Liberian-flagged container ships MSC Alanya and MSC Palatium III in the southern Red Sea. The Liberian-flagged container ship Al-Jasrah caught fire after being hit by a projectile in the Bab el-Mandeb strait. A day earlier a missile was fired at the container ship Maersk Gibraltar and missed. The Houthis have been attacking commercial ships they link to Israel since November 2023, including the hijacking of the Galaxy Leader. The Bab el-Mandeb is the southern entrance to the Red Sea and the Suez Canal route between Asia and Europe.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": "Hundreds of commercial vessels were rerouted around South Africa, adding weeks of travel time and higher costs.",
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Operation Prosperity Guardian announced on 18 December 2023",
+        "Operation Aspides (EU) began on 19 February 2024",
+        "US and UK strikes on Houthi targets from 12 January 2024",
+        "UN Security Council Resolution 2722 adopted in January 2024"
+      ],
+      "secondary_effects": [
+        "Global trade decreased by 1.3 percent between November and December 2023, attributed to the attacks",
+        "Port of Eilat went bankrupt and shut down",
+        "As of May 2026 about 31 ships a day used the route, against 75 before the attacks"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Houthi_attacks_on_commercial_vessels",
+      "https://en.wikipedia.org/wiki/Red_Sea_crisis"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-003",
+    "name": "Limpet mine attacks on two tankers in the Gulf of Oman",
+    "start_date": "2019-06-13",
+    "location": "Gulf of Oman, near the Strait of Hormuz",
+    "chokepoint": "Hormuz",
+    "type": [
+      "maritime",
+      "armed attack",
+      "tanker",
+      "contested logistics"
+    ],
+    "day0_description": "Two tankers have been attacked in the Gulf of Oman. The Front Altair, operated from Norway, sent a distress call after an explosion at 03:12 GMT and is on fire. The Kokuka Courageous, operated from Japan, sent a distress call at 04:00 GMT. All crew have been evacuated; one crew member is injured. The US says Iran is responsible; Iran denies involvement. The attacks happened during a visit to Iran by Japan's prime minister. US Navy ships are in the area.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "USS Bainbridge took on 21 crew rescued from the Kokuka Courageous; USS Mason sent to the area",
+        "Salvor Boskalis contracted for both ships",
+        "Ships towed to Kalba and Khor Fakkan in the UAE to unload cargo and assess damage"
+      ],
+      "secondary_effects": [
+        "Front Altair crew taken first to Iran, then flown to Dubai on 15 June",
+        "United States deployed 1,000 additional troops to the region on 17 June 2019"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/June_2019_Gulf_of_Oman_incident"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-004",
+    "name": "Russia seizes Ukrainian naval vessels in the Kerch Strait",
+    "start_date": "2018-11-25",
+    "location": "Kerch Strait, between the Black Sea and the Sea of Azov",
+    "chokepoint": "Kerch Strait",
+    "type": [
+      "maritime",
+      "chokepoint blockage",
+      "military confrontation",
+      "contested logistics"
+    ],
+    "day0_description": "Three Ukrainian Navy vessels, a tug and two artillery boats sailing from Odesa to Mariupol, were stopped at the Kerch Strait. A Russian vessel rammed the tug in the morning. In the afternoon a large ship was placed under the Kerch bridge, blocking navigation through the strait, the only sea link to Ukraine's Azov ports Mariupol and Berdiansk. In the evening, after the Ukrainian boats turned back, Russian border guards fired on them and seized all three. Several sailors are wounded. Russia says the ships did not follow procedure; Ukraine says it gave notice and calls the action aggression.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Ukraine declared martial law in border regions from 28 November to 27 December 2018",
+        "Ukraine raised the incident at the UN Security Council"
+      ],
+      "secondary_effects": [
+        "Inspection delays for ships bound to Ukraine's Azov ports reached 124.2 hours later in November 2018, against 73 to 88 hours in August 2018"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Kerch_Strait_incident",
+      "https://www.ukrinform.net/rubric-defense/2587124-russia-escalates-conflict-in-the-kerch-strait-chronology-of-events.html",
+      "https://jamestown.org/program/russias-strategy-in-the-sea-of-azov-the-kerch-bridge-artificial-shipping-delays-and-continued-harm-to-ukraine/"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-005",
+    "name": "Key Bridge collapse closes the Port of Baltimore",
+    "start_date": "2024-03-26",
+    "location": "Port of Baltimore, United States",
+    "chokepoint": null,
+    "type": [
+      "maritime",
+      "port closure",
+      "infrastructure",
+      "accident"
+    ],
+    "day0_description": "In the early morning the container ship Dali, leaving the Port of Baltimore for Colombo, struck a pillar of the Francis Scott Key Bridge, which collapsed into the Patapsco River. The shipping channel to the port is blocked and the port has been closed to vessel traffic. Rescue efforts are under way. Maersk says it will omit Baltimore from all its services for the foreseeable future and discharge cargo already at sea at nearby ports. CSX has suspended international intermodal shipments to Baltimore. Ships are already being diverted to New York and Virginia.",
+    "actual_outcome": {
+      "duration_days": 76,
+      "observed_delay_days": null,
+      "rerouting": "Cargo diverted mainly to the ports of New York and New Jersey and Norfolk, Virginia; Georgia and South Carolina were other options.",
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Unified Command set up on 27 March 2024",
+        "US Army Corps of Engineers led debris removal from the channel",
+        "Temporary channels opened from April, allowing part of the traffic",
+        "Maryland passed the PORT Act to support port workers and businesses"
+      ],
+      "secondary_effects": [
+        "Coal exports and gypsum and sugar imports through Baltimore were affected",
+        "Diversions increased load on the ports of New York and New Jersey, Norfolk and the Southeast"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Francis_Scott_Key_Bridge_collapse",
+      "https://www.cnbc.com/2024/03/26/logistics-companies-scramble-after-bridge-collapse-closes-port-of-baltimore.html"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-006",
+    "name": "Drone and missile attack on Abqaiq and Khurais oil facilities",
+    "start_date": "2019-09-14",
+    "location": "Abqaiq and Khurais, eastern Saudi Arabia",
+    "chokepoint": null,
+    "type": [
+      "energy",
+      "armed attack",
+      "infrastructure"
+    ],
+    "day0_description": "At about 04:00 local time drones struck the Abqaiq oil processing facility and the Khurais oil field in eastern Saudi Arabia, causing large fires. The Saudi interior ministry says the fires were caused by drones; they were put out several hours later. Both facilities have been shut down. Yemen's Houthi movement has claimed responsibility. No casualties have been reported. The size of the production loss and the time needed for repairs are not yet clear.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Saudi Arabia drew on its oil reserves to maintain export levels",
+        "United States authorized a release from its Strategic Petroleum Reserve",
+        "Aramco brought in equipment from the United States and Europe to speed up repairs"
+      ],
+      "secondary_effects": [
+        "The United States and Saudi Arabia said Iran was behind the attack; Iran denied it"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Abqaiq%E2%80%93Khurais_attack"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-007",
+    "name": "NotPetya malware disrupts Maersk and port operations",
+    "start_date": "2017-06-27",
+    "location": "Ukraine, spreading worldwide",
+    "chokepoint": null,
+    "type": [
+      "cyber",
+      "shipping",
+      "port operations"
+    ],
+    "day0_description": "A destructive malware attack began in Ukraine and spread to companies worldwide. It appears to have spread through a software update of the Ukrainian accounting program M.E.Doc. Infections are reported in France, Germany, Italy, Poland, the United Kingdom and the United States, with most in Russia and Ukraine. The shipping company Maersk is among the companies affected. Infected computers show a ransom demand and their files are encrypted.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Maersk rebuilt its IT infrastructure"
+      ],
+      "secondary_effects": [
+        "Operations at JNPT, India's largest container port, came to a standstill",
+        "Maersk estimated lost revenue of USD 200 to 300 million",
+        "Other large companies affected included WPP, Merck, Saint-Gobain, Reckitt, DHL and Mondelez"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/2017_Ukraine_ransomware_attacks",
+      "https://en.wikipedia.org/wiki/Petya_(malware_family)"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-008",
+    "name": "Explosion at the Port of Beirut",
+    "start_date": "2020-08-04",
+    "location": "Port of Beirut, Lebanon",
+    "chokepoint": null,
+    "type": [
+      "port closure",
+      "explosion",
+      "infrastructure"
+    ],
+    "day0_description": "In the early evening a fire in Warehouse 12 at the Port of Beirut was followed by a very large explosion. Early reports link it to a large quantity of ammonium nitrate that had been confiscated from a ship and stored in the warehouse for years. The blast destroyed much of the port area and damaged large parts of the city. The port is the country's main gateway for imports.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": "Cargo was redirected to smaller ports such as Tripoli and Tyre.",
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Container terminal operating again by 14 August 2020"
+      ],
+      "secondary_effects": [
+        "Damage estimated at more than USD 15 billion",
+        "Government resigned on 10 August 2020",
+        "About 60 percent of Lebanon's imports had passed through the port (S&P Global estimate)",
+        "Another fire at the port on 10 September 2020"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/2020_Beirut_explosion",
+      "https://en.wikipedia.org/wiki/Port_of_Beirut"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-009",
+    "name": "Balticconnector gas pipeline and telecom cables damaged",
+    "start_date": "2023-10-08",
+    "location": "Gulf of Finland, between Finland and Estonia",
+    "chokepoint": null,
+    "type": [
+      "energy",
+      "subsea infrastructure",
+      "hybrid threat"
+    ],
+    "day0_description": "Around 02:00 local time the operators Gasgrid Finland and Elering saw the pressure in the Balticconnector gas pipeline between Finland and Estonia fall from 34.5 bar to 12 bar and then to 6 bar, and closed the valves. The 151 km pipeline was carrying about 30 GWh of gas a day from Finland to Estonia. A telecommunications cable between the two countries near the pipeline has also been damaged. The cause is unknown. Finland's gas supply now depends on LNG.",
+    "actual_outcome": {
+      "duration_days": 197,
+      "observed_delay_days": null,
+      "rerouting": "Finland was supplied from the FSRU Exemplar at Inkoo and the LNG terminal at Hamina; Estonia could obtain gas from other pipelines.",
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Finland's National Bureau of Investigation opened a criminal investigation on 10 October 2023",
+        "NATO increased air and naval patrols in the Baltic Sea",
+        "Repairs led by Equinor; pipeline returned to commercial operation on 22 April 2024"
+      ],
+      "secondary_effects": [
+        "Finnish authorities linked the damage to the anchor of the ship Newnew Polar Bear",
+        "China later said the damage was accidental"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Balticconnector"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-010",
+    "name": "Russia leaves the Black Sea Grain Initiative",
+    "start_date": "2023-07-17",
+    "location": "Black Sea and Ukrainian ports of Odesa, Chornomorsk and Pivdennyi",
+    "chokepoint": null,
+    "type": [
+      "maritime",
+      "food security",
+      "contested logistics",
+      "sea lane closure"
+    ],
+    "day0_description": "The Black Sea Grain Initiative, which allowed Ukrainian grain exports by sea from Odesa-area ports through a protected corridor, expired today without renewal. Russia's demands for renewal have not been met, including reconnection of the Russian Agricultural Bank to SWIFT and the reopening of the Togliatti ammonia pipeline. The safety of ships sailing to and from Ukrainian ports is now uncertain.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [],
+      "secondary_effects": [
+        "Russian air strikes damaged Odesa port infrastructure on successive nights in the following days",
+        "The UN Secretary-General warned of a negative effect on global wheat and corn prices"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Black_Sea_Grain_Initiative",
+      "https://news.un.org/en/story/2023/07/1138927"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  }
+]
