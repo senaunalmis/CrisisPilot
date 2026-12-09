@@ -63,7 +63,7 @@ def get_ports() -> dict[str, dict]:
 def list_ports() -> list[dict]:
     return sorted(
         (
-            {"code": code, "name": port["name"], "country": port["cty"]}
+            {"code": code, "name": port["name"], "country": _country_name(port["cty"])}
             for code, port in get_ports().items()
         ),
         key=lambda port: (port["name"], port["code"])
@@ -204,3 +204,13 @@ def describe(route: dict, usual: dict, speed_knots: float) -> dict:
         ],
         "coordinates": route["coordinates"],
     }
+
+
+def _country_name(raw: str) -> str:
+    """The port data writes "United_arab_emirates"; show "United Arab Emirates"."""
+    small_words = {"and", "of", "the"}
+    words = raw.replace("_", " ").split()
+    return " ".join(
+        word if index > 0 and word.lower() in small_words else word[:1].upper() + word[1:]
+        for index, word in enumerate(words)
+    )

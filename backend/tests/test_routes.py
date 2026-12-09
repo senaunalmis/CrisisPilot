@@ -8,7 +8,7 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.services.route_service import find_passages_near, get_ports, plan_routes
+from app.services.route_service import _country_name, find_passages_near, get_ports, plan_routes
 
 
 def plan(origin, destination, *closed, speed=14):
@@ -69,6 +69,12 @@ class RoutePlanTest(unittest.TestCase):
         result = plan("SGSIN", "NLRTM", "panama")
         self.assertTrue(result["isUsualOpen"])
         self.assertNotIn(result["usual"], result["alternatives"])
+
+
+class CountryNameTest(unittest.TestCase):
+    def test_country_names_are_readable(self):
+        self.assertEqual(_country_name("United_arab_emirates"), "United Arab Emirates")
+        self.assertEqual(_country_name("Isle_of_man"), "Isle of Man")
 
 
 class AffectedPassagesTest(unittest.TestCase):

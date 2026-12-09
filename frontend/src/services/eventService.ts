@@ -68,7 +68,9 @@ const mapBackendEventToFrontend = (backendEvent: BackendEvent): Event => {
         name: analysis?.recommended_strategy?.name,
         reason: analysis?.recommended_strategy?.reason,
       },
-      expected_outcome: analysis?.expected_outcome,
+      // Only evidence may give these figures, so they are often all null. Then
+      // nothing is shown instead of three "Unknown" boxes.
+      expected_outcome: hasAnyFigure(analysis?.expected_outcome) ? analysis?.expected_outcome : undefined,
       top_actions: analysis?.top_actions,
 
       secondary_risks: analysis?.secondary_risks,
@@ -78,6 +80,12 @@ const mapBackendEventToFrontend = (backendEvent: BackendEvent): Event => {
       supply_chain_impact: analysis?.supply_chain_impact,
 
       recommended_hubs: analysis?.recommended_hubs,
+      key_facts: analysis?.key_facts,
+      courses_of_action: analysis?.courses_of_action,
+      recommended_course: analysis?.recommended_course,
+      recommendation_reason: analysis?.recommendation_reason,
+      grounding: analysis?.grounding,
+      precedents: analysis?.precedents,
   },
   }
 }
@@ -126,3 +134,6 @@ export const eventService = {
   return response.data.results
 },
 }
+
+const hasAnyFigure = (figures?: Record<string, number | null | undefined>) =>
+  figures !== undefined && Object.values(figures).some((value) => value !== null && value !== undefined)

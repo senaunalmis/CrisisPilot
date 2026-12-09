@@ -43,7 +43,7 @@ def _report_unavailable():
 def generate_validated(prompt: str, output_model: type[Output]) -> Output:
     with _report_unavailable():
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model=settings.gemini_model,
             contents=prompt,
             config={"response_mime_type": "application/json"}
         )

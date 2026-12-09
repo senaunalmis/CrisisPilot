@@ -1,21 +1,37 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { RouteOptions, RoutePlanRequest } from '@/entities/types'
 import { PortInput, PortList, formatPort } from './PortInput'
 
 const DEFAULT_SPEED_KNOTS = '14'
 const MAX_SPEED_KNOTS = 50
+// The last supply line, so that it can be checked again for a new event.
+const LAST_LINE_KEY = 'crisispilot.lastSupplyLine'
+
+const readLastLine = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAST_LINE_KEY) ?? '{}')
+    return {
+      origin: typeof saved.origin === 'string' ? saved.origin : '',
+      destination: typeof saved.destination === 'string' ? saved.destination : '',
+    }
+  } catch {
+    return { origin: '', destination: '' }
+  }
+}
 
 interface RouteFormProps {
   options: RouteOptions
   /** Passages near the event. They start as closed, and the user can change them. */
   affectedPassages: string[]
   isPlanning: boolean
+  /** Plan the remembered supply line at once, e.g. when opened from an event. */
+  planOnOpen: boolean
   onSubmit: (request: RoutePlanRequest) => void
 }
 
-export const RouteForm = ({ options, affectedPassages, isPlanning, onSubmit }: RouteFormProps) => {
-  const [origin, setOrigin] = useState('')
-  const [destination, setDestination] = useState('')
+export const RouteForm = ({ options, affectedPassages, isPlanning, planOnOpen, onSubmit }: RouteFormProps) => {
+  const [origin, setOrigin] = useState(() => readLastLine().origin)
+  const [destination, setDestination] = useState(() => readLastLine().destination)
   const [speed, setSpeed] = useState(DEFAULT_SPEED_KNOTS)
   const [closedPassages, setClosedPassages] = useState(affectedPassages)
 
@@ -38,9 +54,9 @@ export const RouteForm = ({ options, affectedPassages, isPlanning, onSubmit }: R
       current.includes(id) ? current.filter((passage) => passage !== id) : [...current, id]
     )
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault()
+  const submit = () => {
     if (!isReady) return
+    localStorage.setItem(LAST_LINE_KEY, JSON.stringify({ origin, destination }))
     onSubmit({
       origin: originCode,
       destination: destinationCode,
@@ -48,6 +64,19 @@ export const RouteForm = ({ options, affectedPassages, isPlanning, onSubmit }: R
       speed_knots: speedKnots,
     })
   }
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    submit()
+  }
+
+  const hasPlannedOnOpen = useRef(false)
+  useEffect(() => {
+    if (planOnOpen && isReady && !hasPlannedOnOpen.current) {
+      hasPlannedOnOpen.current = true
+      submit()
+    }
+  })
 
   return (
     <form onSubmit={handleSubmit} className="p-density-med space-y-3 border-b border-outline-variant">

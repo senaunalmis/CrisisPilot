@@ -1,5 +1,7 @@
-from app.models.analysis import ResponseAnalysis
+from app.config.settings import settings
+from app.models.analysis import COURSE_COUNT, CURRENT_EVENT_SOURCE, ResponseAnalysis
 from app.services.gemini_service import generate_validated
+from app.services.grounding_service import ground_analysis
 from app.services.historical_event_service import find_precedents, format_precedents
 
 
@@ -15,15 +17,19 @@ def build_prompt(event_text: str, precedents: str) -> str:
 
     1. Assess the severity of the disruption
     2. Assess the impact on sustainment and lines of communication
-    3. Recommend a response strategy and explain why it fits
-    4. Explain why other options are less suitable
+    3. Develop exactly {COURSE_COUNT} distinct courses of action, each with
+       advantages, disadvantages, and risk (Low, Medium, or High)
+    4. Name the course you would recommend and explain why. The commander may
+       choose another one.
     5. Prioritize actions from highest to lowest impact
 
     Disruption Event:
 
     {event_text}
 
-    Similar Past Events:
+    Source ID of the disruption event: {CURRENT_EVENT_SOURCE}
+
+    Similar Past Events (the ID of each is in square brackets):
 
     {precedents or "None found."}
 
@@ -47,6 +53,16 @@ def build_prompt(event_text: str, precedents: str) -> str:
       general knowledge. Return null for location if the text names no place.
     - Set owner to null when no responsible party can be identified.
 
+    Citing sources:
+
+    - key_facts are the facts that the assessment rests on. Each course of
+      action lists in claims the facts and expectations that support it.
+    - Write one statement per claim. In sources, list the IDs of the texts
+      that support it: {CURRENT_EVENT_SOURCE} for the disruption event, or the
+      ID of a past event. Use no other IDs.
+    - If no text above supports a statement, leave sources empty. It will be
+      shown as an assumption. Do not cite a source that does not support it.
+
     Scores (your own judgement, integers from 0 to 100):
 
     - risk_score: how severe the disruption is for logistics operations.
@@ -64,16 +80,28 @@ def build_prompt(event_text: str, precedents: str) -> str:
         }} or null,
         "risk_score": <integer>,
         "executive_summary": "<text>",
-        "recommended_strategy": {{
-            "name": "<text>",
-            "reason": "<text>"
-        }},
+        "key_facts": [
+            {{"statement": "<text>", "sources": ["<source ID>"]}}
+        ],
+        "courses_of_action": [
+            {{
+                "name": "<text>",
+                "description": "<text>",
+                "advantages": ["<text>"],
+                "disadvantages": ["<text>"],
+                "risk": "Low" | "Medium" | "High",
+                "claims": [
+                    {{"statement": "<text>", "sources": ["<source ID>"]}}
+                ]
+            }}
+        ],
+        "recommended_course": <integer, 1 to {COURSE_COUNT}>,
+        "recommendation_reason": "<text>",
         "expected_outcome": {{
             "delay_reduction_percent": <number or null>,
             "cost_saving_percent": <number or null>,
             "risk_reduction_percent": <number or null>
         }},
-        "why_not_other_options": ["<text>"],
         "top_actions": [
             {{
                 "priority": <integer, 1 is highest>,
@@ -93,6 +121,21 @@ def build_prompt(event_text: str, precedents: str) -> str:
 
 
 def simulate_response(event_text: str) -> dict:
-    precedents = format_precedents(find_precedents(event_text))
-    prompt = build_prompt(event_text, precedents)
-    return generate_validated(prompt, ResponseAnalysis).model_dump()
+    precedents = find_precedents(event_text)
+    prompt = build_prompt(event_text, format_precedents(precedents))
+    analysis = generate_validated(prompt, ResponseAnalysis)
+
+    result = ground_analysis(analysis, [event.id for event in precedents])
+    # Needed to report and repeat the results: Google may retire a model.
+    result["model"] = settings.gemini_model
+    # Stored with the analysis so that every cited past event can be shown.
+    result["precedents"] = [
+        {
+            "id": event.id,
+            "name": event.name,
+            "start_date": event.start_date.isoformat(),
+            "sources": [str(url) for url in event.sources]
+        }
+        for event in precedents
+    ]
+    return result
