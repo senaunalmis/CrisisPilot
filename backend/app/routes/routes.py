@@ -1,9 +1,7 @@
-from bson import ObjectId
-from bson.errors import InvalidId
 from fastapi import APIRouter, HTTPException
 
 from app.models.route import RouteRequest
-from app.repositories.event_repository import EventRepository
+from app.routes.event_lookup import find_event_or_404
 from app.services.dashboard_service import get_analysis
 from app.services.route_service import (
     RouteError,
@@ -21,14 +19,7 @@ def get_options():
 
 @router.get("/routes/affected-passages/{event_id}")
 def get_affected_passages(event_id: str):
-    try:
-        event = EventRepository.get_by_id(ObjectId(event_id))
-    except InvalidId as error:
-        raise HTTPException(status_code=404, detail="Event not found.") from error
-
-    if event is None:
-        raise HTTPException(status_code=404, detail="Event not found.")
-
+    event = find_event_or_404(event_id)
     return {"passages": find_passages_near(get_analysis(event).get("location"))}
 
 @router.post("/routes")

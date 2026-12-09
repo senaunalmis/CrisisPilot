@@ -25,34 +25,15 @@ def index_event(event: dict):
     return es.index(index=INDEX_NAME, document=event)
 
 
-def search_similar(query: str):
-    return es.search(
+def search_events(query: str, size: int = 10) -> list[dict]:
+    result = es.search(
         index=INDEX_NAME,
         query={
             "multi_match": {
                 "query": query,
                 "fields": ["event_text", "crisis_level"]
             }
-        }
-    )
-
-def search_events(query: str):
-
-    result = es.search(
-        index=INDEX_NAME,
-        query={
-            "multi_match": {
-                "query": query,
-                "fields": [
-                    "event_text",
-                    "crisis_level"
-                ]
-            }
         },
-        size=10
+        size=size
     )
-
-    return [
-        hit["_source"]
-        for hit in result["hits"]["hits"]
-    ]
+    return [hit["_source"] for hit in result["hits"]["hits"]]

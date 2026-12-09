@@ -103,7 +103,7 @@ class RouteEndpointTest(unittest.TestCase):
     def test_affected_passages_of_an_event(self):
         url = "/api/routes/affected-passages/"
         location = {"name": "Suez", "latitude": 30.5, "longitude": 32.3}
-        with patch("app.routes.routes.EventRepository") as repository:
+        with patch("app.routes.event_lookup.EventRepository") as repository:
             repository.get_by_id.return_value = {"response": {"location": location}}
             response = self.api.get(url + "65a000000000000000000001")
             self.assertEqual(response.json(), {"passages": ["suez"]})

@@ -22,7 +22,7 @@ EVENT = {
 
 class DecisionEndpointTest(unittest.TestCase):
     def setUp(self):
-        for target in ["app.routes.decisions.EventRepository", "app.services.decision_service.DecisionRepository"]:
+        for target in ["app.routes.event_lookup.EventRepository", "app.services.decision_service.DecisionRepository"]:
             patcher = patch(target)
             setattr(self, target.rsplit(".", 1)[1], patcher.start())
             self.addCleanup(patcher.stop)
