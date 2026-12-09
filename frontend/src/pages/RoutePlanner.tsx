@@ -34,6 +34,9 @@ export const RoutePlanner = () => {
   if (routeEvent.error) return <ErrorState message="Failed to load the event" onRetry={() => routeEvent.refetch()} />
 
   const event = routeEvent.data?.event
+  const affectedNames = (routeEvent.data?.affectedPassages ?? []).map(
+    (id) => options.data?.passages.find((passage) => passage.id === id)?.name ?? id
+  )
 
   const handleSubmit = (request: RoutePlanRequest) =>
     plan.mutate(request, {
@@ -47,9 +50,17 @@ export const RoutePlanner = () => {
         <div className="p-density-med border-b border-outline-variant bg-surface-container">
           <h1 className="text-label-caps font-label-caps text-on-surface">Route Planner</h1>
           {event && (
-            <p className="text-xs text-on-surface-variant mt-1">
-              {event.zoneName} ({event.region})
-            </p>
+            <>
+              <p className="text-xs text-on-surface-variant mt-1">
+                {event.zoneName} ({event.region})
+              </p>
+              <p className="text-[11px] text-on-surface-variant mt-1">
+                {affectedNames.length > 0
+                  ? `Within 300 km of the event: ${affectedNames.join(', ')}. Marked as closed; you decide. `
+                  : 'No sea passage lies within 300 km of the event, so no passage is marked as closed. '}
+                Enter the ports of the supply line to check.
+              </p>
+            </>
           )}
         </div>
         <RouteForm
@@ -57,6 +68,7 @@ export const RoutePlanner = () => {
           options={options.data}
           affectedPassages={routeEvent.data?.affectedPassages ?? []}
           isPlanning={plan.isPending}
+          planOnOpen={eventId !== null}
           onSubmit={handleSubmit}
         />
         {plan.error && (

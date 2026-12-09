@@ -2,6 +2,7 @@ import { Modal } from '@/shared/ui/Modal'
 import { ExpectedOutcomeMetrics } from './ExpectedOutcomeMetrics'
 import { TopActionsList } from './TopActionsList'
 import { SecondaryRisksList } from './SecondaryRisksList'
+import { CoursesOfAction } from './CoursesOfAction'
 import type { Event } from '@/entities/types'
 
 interface GenerateResponseModalProps {
@@ -24,27 +25,21 @@ export const GenerateResponseModal = ({ isOpen, onClose, selectedEvent }: Genera
           <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">EVENT NAME</div>
           <p className="text-on-surface font-bold">{selectedEvent.zoneName}</p>
         </div>
-        <div>
-          <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RECOMMENDED STRATEGY</div>
-          <p className="text-on-surface">{selectedEvent.analysis?.recommended_strategy?.name || selectedEvent.primaryThreatVector}</p>
-          {selectedEvent.analysis?.recommended_strategy?.reason && (
-            <p className="text-on-surface-variant text-sm mt-1">{selectedEvent.analysis.recommended_strategy.reason}</p>
-          )}
-        </div>
-        {selectedEvent.analysis?.expected_outcome && (
+        {selectedEvent.analysis?.courses_of_action?.length ? (
+          <CoursesOfAction event={selectedEvent} />
+        ) : (
           <div>
-            <div className="text-[10px] font-label-caps text-on-surface-variant mb-2">EXPECTED OUTCOME METRICS</div>
-            <ExpectedOutcomeMetrics event={selectedEvent} />
+            <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RECOMMENDED STRATEGY</div>
+            <p className="text-on-surface">{selectedEvent.analysis?.recommended_strategy?.name || selectedEvent.primaryThreatVector}</p>
+            {selectedEvent.analysis?.recommended_strategy?.reason && (
+              <p className="text-on-surface-variant text-sm mt-1">{selectedEvent.analysis.recommended_strategy.reason}</p>
+            )}
           </div>
         )}
-        <div>
-          <div className="text-[10px] font-label-caps text-on-surface-variant mb-2">PRIORITY ACTIONS</div>
-          <TopActionsList event={selectedEvent} />
-        </div>
-        <div>
-          <div className="text-[10px] font-label-caps text-on-surface-variant mb-2">SECONDARY RISKS</div>
-          <SecondaryRisksList event={selectedEvent} />
-        </div>
+        {/* Each list below brings its own heading. */}
+        <ExpectedOutcomeMetrics event={selectedEvent} />
+        <TopActionsList event={selectedEvent} />
+        <SecondaryRisksList event={selectedEvent} />
       </div>
     </Modal>
   )
