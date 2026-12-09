@@ -2,7 +2,7 @@ import { Modal } from '@/shared/ui/Modal'
 import { ExpectedOutcomeMetrics } from './ExpectedOutcomeMetrics'
 import { TopActionsList } from './TopActionsList'
 import { SecondaryRisksList } from './SecondaryRisksList'
-import { CoursesOfAction } from './CoursesOfAction'
+import { ResponseOptions } from './ResponseOptions'
 import { DecisionForm } from '@/components/decisions/DecisionForm'
 import { DecisionHistory } from '@/components/decisions/DecisionHistory'
 import { useEventDecisions } from '@/hooks/useDecisions'
@@ -30,17 +30,7 @@ export const GenerateResponseModal = ({ isOpen, onClose, selectedEvent }: Genera
           <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">EVENT NAME</div>
           <p className="text-on-surface font-bold">{selectedEvent.zoneName}</p>
         </div>
-        {selectedEvent.analysis?.courses_of_action?.length ? (
-          <CoursesOfAction event={selectedEvent} />
-        ) : (
-          <div>
-            <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RECOMMENDED STRATEGY</div>
-            <p className="text-on-surface">{selectedEvent.analysis?.recommended_strategy?.name || selectedEvent.primaryThreatVector}</p>
-            {selectedEvent.analysis?.recommended_strategy?.reason && (
-              <p className="text-on-surface-variant text-sm mt-1">{selectedEvent.analysis.recommended_strategy.reason}</p>
-            )}
-          </div>
-        )}
+        <ResponseOptions event={selectedEvent} />
         {/* Each list below brings its own heading. */}
         <ExpectedOutcomeMetrics event={selectedEvent} />
         <TopActionsList event={selectedEvent} />

@@ -1,4 +1,5 @@
 import type { Event } from '@/entities/types'
+import { getStatusLabel } from '@/utils/eventLabels'
 
 interface EventFeedProps {
   events: Event[]
@@ -12,15 +13,6 @@ const getStatusColor = (status: Event['status']) => {
     case 'elevated': return 'text-[#d29922] border-[#d29922] bg-[#d29922]/10'
     case 'monitoring': return 'text-[#238636] border-[#238636] bg-[#238636]/10'
     default: return 'text-on-surface border-outline-variant bg-surface-variant'
-  }
-}
-
-const getStatusLabel = (status: Event['status']) => {
-  switch (status) {
-    case 'critical': return 'CRITICAL'
-    case 'elevated': return 'ELEVATED'
-    case 'monitoring': return 'MONITOR'
-    default: return 'STABLE'
   }
 }
 

@@ -199,12 +199,19 @@ class AnalyzeEndpointTest(unittest.TestCase):
 
     def test_event_detail(self):
         event_id = "65a000000000000000000001"
-        with patch("app.routes.analysis.EventRepository") as repository:
+        with patch("app.routes.event_lookup.EventRepository") as repository:
             repository.get_by_id.return_value = {"_id": event_id, "event_text": "x"}
             self.assertEqual(self.api.get(f"/api/events/{event_id}").json()["_id"], event_id)
             repository.get_by_id.return_value = None
             self.assertEqual(self.api.get(f"/api/events/{event_id}").status_code, 404)
         self.assertEqual(self.api.get("/api/events/not-an-id").status_code, 404)
+
+
+    def test_event_search_returns_the_stored_texts(self):
+        with patch("app.routes.analysis.search_events", return_value=[{"event_text": "x"}]) as search:
+            response = self.api.get("/api/events/search", params={"q": "canal"})
+        self.assertEqual(response.json(), {"results": [{"event_text": "x"}]})
+        search.assert_called_once_with("canal")
 
 
 class DashboardMetricsTest(unittest.TestCase):

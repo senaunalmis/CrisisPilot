@@ -127,7 +127,7 @@ export const Events = () => {
         <IntelligencePanel
           selectedEvent={selectedEvent}
           onEventClose={() => setSelectedEvent(null)}
-          onGenerateResponse={() => setIsModalOpen(true)}
+          onDecide={() => setIsModalOpen(true)}
           onShare={handleShare}
         />
         <GenerateResponseModal

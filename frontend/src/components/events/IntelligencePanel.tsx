@@ -3,29 +3,22 @@ import { Icon } from '@/shared/ui'
 import { ExpectedOutcomeMetrics } from './ExpectedOutcomeMetrics'
 import { TopActionsList } from './TopActionsList'
 import { SecondaryRisksList } from './SecondaryRisksList'
-import { CoursesOfAction } from './CoursesOfAction'
+import { ResponseOptions } from './ResponseOptions'
+import { ConfidenceScore } from './ConfidenceScore'
+import { EventMetrics } from './EventMetrics'
+import { getStatusLabel } from '@/utils/eventLabels'
+import { CurrentDecision } from '@/components/decisions/CurrentDecision'
 import { useEventDecisions } from '@/hooks/useDecisions'
-import { formatDecision } from '@/components/decisions/DecisionHistory'
 import type { Event } from '@/entities/types'
-import { formatMetric } from '@/utils/formatMetric'
 
 interface IntelligencePanelProps {
   selectedEvent: Event | null
   onEventClose: () => void
-  onGenerateResponse: () => void
+  onDecide: () => void
   onShare: () => void
 }
 
-const getStatusLabel = (status: Event['status']) => {
-  switch (status) {
-    case 'critical': return 'CRITICAL'
-    case 'elevated': return 'ELEVATED'
-    case 'monitoring': return 'MONITOR'
-    default: return 'STABLE'
-  }
-}
-
-export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateResponse, onShare }: IntelligencePanelProps) => {
+export const IntelligencePanel = ({ selectedEvent, onEventClose, onDecide, onShare }: IntelligencePanelProps) => {
   const decisions = useEventDecisions(selectedEvent?.id)
   const currentDecision = decisions.data?.[0]
 
@@ -41,9 +34,6 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
       </div>
     )
   }
-
-  const confidence = selectedEvent.analysis?.confidence_score ?? 0
-  const riskScore = selectedEvent.riskScore ?? 0
 
   return (
     <div className="w-96 border-l border-outline-variant bg-surface flex flex-col flex-shrink-0 z-10 shadow-[-10px_0_20px_rgba(0,0,0,0.5)]">
@@ -81,78 +71,17 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
                 <p>{selectedEvent.analysis.executive_summary}</p>
               </div>
             ) : null}
-            {selectedEvent.analysis?.courses_of_action?.length ? (
-              <CoursesOfAction event={selectedEvent} />
-            ) : (
-              <div>
-                <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RECOMMENDED STRATEGY</div>
-                <p>{selectedEvent.analysis?.recommended_strategy?.name || selectedEvent.primaryThreatVector}</p>
-                {selectedEvent.analysis?.recommended_strategy?.reason ? (
-                  <p className="text-on-surface-variant text-xs mt-1">{selectedEvent.analysis.recommended_strategy.reason}</p>
-                ) : null}
-              </div>
-            )}
+            <ResponseOptions event={selectedEvent} />
             <ExpectedOutcomeMetrics event={selectedEvent} />
             <TopActionsList event={selectedEvent} />
             <SecondaryRisksList event={selectedEvent} />
-            <div>
-              <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">CONFIDENCE SCORE</div>
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-data-metric font-bold">{formatMetric(selectedEvent.analysis?.confidence_score, { suffix: '%' })}</span>
-                  <span className="text-xs text-on-surface-variant">
-                    {confidence >= 80 ? 'High Confidence' :
-                     confidence >= 60 ? 'Medium Confidence' :
-                     'Low Confidence'}
-                  </span>
-                </div>
-                <div className="w-full bg-surface-variant rounded-full h-2">
-                  <div
-                    className="h-2 rounded-full transition-all"
-                    style={{
-                      width: `${confidence}%`,
-                      backgroundColor: confidence >= 80 ? '#238636' :
-                                      confidence >= 60 ? '#d29922' :
-                                      '#F85149'
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
+            <ConfidenceScore score={selectedEvent.analysis?.confidence_score} />
           </div>
         </div>
 
-        {/* Data Metrics Grid */}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="bg-surface-container border border-outline-variant p-2 rounded">
-            <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RISK SCORE</div>
-            <div className={`text-data-metric text-right ${
-              riskScore >= 90 ? 'text-error' :
-              riskScore >= 70 ? 'text-[#d29922]' :
-              'text-on-surface'
-            }`}>
-              {formatMetric(selectedEvent.riskScore, { digits: 1 })}
-            </div>
-          </div>
-          <div className="bg-surface-container border border-outline-variant p-2 rounded">
-            <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">STATUS</div>
-            <div className="text-data-metric text-right text-on-surface">{getStatusLabel(selectedEvent.status)}</div>
-          </div>
-          <div className="bg-surface-container border border-outline-variant p-2 rounded col-span-2">
-            <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">LOCATION</div>
-            <div className="text-data-metric text-on-surface">{selectedEvent.region}</div>
-          </div>
-        </div>
+        <EventMetrics event={selectedEvent} />
 
-        {currentDecision && (
-          <div className="border border-primary rounded p-2 text-xs">
-            <div className="text-[10px] font-label-caps text-primary">DECISION</div>
-            <p className="text-on-surface font-bold">{formatDecision(currentDecision)}</p>
-            <p className="text-on-surface-variant">
-              {currentDecision.decided_by}, {new Date(currentDecision.decided_at).toLocaleString()}
-            </p>
-          </div>
-        )}
+        {currentDecision && <CurrentDecision decision={currentDecision} />}
 
         <Link
           to={`/routes?event=${selectedEvent.id}`}
@@ -164,7 +93,7 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onGenerateRespo
         {/* Action Buttons */}
         <div className="flex gap-2 pt-4 border-t border-outline-variant">
           <button
-            onClick={onGenerateResponse}
+            onClick={onDecide}
             className="flex-1 bg-primary text-on-primary py-2 rounded font-label-caps font-bold hover:bg-primary/90 transition-colors"
           >
             {currentDecision ? 'View decision' : 'Decide'}
