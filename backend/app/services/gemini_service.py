@@ -8,6 +8,7 @@ from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
 from app.config.settings import settings
+from app.services import evren_client
 from app.utils.json_parser import parse_json_response
 
 logger = logging.getLogger(__name__)
@@ -36,28 +37,36 @@ def _report_unavailable():
     try:
         yield
     except (errors.APIError, httpx.HTTPError) as error:
-        logger.error("Gemini request failed: %s", type(error).__name__)
+        logger.error("AI model request failed: %s", type(error).__name__)
         raise AnalysisError("The AI model is currently unavailable.") from error
 
 
-def generate_validated(prompt: str, output_model: type[Output]) -> Output:
-    with _report_unavailable():
-        response = client.models.generate_content(
-            model=settings.gemini_model,
-            contents=prompt,
-            config={"response_mime_type": "application/json"}
-        )
+def _generate_json_text(prompt: str) -> str:
+    if settings.llm_provider == "evren":
+        return evren_client.complete_json(prompt)
 
+    response = client.models.generate_content(
+        model=settings.gemini_model,
+        contents=prompt,
+        config={"response_mime_type": "application/json"}
+    )
+    return response.text or ""
+
+
+def generate_validated(prompt: str, output_model: type[Output]) -> Output:
+    """Analyses are written by the provider set in LLM_PROVIDER."""
     try:
-        return output_model.model_validate(parse_json_response(response.text or ""))
+        with _report_unavailable():
+            text = _generate_json_text(prompt)
+        return output_model.model_validate(parse_json_response(text))
     except ValidationError as error:
         logger.error(
-            "Gemini output failed validation: %s",
+            "AI model output failed validation: %s",
             [(item["loc"], item["type"]) for item in error.errors()]
         )
         raise AnalysisError("The AI model returned an invalid analysis.") from error
     except ValueError as error:
-        logger.error("Gemini output is not valid JSON")
+        logger.error("AI model output is not valid JSON")
         raise AnalysisError("The AI model returned an invalid analysis.") from error
 
 

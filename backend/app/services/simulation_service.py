@@ -135,7 +135,7 @@ def analyze_with_precedents(event_text: str, precedents: list[HistoricalEvent]) 
 
     result = ground_analysis(analysis, [event.id for event in precedents])
     # Needed to report and repeat the results: Google may retire a model.
-    result["model"] = settings.gemini_model
+    result["model"] = settings.analysis_model
     # Stored with the analysis so that every cited past event can be shown.
     result["precedents"] = [
         {

@@ -289,6 +289,20 @@ Provides:
 
 The model is `gemini-3.8-flash` (stable, no shutdown date announced in December 2026). Set `GEMINI_MODEL` in `backend/.env` to use another one. Google routes a retired model to its replacement without an error: `gemini-2.5-flash` has been answered by `gemini-3.5-flash-lite` since 1 December 2026. Check the [deprecations page](https://ai.google.dev/gemini-api/docs/deprecations) before changing the model or reporting results.
 
+### EVREN (optional)
+
+Analyses can instead be written by an open-weight model on [EVREN](https://evren.ssyz.org.tr), the AI platform of the Presidency of Defence Industries (SSB). Sign in with e-Devlet, create an API key of class "LLM Çıkarım", and add to `backend/.env`:
+
+```dotenv
+LLM_PROVIDER=evren
+EVREN_API_KEY=your_evren_key
+EVREN_MODEL=gemma-4-31b
+```
+
+`EVREN_BASE_URL` defaults to `https://evren-llmapi.ssyz.org.tr/v1`. Name a model rather than `auto`, so that results can be reproduced. Each analysis records the model that wrote it. Usage is paid in platform credits, which cost twice as much on weekdays between 09:00 and 18:00 (Turkish time), so run long evaluations outside those hours. Prompts are logged by the platform, and its terms let it use what is created on it, so send only public information. Embeddings still come from Gemini.
+
+### Embeddings
+
 Embeddings use `gemini-embedding-001` (shutdown date 14 May 2028). Changing the embedding model means indexing all events again, because vectors from different models cannot be compared.
 
 Used for:

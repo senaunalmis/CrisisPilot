@@ -15,9 +15,10 @@ import httpx
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.config.settings import settings
 from app.main import app
 from app.models.analysis import ResponseAnalysis
-from app.services import gemini_service
+from app.services import evren_client, gemini_service
 from app.services.dashboard_service import build_dashboard_metrics
 from app.services.grounding_service import ground_analysis
 
@@ -158,6 +159,11 @@ class AnalyzeEndpointTest(unittest.TestCase):
             setattr(self, target.rsplit(".", 1)[1], patcher.start())
             self.addCleanup(patcher.stop)
         self.find_precedents.return_value = []
+        # These tests answer as Gemini, whatever the developer's .env chooses.
+        for name, value in [("llm_provider", "gemini"), ("gemini_model", "gemini-3.8-flash")]:
+            patcher = patch.object(settings, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
         self.api = TestClient(app)
 
     def analyze(self):
@@ -196,6 +202,41 @@ class AnalyzeEndpointTest(unittest.TestCase):
             response = self.analyze()
         self.assertEqual(response.status_code, 502)
         self.assertNotIn("secret", response.text)
+
+    def test_evren_writes_the_analysis_when_chosen(self):
+        answer = httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": json.dumps(valid_output())}}]},
+            request=httpx.Request("POST", "https://evren.test/chat/completions"),
+        )
+        with (
+            patch.object(settings, "llm_provider", "evren"),
+            patch.object(settings, "evren_model", "gemma-4-31b"),
+            patch.object(evren_client.httpx, "post", return_value=answer) as post,
+        ):
+            response = self.analyze()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.EventRepository.create.call_args.args[0]["response"]["model"], "gemma-4-31b")
+        sent = post.call_args.kwargs["json"]
+        self.assertEqual(sent["model"], "gemma-4-31b")
+        self.assertEqual(sent["response_format"], {"type": "json_object"})
+
+    def test_evren_failures_are_errors_without_details(self):
+        request = httpx.Request("POST", "https://evren.test/chat/completions")
+        for answer in [
+            httpx.Response(429, json={"error": "secret quota detail"}, request=request),
+            httpx.Response(200, json={"unexpected": "secret shape"}, request=request),
+        ]:
+            with (
+                self.subTest(answer.status_code),
+                patch.object(settings, "llm_provider", "evren"),
+                patch.object(evren_client.httpx, "post", return_value=answer),
+            ):
+                response = self.analyze()
+            self.assertEqual(response.status_code, 502)
+            self.assertNotIn("secret", response.text)
+        self.EventRepository.create.assert_not_called()
 
     def test_event_detail(self):
         event_id = "65a000000000000000000001"

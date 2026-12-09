@@ -177,7 +177,7 @@ def run(events: list[HistoricalEvent], conditions: list[str], repeats: int, out_
 
                     failures_in_a_row = failures_in_a_row + 1 if row["error"] else 0
                     if failures_in_a_row == MAX_FAILURES_IN_A_ROW:
-                        print(f"Stopped after {failures_in_a_row} failures in a row. Check the Gemini quota.")
+                        print(f"Stopped after {failures_in_a_row} failures in a row. Check the quota of the AI model provider.")
                         return _write_summary(rows, out_dir)
 
     return _write_summary(rows, out_dir)
