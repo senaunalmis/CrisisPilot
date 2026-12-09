@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useDecisionLog } from '@/hooks/useDecisions'
-import { formatDecision } from '@/components/decisions/DecisionHistory'
+import { formatDecision } from '@/utils/eventLabels'
 import { ErrorState, LoadingState } from '@/shared/ui'
 
 /** Every recorded decision, newest first. Entries are never changed or deleted. */

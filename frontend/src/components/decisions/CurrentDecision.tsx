@@ -1,5 +1,5 @@
 import type { Decision } from '@/entities/types'
-import { formatDecision } from './DecisionHistory'
+import { formatDecision } from '@/utils/eventLabels'
 
 interface CurrentDecisionProps {
   decision: Decision

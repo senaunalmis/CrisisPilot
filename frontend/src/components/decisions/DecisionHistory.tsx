@@ -1,7 +1,5 @@
 import type { Decision } from '@/entities/types'
-
-export const formatDecision = (decision: Decision) =>
-  decision.course !== null ? `Course ${decision.course}: ${decision.course_name}` : `Other: ${decision.other_action}`
+import { formatDecision } from '@/utils/eventLabels'
 
 interface DecisionHistoryProps {
   decisions: Decision[]

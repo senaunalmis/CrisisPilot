@@ -1,5 +1,5 @@
 import type { Event } from '@/entities/types'
-import { getStatusLabel } from './EventMetrics'
+import { getStatusLabel } from '@/utils/eventLabels'
 
 interface EventFeedProps {
   events: Event[]

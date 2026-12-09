@@ -9,9 +9,15 @@ interface ConfidenceScoreProps {
 }
 
 export const ConfidenceScore = ({ score }: ConfidenceScoreProps) => {
-  const value = score ?? 0
-  const [label, color] =
-    value >= HIGH ? ['High Confidence', '#238636'] : value >= MEDIUM ? ['Medium Confidence', '#d29922'] : ['Low Confidence', '#F85149']
+  // A missing score is not a low score, so it gets no label and no bar.
+  const level =
+    score === undefined || score === null
+      ? null
+      : score >= HIGH
+        ? { label: 'High Confidence', color: '#238636' }
+        : score >= MEDIUM
+          ? { label: 'Medium Confidence', color: '#d29922' }
+          : { label: 'Low Confidence', color: '#F85149' }
 
   return (
     <div>
@@ -19,11 +25,13 @@ export const ConfidenceScore = ({ score }: ConfidenceScoreProps) => {
       <div className="space-y-1">
         <div className="flex items-center justify-between">
           <span className="text-data-metric font-bold">{formatMetric(score, { suffix: '%' })}</span>
-          <span className="text-xs text-on-surface-variant">{label}</span>
+          {level && <span className="text-xs text-on-surface-variant">{level.label}</span>}
         </div>
-        <div className="w-full bg-surface-variant rounded-full h-2">
-          <div className="h-2 rounded-full transition-all" style={{ width: `${value}%`, backgroundColor: color }} />
-        </div>
+        {level && (
+          <div className="w-full bg-surface-variant rounded-full h-2">
+            <div className="h-2 rounded-full transition-all" style={{ width: `${score}%`, backgroundColor: level.color }} />
+          </div>
+        )}
       </div>
     </div>
   )

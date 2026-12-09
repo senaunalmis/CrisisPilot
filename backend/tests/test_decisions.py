@@ -72,6 +72,13 @@ class DecisionEndpointTest(unittest.TestCase):
         self.EventRepository.get_by_id.return_value = {**EVENT, "response": {}}
         self.assertEqual(self.decide().status_code, 400)
 
+    def test_lists_decisions_with_the_stored_id(self):
+        with patch("app.routes.decisions.DecisionRepository") as repository:
+            repository.for_event.return_value = []
+            response = self.api.get(f"/api/events/{str(EVENT_ID).upper()}/decisions")
+        self.assertEqual(response.status_code, 200)
+        repository.for_event.assert_called_once_with(str(EVENT_ID))
+
     def test_unknown_event(self):
         self.EventRepository.get_by_id.return_value = None
         self.assertEqual(self.decide().status_code, 404)

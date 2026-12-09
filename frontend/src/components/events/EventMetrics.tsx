@@ -1,14 +1,6 @@
 import type { Event } from '@/entities/types'
 import { formatMetric } from '@/utils/formatMetric'
-
-export const getStatusLabel = (status: Event['status']) => {
-  switch (status) {
-    case 'critical': return 'CRITICAL'
-    case 'elevated': return 'ELEVATED'
-    case 'monitoring': return 'MONITOR'
-    default: return 'STABLE'
-  }
-}
+import { getStatusLabel } from '@/utils/eventLabels'
 
 const riskColor = (riskScore: number) =>
   riskScore >= 90 ? 'text-error' : riskScore >= 70 ? 'text-[#d29922]' : 'text-on-surface'

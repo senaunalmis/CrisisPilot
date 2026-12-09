@@ -23,8 +23,9 @@ def decide(event_id: str, request: DecisionRequest):
 @router.get("/events/{event_id}/decisions")
 def event_decisions(event_id: str):
     """Newest first. The first one is the current decision."""
-    find_event_or_404(event_id)
-    return {"decisions": [_with_string_id(item) for item in DecisionRepository.for_event(event_id)]}
+    # The stored id, because the URL may write the same id in upper case.
+    stored_id = str(find_event_or_404(event_id)["_id"])
+    return {"decisions": [_with_string_id(item) for item in DecisionRepository.for_event(stored_id)]}
 
 
 @router.get("/decisions")
