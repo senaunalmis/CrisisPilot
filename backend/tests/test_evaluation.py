@@ -5,11 +5,11 @@ from app.models.historical_event import HistoricalEvent
 from scripts import run_evaluation as evaluation
 
 
-def event(event_id="EVT-001", observed_delay=None, checked_by=None) -> HistoricalEvent:
+def event(event_id="EVT-001", observed_delay=None, checked_by=None, start="2021-03-23") -> HistoricalEvent:
     return HistoricalEvent.model_validate({
         "id": event_id,
         "name": "Canal blocked",
-        "start_date": "2021-03-23",
+        "start_date": start,
         "location": "Suez Canal",
         "chokepoint": "Suez",
         "type": ["maritime"],
@@ -50,17 +50,27 @@ class PrecedentTest(unittest.TestCase):
             self.assertEqual(evaluation.precedents_for(event(), "llm_only"), [])
         find.assert_not_called()
 
-    def test_tested_event_is_left_out(self):
-        found = [event("EVT-001"), event("EVT-002"), event("EVT-003"), event("EVT-004")]
+    def test_only_earlier_events_are_given(self):
+        found = [
+            event("EVT-002", start="2023-12-15"),  # later: unknown on the first day
+            event("EVT-001", start="2021-03-23"),  # the tested event itself
+            event("EVT-003", start="2019-06-13"),
+            event("EVT-004", start="2021-03-22"),
+        ]
         with patch.object(evaluation, "find_precedents", return_value=found) as find:
-            result = evaluation.precedents_for(event("EVT-001"), "keyword")
-        self.assertEqual([item.id for item in result], ["EVT-002", "EVT-003", "EVT-004"])
-        self.assertEqual(find.call_args.kwargs, {"mode": "keyword", "size": 4})
+            result = evaluation.precedents_for(event("EVT-001", start="2021-03-23"), "keyword")
+        self.assertEqual([item.id for item in result], ["EVT-003", "EVT-004"])
+        self.assertEqual(find.call_args.kwargs, {"mode": "keyword", "size": evaluation.CANDIDATE_COUNT})
 
-    def test_at_most_three_when_the_tested_event_is_not_found(self):
-        found = [event("EVT-002"), event("EVT-003"), event("EVT-004"), event("EVT-005")]
+    def test_at_most_three_closest_earlier_events(self):
+        found = [event(f"EVT-00{number}", start=f"201{number}-01-01") for number in range(2, 7)]
         with patch.object(evaluation, "find_precedents", return_value=found):
-            self.assertEqual(len(evaluation.precedents_for(event("EVT-001"), "semantic")), 3)
+            result = evaluation.precedents_for(event("EVT-001"), "semantic")
+        self.assertEqual([item.id for item in result], ["EVT-002", "EVT-003", "EVT-004"])
+
+    def test_the_earliest_event_gets_none(self):
+        with patch.object(evaluation, "find_precedents", return_value=[event("EVT-002", start="2023-12-15")]):
+            self.assertEqual(evaluation.precedents_for(event("EVT-007", start="2017-06-27"), "semantic"), [])
 
 
 class RowTest(unittest.TestCase):
