@@ -8,7 +8,8 @@ conditions:
     semantic  past events found by semantic search (embeddings)
 
 All three use the same prompt and the same source check. The event being
-tested is never among the past events given to the model.
+tested, and any event that began after it, are never among the past events
+given to the model.
 
 Run from the backend directory, with Elasticsearch running and the dataset
 loaded (python -m scripts.load_historical_events):
@@ -38,6 +39,8 @@ from scripts.load_historical_events import DATASET, read_dataset
 
 CONDITIONS = ("llm_only", "keyword", "semantic")
 PRECEDENT_COUNT = 3
+# Search results to take before removing events that began later.
+CANDIDATE_COUNT = 50
 # Stop after this many failures in a row: the daily quota is probably used up,
 # and the remaining runs would only fail too.
 MAX_FAILURES_IN_A_ROW = 3
@@ -53,13 +56,18 @@ RUN_FIELDS = [
 
 
 def precedents_for(event: HistoricalEvent, condition: str) -> list[HistoricalEvent]:
-    """Past events for the condition, without the event being tested."""
+    """The closest events that began before the tested one.
+
+    An analyst on the first day of the event could not have known later
+    events, so they are never given as past events. The earliest events may
+    therefore get fewer than three, or none.
+    """
     if condition == "llm_only":
         return []
 
-    # One extra, because the tested event itself is usually the best match.
-    found = find_precedents(event.day0_description, mode=condition, size=PRECEDENT_COUNT + 1)
-    return [item for item in found if item.id != event.id][:PRECEDENT_COUNT]
+    # Later events are removed after the search, so ask for more than needed.
+    found = find_precedents(event.day0_description, mode=condition, size=CANDIDATE_COUNT)
+    return [item for item in found if item.start_date < event.start_date][:PRECEDENT_COUNT]
 
 
 def build_row(event: HistoricalEvent, condition: str, repeat: int, result: dict, seconds: float) -> dict:
