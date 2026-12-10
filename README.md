@@ -190,7 +190,18 @@ A person chooses one of the three courses of action, or describes another action
 .\.venv\Scripts\python.exe -m scripts.run_evaluation --repeats 3 --checked-only
 ```
 
-Only report results on events checked by a second person. A full run needs events × 3 conditions × repeats requests; the Gemini free tier allows 20 requests a day per model, so a full run needs a paid API key. The script stops after 3 failures in a row.
+Only report results on events checked by a second person. A full run needs events × 3 conditions × repeats analyses. With EVREN (`LLM_PROVIDER=evren`) one analysis takes about two minutes, so start long runs in the evening, when credits also cost half. The Gemini free tier (20 requests a day per model) is too small for a full run. The script stops after 3 failures in a row.
+
+### Rating the proposed courses of action
+
+Two people score how well the proposed courses of action match what was actually done (0, 1 or 2), without knowing which condition produced them. `scripts/rate_plans.py` writes the sheets from a finished run and, once both are filled in, computes the mean score per condition and the agreement between the raters (Cohen's kappa):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.rate_plans export eval_results\<time>
+.\.venv\Scripts\python.exe -m scripts.rate_plans score eval_results\<time>
+```
+
+`export` rates repeat 1 by default and writes `eval_results/<time>/rating/`: one sheet per rater (`sheet_rater_A.csv`, `sheet_rater_B.csv`, the same items in a random order), `RUBRIC.txt`, and `key.csv`, which links each item to its condition and must not be given to the raters. Identifiers of past events are replaced by `[past event]` in the sheets. The sheets open in Excel; save them as CSV with the same name. `score` writes `rating/summary.csv`.
 
 ## Future Work: Quantum Optimization
 
