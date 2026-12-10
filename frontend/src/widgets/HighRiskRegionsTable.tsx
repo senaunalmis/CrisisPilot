@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Card, Badge } from '@/shared/ui'
 import type { Event } from '@/entities/types'
 import { formatMetric } from '@/utils/formatMetric'
@@ -29,11 +30,11 @@ export const HighRiskRegionsTable = ({ regions }: HighRiskRegionsTableProps) => 
     <Card className="flex flex-col shrink-0">
       <div className="px-density-med py-density-high border-b border-outline-variant bg-surface-container-highest/50 flex justify-between items-center">
         <span className="text-label-caps font-label-caps text-on-surface uppercase tracking-widest">
-          High Risk Regions
+          Analyzed Events by Risk
         </span>
-        <button className="text-[10px] font-label-caps text-primary hover:underline">
+        <Link to="/events" className="text-[10px] font-label-caps text-primary hover:underline">
           VIEW ALL
-        </button>
+        </Link>
       </div>
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -42,8 +43,8 @@ export const HighRiskRegionsTable = ({ regions }: HighRiskRegionsTableProps) => 
               <th className="py-2 px-density-med font-normal">Location</th>
               <th className="py-2 px-density-med font-normal">Event</th>
               <th className="py-2 px-density-med font-normal text-right">Risk Score</th>
-              <th className="py-2 px-density-med font-normal">Primary Threat Vector</th>
-              <th className="py-2 px-density-med font-normal text-right">Status</th>
+              <th className="py-2 px-density-med font-normal">Recommended Course</th>
+              <th className="py-2 px-density-med font-normal text-right">Level</th>
             </tr>
           </thead>
           <tbody className="text-sm font-data-metric">

@@ -1,7 +1,7 @@
 export { TelemetryCard } from './TelemetryCard'
-export { MissionCard } from './MissionCard'
+export { RecentAnalyses } from './RecentAnalyses'
+// Used only by the unfinished Simulation Detail page.
 export { AgentMissionCenter } from './AgentMissionCenter'
-export { EscalationTimeline } from './EscalationTimeline'
 export { RiskHeatmap } from './RiskHeatmap'
 export { HighRiskRegionsTable } from './HighRiskRegionsTable'
 export { PriorityActionsTimeline } from './PriorityActionsTimeline'

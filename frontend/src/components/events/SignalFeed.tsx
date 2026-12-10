@@ -37,6 +37,11 @@ export const SignalFeed = ({ onEventOpen }: SignalFeedProps) => {
         </button>
       </div>
 
+      {analyzingIds.length > 0 && (
+        <p role="status" className="px-density-med py-1 text-[11px] text-primary">
+          Analyzing. This usually takes one to two minutes; you can leave this page meanwhile.
+        </p>
+      )}
       {problems.map((problem) => (
         <p key={String(problem)} role="alert" className="px-density-med py-1 text-[11px] text-[#d29922]">
           {problem}

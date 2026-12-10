@@ -289,22 +289,20 @@ class AnalyzeEndpointTest(unittest.TestCase):
 
 
 class DashboardMetricsTest(unittest.TestCase):
-    def test_uses_risk_and_ignores_records_without_it(self):
+    def test_counts_and_average_risk(self):
         metrics = build_dashboard_metrics([
-            {"event_text": "new", "response": valid_output(risk_score=90, crisis_level="Critical")},
-            {"event_text": "old", "response": {"confidence_score": 10, "crisis_level": "High"}},
-        ])
-        self.assertEqual(metrics["globalRiskScore"], 90)
-        self.assertEqual(metrics["stabilityIndex"], 64.0)
-        self.assertEqual(metrics["activeDisruptions"], 2)
-        self.assertEqual(metrics["criticalAlerts"], 1)
-        self.assertEqual(metrics["recentEscalations"][0]["level"], "Critical")
-        self.assertEqual(metrics["activeMissions"][0]["location"], "Suez Canal")
-        self.assertIsNone(metrics["activeMissions"][1]["location"])
-        self.assertIsNone(metrics["activeMissions"][1]["risk"])
+            {"_id": "a", "event_text": "new", "response": valid_output(risk_score=90, crisis_level="Critical")},
+            {"_id": "b", "event_text": "old", "response": {"confidence_score": 10, "crisis_level": "High"}},
+        ], decided_event_ids={"a"})
+        self.assertEqual(metrics, {
+            "averageRiskScore": 90,  # the old record without a risk score is left out
+            "analyzedEvents": 2,
+            "criticalEvents": 1,
+            "awaitingDecision": 1,
+        })
 
     def test_no_events_means_unknown_risk(self):
-        self.assertIsNone(build_dashboard_metrics([])["globalRiskScore"])
+        self.assertIsNone(build_dashboard_metrics([], set())["averageRiskScore"])
 
 
 if __name__ == "__main__":

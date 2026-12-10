@@ -4,7 +4,8 @@ import { Icon } from '@/shared/ui'
 const navItems = [
   { path: '/', label: 'Dashboard', icon: 'dashboard' },
   { path: '/events', label: 'Live Events', icon: 'sensors' },
-  { path: '/analysis', label: 'Impact Analysis', icon: 'analytics' },
+  // Impact Analysis (/analysis) is not finished, so it is left out of the menu.
+  // The page itself stays and says so.
   { path: '/routes', label: 'Route Planner', icon: 'alt_route' },
   { path: '/response', label: 'Response Plans', icon: 'quick_reference_all' },
   { path: '/decisions', label: 'Decision Log', icon: 'gavel' },
@@ -38,25 +39,6 @@ export const SideNavBar = () => {
             </Link>
           )
         })}
-      </div>
-      <div className="p-density-high border-t border-outline-variant flex flex-col gap-unit">
-        <button className="text-on-surface-variant flex items-center justify-start p-3 hover:text-on-surface hover:bg-surface-variant mx-2 rounded-lg overflow-hidden cursor-pointer active:opacity-80 transition-all duration-200 ease-in-out">
-          <Icon name="density_medium" className="shrink-0 text-[18px]" />
-          <span className="ml-3 text-label-caps font-label-caps whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
-            Density
-          </span>
-        </button>
-        <button className="text-on-surface-variant flex items-center justify-start p-3 hover:text-on-surface hover:bg-surface-variant mx-2 rounded-lg overflow-hidden cursor-pointer active:opacity-80 transition-all duration-200 ease-in-out">
-          <Icon name="layers" className="shrink-0 text-[18px]" />
-          <span className="ml-3 text-label-caps font-label-caps whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
-            Layers
-          </span>
-        </button>
-        <div className="mt-2 mx-2 hidden group-hover:block transition-opacity opacity-0 group-hover:opacity-100 whitespace-nowrap">
-          <button className="w-full bg-primary-container text-on-primary-container py-2 rounded text-label-caps font-label-caps font-bold hover:opacity-90">
-            Deploy Response
-          </button>
-        </div>
       </div>
     </aside>
   )

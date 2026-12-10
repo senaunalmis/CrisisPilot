@@ -1,8 +1,17 @@
 import { Icon } from '@/shared/ui'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useSearch } from '@/context/SearchContext'
 
 export const TopAppBar = () => {
   const { search, setSearch } = useSearch()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  // The search filters the analyzed events, which are listed on the Events page.
+  const handleSearch = (value: string) => {
+    setSearch(value)
+    if (value && location.pathname !== '/events') navigate('/events')
+  }
   return (
     <nav className="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-gutter h-14 z-50 shrink-0">
       <div className="flex items-center gap-gutter">
@@ -15,36 +24,15 @@ export const TopAppBar = () => {
           <Icon name="search" className="text-[14px]" />
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => handleSearch(e.target.value)}
             className="bg-transparent border-none text-on-surface focus:ring-0 p-0 text-[11px] w-48 placeholder-outline"
-            placeholder="Search parameters..."
+            placeholder="Search analyzed events..."
             type="text"
           />
         </div>
       </div>
-      <div className="flex items-center gap-margin">
-        <div className="flex items-center gap-gutter text-label-caps font-label-caps text-on-surface-variant">
-          <span className="flex items-center gap-unit">
-            <span className="w-2 h-2 rounded-full bg-[#238636]" />
-            System Status: Active
-          </span>
-          <span className="flex items-center gap-unit">
-            <span className="w-2 h-2 rounded-full bg-primary-container" />
-            AI Reasoning Engine: Synchronized
-          </span>
-        </div>
-        <div className="flex items-center gap-density-high">
-          <button className="p-1 hover:bg-surface-variant/50 transition-colors rounded text-on-surface-variant cursor-pointer active:opacity-80">
-            <Icon name="notifications" />
-          </button>
-          <button className="p-1 hover:bg-surface-variant/50 transition-colors rounded text-on-surface-variant cursor-pointer active:opacity-80">
-            <Icon name="settings" />
-          </button>
-          <button className="p-1 hover:bg-surface-variant/50 transition-colors rounded text-on-surface-variant cursor-pointer active:opacity-80">
-            <Icon name="account_circle" />
-          </button>
-        </div>
-      </div>
+      {/* Keeps the search box centred. */}
+      <div className="w-32" />
     </nav>
   )
 }

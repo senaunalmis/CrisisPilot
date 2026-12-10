@@ -21,7 +21,9 @@ export const ConfidenceScore = ({ score }: ConfidenceScoreProps) => {
 
   return (
     <div>
-      <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">CONFIDENCE SCORE</div>
+      <div className="text-[10px] font-label-caps text-on-surface-variant mb-1" title="The model's own estimate of how well the evidence supports its assessment. It is not a measured accuracy.">
+        MODEL'S OWN CONFIDENCE
+      </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between">
           <span className="text-data-metric font-bold">{formatMetric(score, { suffix: '%' })}</span>

@@ -119,21 +119,10 @@ export const ResponsePlan = () => {
             <Badge variant={event.status === 'critical' ? 'critical' : event.status === 'elevated' ? 'elevated' : 'stable'}>
               {event.status.toUpperCase()}
             </Badge>
-            <span className="text-label-caps text-on-surface-variant text-[10px]">
-              CONFIDENCE: {formatMetric(event.analysis?.confidence_score, { suffix: '%' })}
-            </span>
           </div>
           <div className="flex flex-wrap gap-4 mb-3 text-[10px] uppercase tracking-wider text-on-surface-variant">
                 <span>
                     Risk Score: {formatMetric(event.riskScore)}
-                </span>
-
-                <span>
-                    Confidence: {formatMetric(event.analysis?.confidence_score, { suffix: '%' })}
-                </span>
-
-                <span>
-                    Alternatives: {event.analysis?.recommended_hubs?.length ?? 0}
                 </span>
 
                 <span>
@@ -246,15 +235,15 @@ export const ResponsePlan = () => {
                 />
 
                 <span className="text-label-caps text-on-surface uppercase tracking-wider font-bold text-xs">
-                Decision Engine
+                Analysis Summary
                 </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
                 
                 <div>
-                <div className="text-[10px] uppercase text-on-surface-variant">
-                    Confidence
+                <div className="text-[10px] uppercase text-on-surface-variant" title="The model's own estimate of how well the evidence supports its assessment. It is not a measured accuracy.">
+                    Model's own confidence
                 </div>
 
                 <div className="text-lg font-bold text-[#388BFD]">
@@ -264,21 +253,11 @@ export const ResponsePlan = () => {
 
                 <div>
                 <div className="text-[10px] uppercase text-on-surface-variant">
-                    Alternatives
+                    Candidate hubs
                 </div>
 
                 <div className="text-lg font-bold text-on-surface">
                     {event.analysis?.recommended_hubs?.length ?? 0}
-                </div>
-                </div>
-
-                <div>
-                <div className="text-[10px] uppercase text-on-surface-variant">
-                    Strategy
-                </div>
-
-                <div className="text-sm font-semibold text-[#238636]">
-                    GENERATED
                 </div>
                 </div>
 
@@ -331,10 +310,6 @@ export const ResponsePlan = () => {
         <div className="flex items-center gap-2 text-on-surface-variant">
           <Icon name="info" className="text-[14px]" />
           <span>Last updated: {new Date(event.timestamp).toLocaleString()}</span>
-        </div>
-        <div className="flex items-center gap-2 text-on-surface-variant">
-          <Icon name="psychology" className="text-[14px]" />
-          <span>AI Confidence: {formatMetric(event.analysis?.confidence_score, { suffix: '%' })}</span>
         </div>
       </div>
     </main>
