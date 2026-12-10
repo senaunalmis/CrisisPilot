@@ -341,5 +341,106 @@
     ],
     "curated_by": "Sena Ünalmış (AI-assisted draft)",
     "checked_by": null
+  },
+  {
+    "id": "EVT-011",
+    "name": "Somali pirates hijack the supertanker Sirius Star",
+    "start_date": "2008-11-15",
+    "location": "Indian Ocean, about 450 nautical miles southeast of Kenya",
+    "chokepoint": null,
+    "type": [
+      "maritime",
+      "piracy",
+      "tanker",
+      "contested logistics"
+    ],
+    "day0_description": "Pirates have hijacked the very large crude carrier Sirius Star in the Indian Ocean, about 450 nautical miles southeast of the coast of Kenya. The ship is owned by Vela International Marine, a subsidiary of Saudi Aramco, and was sailing from Saudi Arabia to the United States by way of the Cape of Good Hope with about 2 million barrels of crude oil. There are 25 crew on board. The attack is much further south than previous pirate attacks, and outside the area where international naval patrols operate near the Gulf of Aden.",
+    "actual_outcome": {
+      "duration_days": 55,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "The owner negotiated directly with the pirates; the ship was released on 9 January 2009 after a ransom of about US$3 million",
+        "After release the ship sailed to Fujairah, UAE, where the crew was replaced"
+      ],
+      "secondary_effects": [
+        "The pirates anchored the ship off Harardhere, Somalia",
+        "News of the attack raised crude oil prices",
+        "The attack showed that naval patrols near the Gulf of Aden could not cover the area in which pirates now operated"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/MV_Sirius_Star"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-012",
+    "name": "Explosions at a hazardous goods warehouse in the Port of Tianjin",
+    "start_date": "2015-08-12",
+    "location": "Port of Tianjin, Binhai New Area, China",
+    "chokepoint": null,
+    "type": [
+      "port closure",
+      "explosion",
+      "hazardous materials",
+      "infrastructure"
+    ],
+    "day0_description": "Two large explosions, about 30 seconds apart, have hit a container storage site for hazardous chemicals in the Port of Tianjin, China, late at night after a fire at a warehouse. Many people have been killed or injured, including firefighters. Nearby logistics buildings, container stacks and thousands of new cars parked near the site are damaged or burning. Fires are still burning and it is not known what chemicals were stored at the site.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "More than 200 chemical specialists were deployed to assess the hazardous materials",
+        "Residents within 3 km of the site were ordered to evacuate on 15 August because of sodium cyanide"
+      ],
+      "secondary_effects": [
+        "173 people died, 104 of them firefighters, and 798 were injured",
+        "304 buildings, 12,428 cars and 7,533 containers were damaged",
+        "Eight further explosions occurred on 15 August",
+        "The cost of the supply chain disruption, beyond insurance, was estimated at US$9 billion"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/2015_Tianjin_explosions"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-013",
+    "name": "Hanjin Shipping files for receivership",
+    "start_date": "2016-08-31",
+    "location": "Seoul, South Korea; Hanjin ships worldwide",
+    "chokepoint": null,
+    "type": [
+      "shipping",
+      "commercial failure",
+      "port access"
+    ],
+    "day0_description": "Hanjin Shipping, South Korea's largest container line and one of the world's ten largest, has filed for receivership in a Seoul court after its banks withdrew their support. Hanjin ships are now being refused at ports or held, because terminals, pilots and other service providers do not know whether they will be paid to unload them. Cargo of many shippers, and containers of other lines, are on board Hanjin ships at sea. The peak season for retail imports before the holidays is starting.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "On 2 September 2016 Hanjin filed in a US bankruptcy court so that its ships could dock without being seized by creditors"
+      ],
+      "secondary_effects": [
+        "Creditors seized assets and ships waited at ports and canals for cash payments",
+        "Containers of other lines were stranded on Hanjin ships, affecting retailers before the holiday season",
+        "Hanjin was declared bankrupt on 17 February 2017; the asset sales covered about 2% of its US$10.5 billion debt"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Hanjin_Shipping"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
   }
 ]
