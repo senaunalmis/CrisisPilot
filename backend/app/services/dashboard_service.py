@@ -25,5 +25,9 @@ def build_dashboard_metrics(events: list[dict], decided_event_ids: set[str]) -> 
             "critical" in (analysis.get("crisis_level") or "").lower()
             for analysis in analyses
         ),
-        "awaitingDecision": sum(str(event.get("_id")) not in decided_event_ids for event in events),
+        # Only analyses with courses of action can be decided on.
+        "awaitingDecision": sum(
+            bool(analysis.get("courses_of_action")) and str(event.get("_id")) not in decided_event_ids
+            for event, analysis in zip(events, analyses)
+        ),
     }

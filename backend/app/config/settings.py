@@ -35,5 +35,7 @@ class Settings:
 
 if Settings.llm_provider not in ("gemini", "evren"):
     raise ValueError("LLM_PROVIDER must be gemini or evren.")
+if Settings.llm_provider == "evren" and not Settings.evren_api_key:
+    raise ValueError("LLM_PROVIDER is evren, but EVREN_API_KEY is not set in backend/.env.")
 
 settings = Settings()

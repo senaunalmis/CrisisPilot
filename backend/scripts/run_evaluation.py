@@ -33,14 +33,12 @@ from statistics import mean
 
 from app.models.historical_event import HistoricalEvent
 from app.services.gemini_service import AnalysisError
-from app.services.historical_event_service import find_precedents
+from app.services.historical_event_service import find_precedents, has_start_dates
 from app.services.simulation_service import analyze_with_precedents
 from scripts.load_historical_events import DATASET, read_dataset
 
 CONDITIONS = ("llm_only", "keyword", "semantic")
 PRECEDENT_COUNT = 3
-# Search results to take before removing events that began later.
-CANDIDATE_COUNT = 50
 # Stop after this many failures in a row: the daily quota is probably used up,
 # and the remaining runs would only fail too.
 MAX_FAILURES_IN_A_ROW = 3
@@ -65,8 +63,10 @@ def precedents_for(event: HistoricalEvent, condition: str) -> list[HistoricalEve
     if condition == "llm_only":
         return []
 
-    # Later events are removed after the search, so ask for more than needed.
-    found = find_precedents(event.day0_description, mode=condition, size=CANDIDATE_COUNT)
+    found = find_precedents(
+        event.day0_description, mode=condition, size=PRECEDENT_COUNT, before=event.start_date
+    )
+    # Elasticsearch already leaves later events out; checked again here.
     return [item for item in found if item.start_date < event.start_date][:PRECEDENT_COUNT]
 
 
@@ -220,6 +220,8 @@ def main():
         events = [event for event in events if event.checked_by]
     if not events:
         parser.error("no events to evaluate")
+    if not has_start_dates():
+        parser.error("the search index has no start dates; load the events again: python -m scripts.load_historical_events")
 
     out_dir = RESULTS_DIR / datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     summary = run(events, arguments.conditions, arguments.repeats, out_dir)

@@ -16,6 +16,9 @@ export writes to eval_results/<time>/rating/:
         rater cannot tell which analysis had past events
     key.csv     which item is which analysis; raters must not open it
     RUBRIC.txt  how to score
+    check_before_sending.csv
+        sentences that may still show that an analysis used past events,
+        for the researcher to read and edit in both sheets before sending
 
 score reads the two sheets back, as Excel saved them, and writes summary.csv.
 """
@@ -41,6 +44,16 @@ SHEET_FIELDS = [
 KEY_FIELDS = ["item", "event_id", "condition", "repeat"]
 # Identifiers of past events would show which analyses had retrieval.
 PAST_EVENT_ID = re.compile(r"EVT-\d{3}")
+YEAR = re.compile(r"\b(19|20)\d{2}\b")
+# Wording that refers to earlier events. Names and years are hidden
+# automatically; sentences like these are left for a person to check.
+PAST_EVENT_CUE = re.compile(
+    r"\b(previous(ly)?|historical(ly)?|precedents?|in the past|past (events?|crises|crisis|incidents?)"
+    r"|similar (events?|crises|crisis|incidents?)|as (in|during|seen in)|like the|has been used|were used)\b"
+    r"|\bOperation [A-Z]",
+    re.IGNORECASE,
+)
+CHECK_FIELDS = ["item", "column", "sentence"]
 
 RUBRIC = """Score each item 0, 1 or 2 in the "score" column. Write a short reason in "note".
 
@@ -64,12 +77,28 @@ class RatingError(Exception):
     """A sheet is missing, incomplete or does not match the key."""
 
 
-def _hide_past_events(text: str) -> str:
-    return PAST_EVENT_ID.sub("[past event]", text)
+def _hide_past_events(text: str, event_names: list[str], own_year: int) -> str:
+    """Identifiers, names and years of other events, which would show that the
+    analysis had past events. The year of the event itself stays."""
+    text = PAST_EVENT_ID.sub("[past event]", text)
+    for name in event_names:
+        text = re.sub(re.escape(name), "[past event]", text, flags=re.IGNORECASE)
+    return YEAR.sub(lambda match: match.group() if int(match.group()) == own_year else "[year]", text)
 
 
-def _course_text(course: dict) -> str:
-    return _hide_past_events(f"{course['name']}: {course['description']}")
+def _course_text(course: dict, event_names: list[str], own_year: int) -> str:
+    return _hide_past_events(f"{course['name']}: {course['description']}", event_names, own_year)
+
+
+def sentences_to_check(sheet: list[dict]) -> list[dict]:
+    """Sentences of the course texts that may still refer to past events."""
+    found = []
+    for row in sheet:
+        for column in ("course_1", "course_2", "course_3"):
+            for sentence in re.split(r"(?<=[.!?])\s+", row.get(column, "")):
+                if PAST_EVENT_CUE.search(sentence):
+                    found.append({"item": row["item"], "column": column, "sentence": sentence})
+    return found
 
 
 def _what_was_done(event) -> str:
@@ -93,6 +122,8 @@ def build_items(outputs: list[dict], events: dict, seed: int) -> tuple[list[dict
     """The sheet rows and the key, in the same shuffled order."""
     shuffled = list(outputs)
     random.Random(seed).shuffle(shuffled)
+    # Longest first, so that a name inside a longer name is not cut apart.
+    names = sorted((event.name for event in events.values()), key=len, reverse=True)
 
     sheet, key = [], []
     for number, output in enumerate(shuffled, start=1):
@@ -105,7 +136,10 @@ def build_items(outputs: list[dict], events: dict, seed: int) -> tuple[list[dict
             "event": event.name,
             "first_day_report": event.day0_description,
             "what_was_done": _what_was_done(event),
-            **{f"course_{index}": _course_text(course) for index, course in enumerate(courses, start=1)},
+            **{
+                f"course_{index}": _course_text(course, names, event.start_date.year)
+                for index, course in enumerate(courses, start=1)
+            },
             "recommended": analysis["recommended_course"],
             "score": "",
             "note": "",
@@ -126,7 +160,8 @@ def _write_csv(path: Path, fields: list[str], rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
-def export(results_dir: Path, dataset: Path, repeat: int, seed: int) -> Path:
+def export(results_dir: Path, dataset: Path, repeat: int, seed: int) -> tuple[Path, int]:
+    """The rating folder, and the number of sentences to check before sending."""
     events = {event.id: event for event in read_dataset(dataset)}
     outputs = read_outputs(results_dir, repeat)
     if not outputs:
@@ -146,7 +181,9 @@ def export(results_dir: Path, dataset: Path, repeat: int, seed: int) -> Path:
         _write_csv(rating_dir / f"sheet_rater_{rater}.csv", SHEET_FIELDS, sheet)
     _write_csv(rating_dir / "key.csv", KEY_FIELDS, key)
     (rating_dir / "RUBRIC.txt").write_text(RUBRIC, encoding="utf-8")
-    return rating_dir
+    to_check = sentences_to_check(sheet)
+    _write_csv(rating_dir / "check_before_sending.csv", CHECK_FIELDS, to_check)
+    return rating_dir, len(to_check)
 
 
 def _read_csv(path: Path) -> list[dict]:
@@ -166,9 +203,14 @@ def _read_csv(path: Path) -> list[dict]:
 
 
 def read_scores(path: Path, items: list[str]) -> dict[str, int]:
-    """Item to score. Every item of the key must have a score of 0, 1 or 2."""
+    """Item to score. Every item of the key must appear once, with a score of 0, 1 or 2."""
     scores = {}
     for row in _read_csv(path):
+        item = row.get("item")
+        if item not in items:
+            raise RatingError(f"{path.name}: item '{item}' is not in the key. Was a row added or changed?")
+        if item in scores:
+            raise RatingError(f"{path.name}: item {item} appears more than once.")
         value = (row.get("score") or "").strip()
         if value not in {str(score) for score in SCORES}:
             raise RatingError(f"{path.name}, item {row.get('item')}: score must be 0, 1 or 2, not '{value}'.")
@@ -243,8 +285,14 @@ def main():
     arguments = parser.parse_args()
     try:
         if arguments.command == "export":
-            folder = export(arguments.results, arguments.file, arguments.repeat, arguments.seed)
-            print(f"Rating sheets: {folder}. Send each rater one sheet and RUBRIC.txt, never key.csv.")
+            folder, to_check = export(arguments.results, arguments.file, arguments.repeat, arguments.seed)
+            print(f"Rating sheets: {folder}.")
+            if to_check:
+                print(
+                    f"{to_check} sentences may still show that past events were used: see "
+                    "check_before_sending.csv, and reword them the same way in both sheets."
+                )
+            print("Send each rater one sheet and RUBRIC.txt, never key.csv or check_before_sending.csv.")
         else:
             for line in score(arguments.results):
                 print(line)

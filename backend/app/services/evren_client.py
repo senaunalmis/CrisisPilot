@@ -17,8 +17,10 @@ RETRIED_STATUS_CODES = {429, 500, 502, 503, 504}
 def _is_temporary(error: httpx.HTTPError) -> bool:
     if isinstance(error, httpx.HTTPStatusError):
         return error.response.status_code in RETRIED_STATUS_CODES
-    # Timeouts and dropped connections. Other request errors will not recover.
-    return isinstance(error, (httpx.TimeoutException, httpx.NetworkError))
+    # Only when the request did not reach the platform. After a read timeout
+    # the platform may still be writing the answer: sending the request again
+    # would pay for it twice and keep other analyses waiting for minutes.
+    return isinstance(error, (httpx.ConnectError, httpx.ConnectTimeout))
 
 
 def _post(body: dict) -> httpx.Response:

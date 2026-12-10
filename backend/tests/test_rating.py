@@ -28,7 +28,11 @@ def dataset_entry(event_id: str) -> dict:
 
 def output(event_id: str, condition: str, repeat: int = 1) -> dict:
     courses = [
-        {"name": f"Course {number}", "description": f"As in EVT-002, option {number}.", "claims": []}
+        {
+            "name": f"Course {number}",
+            "description": f"As in EVT-002 (Event EVT-002, 2019), option {number} for 2021. It has been used before.",
+            "claims": [],
+        }
         for number in (1, 2, 3)
     ]
     return {
@@ -57,7 +61,8 @@ class RatingTest(unittest.TestCase):
             file.writelines(json.dumps(item) + "\n" for item in outputs)
 
     def export(self) -> Path:
-        return rating.export(self.results, self.dataset, repeat=1, seed=1)
+        folder, _ = rating.export(self.results, self.dataset, repeat=1, seed=1)
+        return folder
 
     def read(self, path: Path) -> list[dict]:
         with path.open(encoding="utf-8-sig") as file:
@@ -81,6 +86,9 @@ class RatingTest(unittest.TestCase):
         courses = [row[f"course_{number}"] for row in sheet for number in (1, 2, 3)]
         self.assertNotIn("EVT-", " ".join(courses))
         self.assertIn("[past event]", sheet[0]["course_1"])
+        # Other years are hidden; the year of the event itself stays.
+        self.assertNotIn("2019", " ".join(courses))
+        self.assertIn("2021", sheet[0]["course_1"])
         self.assertEqual(sheet[0]["what_was_done"], "Convoys waited | Rerouting: Cape of Good Hope")
         self.assertEqual([row["item"] for row in sheet], [row["item"] for row in key])
         self.assertEqual(
@@ -88,6 +96,13 @@ class RatingTest(unittest.TestCase):
             sorted((event_id, condition) for event_id in ("EVT-001", "EVT-002") for condition in rating.CONDITIONS),
         )
         self.assertTrue((folder / "RUBRIC.txt").exists())
+
+    def test_wording_about_past_events_is_listed_for_a_check(self):
+        folder = self.export()
+        to_check = self.read(folder / "check_before_sending.csv")
+        # Each course has two such sentences: "Course n: As in ..." and "... has been used before."
+        self.assertEqual(len(to_check), 6 * 3 * 2)
+        self.assertEqual({row["sentence"].split()[0] for row in to_check}, {"Course", "It"})
 
     def test_the_order_does_not_follow_the_runs(self):
         key = self.read(self.export() / "key.csv")
@@ -128,6 +143,17 @@ class RatingTest(unittest.TestCase):
             with self.subTest(wrong):
                 self.fill("A", {**scores, key[0]["item"]: wrong})
                 with self.assertRaisesRegex(rating.RatingError, key[0]["item"]):
+                    rating.score(self.results)
+
+    def test_added_or_repeated_rows_are_reported(self):
+        key = self.read(self.export() / "key.csv")
+        self.fill("B", {row["item"]: "1" for row in key})
+        path = self.results / "rating" / "sheet_rater_A.csv"
+        rows = [{**row, "score": "1"} for row in self.read(path)]
+        for extra, message in [(rows[0], "more than once"), ({**rows[0], "item": "R999"}, "R999")]:
+            with self.subTest(message):
+                rating._write_csv(path, rating.SHEET_FIELDS, rows + [extra])
+                with self.assertRaisesRegex(rating.RatingError, message):
                     rating.score(self.results)
 
     def test_a_sheet_saved_by_turkish_excel_can_be_read(self):

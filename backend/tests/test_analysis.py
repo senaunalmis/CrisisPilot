@@ -240,12 +240,18 @@ class AnalyzeEndpointTest(unittest.TestCase):
     def test_evren_temporary_failures_are_retried(self):
         self.evren_answers(
             (503, {"error": "busy"}),
-            httpx.ReadTimeout("queue"),
+            httpx.ConnectError("refused"),
             (200, self.chat(json.dumps(valid_output()))),
         )
         self.assertEqual(self.analyze().status_code, 200)
         self.assertEqual(self.post.call_count, 3)
         self.assertEqual(self.sleep.call_count, 2)
+
+    def test_evren_timed_out_answer_is_not_requested_again(self):
+        # The platform may still be writing it; a second request would pay twice.
+        self.evren_answers(httpx.ReadTimeout("queue"))
+        self.assertEqual(self.analyze().status_code, 502)
+        self.assertEqual(self.post.call_count, 1)
 
     def test_evren_gives_up_after_the_last_retry(self):
         self.evren_answers(*[(429, {"error": "secret quota detail"})] * 3)
@@ -293,12 +299,13 @@ class DashboardMetricsTest(unittest.TestCase):
         metrics = build_dashboard_metrics([
             {"_id": "a", "event_text": "new", "response": valid_output(risk_score=90, crisis_level="Critical")},
             {"_id": "b", "event_text": "old", "response": {"confidence_score": 10, "crisis_level": "High"}},
+            {"_id": "c", "event_text": "open", "response": valid_output(risk_score=50, crisis_level="High")},
         ], decided_event_ids={"a"})
         self.assertEqual(metrics, {
-            "averageRiskScore": 90,  # the old record without a risk score is left out
-            "analyzedEvents": 2,
+            "averageRiskScore": 70,  # the old record without a risk score is left out
+            "analyzedEvents": 3,
             "criticalEvents": 1,
-            "awaitingDecision": 1,
+            "awaitingDecision": 1,  # "old" has no courses of action, so it cannot be decided
         })
 
     def test_no_events_means_unknown_risk(self):

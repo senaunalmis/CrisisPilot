@@ -45,3 +45,10 @@ export const useAnalyzingSignalIds = () =>
     filters: { mutationKey: ANALYZE_KEY, status: 'pending' },
     select: (mutation) => mutation.state.variables as string,
   })
+
+/** Ids of the signals whose last analysis failed, also while the tab was closed. */
+export const useFailedSignalIds = () =>
+  useMutationState({
+    filters: { mutationKey: ANALYZE_KEY, status: 'error' },
+    select: (mutation) => mutation.state.variables as string,
+  })

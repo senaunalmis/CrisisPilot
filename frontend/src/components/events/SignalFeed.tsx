@@ -1,5 +1,5 @@
 import { Icon } from '@/shared/ui'
-import { useAnalyzeSignal, useAnalyzingSignalIds, useRefreshSignals, useSignals } from '@/hooks/useSignals'
+import { useAnalyzeSignal, useAnalyzingSignalIds, useFailedSignalIds, useRefreshSignals, useSignals } from '@/hooks/useSignals'
 
 interface SignalFeedProps {
   onEventOpen: (eventId: string) => void
@@ -11,12 +11,17 @@ export const SignalFeed = ({ onEventOpen }: SignalFeedProps) => {
   const refresh = useRefreshSignals()
   const analyze = useAnalyzeSignal()
   const analyzingIds = useAnalyzingSignalIds()
+  const failedIds = useFailedSignalIds()
 
   const signals = data?.signals ?? []
+  // A failure counts until the item is analyzed or being analyzed again.
+  const hasFailedAnalysis = signals.some(
+    (signal) => failedIds.includes(signal._id) && !signal.event_id && !analyzingIds.includes(signal._id)
+  )
   const problems = [
     error && 'News could not be loaded.',
     refresh.error && 'The news check failed.',
-    analyze.error && 'The analysis failed. Try again in a moment.',
+    hasFailedAnalysis && 'An analysis failed. Try again in a moment.',
     data?.failedSources.length && `Not reachable: ${data.failedSources.join(', ')}`,
     data?.filterFailed && 'The AI filter was not available. Some items are not assessed.',
   ].filter(Boolean)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import type { Port } from '@/entities/types'
 
 export const PORT_LIST_ID = 'ports'
@@ -16,7 +16,9 @@ interface PortInputProps {
  *
  * Browsers only suggest the ports that match the text in the field, so a
  * chosen port would hide all the others. The field is therefore emptied on
- * focus and gets its port back if nothing new is chosen.
+ * focus, with the chosen port as a hint. Escape, or leaving the field
+ * without choosing, brings the port back; an arrow key brings it back for
+ * editing.
  */
 export const PortInput = ({ label, value, onChange }: PortInputProps) => {
   const [previous, setPrevious] = useState<string | null>(null)
@@ -25,6 +27,15 @@ export const PortInput = ({ label, value, onChange }: PortInputProps) => {
     if (!value) return
     setPrevious(value)
     onChange('')
+  }
+
+  const restore = () => {
+    if (previous) onChange(previous)
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const wantsToEdit = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+    if (!value && previous && (event.key === 'Escape' || wantsToEdit)) restore()
   }
 
   const handleBlur = () => {
@@ -41,6 +52,7 @@ export const PortInput = ({ label, value, onChange }: PortInputProps) => {
         onChange={(event) => onChange(event.target.value)}
         onFocus={handleFocus}
         onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
         placeholder={previous ?? 'Type a port name'}
         className="mt-1 w-full bg-surface-container-lowest border border-outline-variant rounded px-2 py-1.5 text-sm text-on-surface"
       />

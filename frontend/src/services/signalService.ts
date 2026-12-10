@@ -1,8 +1,9 @@
 import apiClient from './apiClient'
 import type { SignalListResponse } from '@/entities/types'
 
-// These calls wait for news sites or the AI model, which can retry when busy.
-const SLOW_REQUEST = { timeout: 120000 }
+// These calls wait for news sites or the AI model. One EVREN answer may take
+// up to five minutes, and busy-queue errors are retried after 15 and 60 s.
+const SLOW_REQUEST = { timeout: 10 * 60 * 1000 }
 
 export const signalService = {
   async getSignals(): Promise<SignalListResponse> {
