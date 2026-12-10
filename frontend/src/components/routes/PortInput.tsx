@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Port } from '@/entities/types'
 
 export const PORT_LIST_ID = 'ports'
@@ -10,19 +11,42 @@ interface PortInputProps {
   onChange: (value: string) => void
 }
 
-/** Text field with suggestions from the <PortList> on the same page. */
-export const PortInput = ({ label, value, onChange }: PortInputProps) => (
-  <label className="block text-[11px] text-on-surface-variant">
-    {label}
-    <input
-      list={PORT_LIST_ID}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      placeholder="Type a port name"
-      className="mt-1 w-full bg-surface-container-lowest border border-outline-variant rounded px-2 py-1.5 text-sm text-on-surface"
-    />
-  </label>
-)
+/**
+ * Text field with suggestions from the <PortList> on the same page.
+ *
+ * Browsers only suggest the ports that match the text in the field, so a
+ * chosen port would hide all the others. The field is therefore emptied on
+ * focus and gets its port back if nothing new is chosen.
+ */
+export const PortInput = ({ label, value, onChange }: PortInputProps) => {
+  const [previous, setPrevious] = useState<string | null>(null)
+
+  const handleFocus = () => {
+    if (!value) return
+    setPrevious(value)
+    onChange('')
+  }
+
+  const handleBlur = () => {
+    if (!value && previous) onChange(previous)
+    setPrevious(null)
+  }
+
+  return (
+    <label className="block text-[11px] text-on-surface-variant">
+      {label}
+      <input
+        list={PORT_LIST_ID}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        placeholder={previous ?? 'Type a port name'}
+        className="mt-1 w-full bg-surface-container-lowest border border-outline-variant rounded px-2 py-1.5 text-sm text-on-surface"
+      />
+    </label>
+  )
+}
 
 export const PortList = ({ ports }: { ports: Port[] }) => (
   <datalist id={PORT_LIST_ID}>
