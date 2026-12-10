@@ -1,5 +1,5 @@
 import { Icon } from '@/shared/ui'
-import { useAnalyzeSignal, useRefreshSignals, useSignals } from '@/hooks/useSignals'
+import { useAnalyzeSignal, useAnalyzingSignalIds, useRefreshSignals, useSignals } from '@/hooks/useSignals'
 
 interface SignalFeedProps {
   onEventOpen: (eventId: string) => void
@@ -10,6 +10,7 @@ export const SignalFeed = ({ onEventOpen }: SignalFeedProps) => {
   const { data, isLoading, error } = useSignals()
   const refresh = useRefreshSignals()
   const analyze = useAnalyzeSignal()
+  const analyzingIds = useAnalyzingSignalIds()
 
   const signals = data?.signals ?? []
   const problems = [
@@ -49,7 +50,7 @@ export const SignalFeed = ({ onEventOpen }: SignalFeedProps) => {
           </p>
         )}
         {signals.map((signal) => {
-          const isAnalyzing = analyze.isPending && analyze.variables === signal._id
+          const isAnalyzing = analyzingIds.includes(signal._id)
           const eventId = signal.event_id
 
           return (
@@ -77,7 +78,7 @@ export const SignalFeed = ({ onEventOpen }: SignalFeedProps) => {
                 ) : (
                   <button
                     onClick={() => analyze.mutate(signal._id, { onSuccess: onEventOpen })}
-                    disabled={analyze.isPending}
+                    disabled={analyzingIds.length > 0}
                     className="text-[11px] px-2 py-1 rounded border border-primary text-primary hover:bg-primary/10 disabled:opacity-50"
                   >
                     {isAnalyzing ? 'Analyzing...' : 'Analyze'}

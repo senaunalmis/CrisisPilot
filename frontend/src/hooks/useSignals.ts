@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { signalService } from '@/services/signalService'
 
 const SIGNALS_KEY = ['signals']
+const ANALYZE_KEY = ['analyze-signal']
 
 export const useSignals = () => {
   return useQuery({
@@ -24,6 +25,7 @@ export const useAnalyzeSignal = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: ANALYZE_KEY,
     mutationFn: (id: string) => signalService.analyzeSignal(id),
     onSuccess: () =>
       Promise.all(
@@ -33,3 +35,13 @@ export const useAnalyzeSignal = () => {
       ),
   })
 }
+
+/**
+ * Ids of the signals being analyzed. Kept by the query client rather than by
+ * a component, so that it survives leaving the tab while the analysis runs.
+ */
+export const useAnalyzingSignalIds = () =>
+  useMutationState({
+    filters: { mutationKey: ANALYZE_KEY, status: 'pending' },
+    select: (mutation) => mutation.state.variables as string,
+  })
