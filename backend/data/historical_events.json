@@ -659,5 +659,38 @@
     ],
     "curated_by": "Sena Ünalmış (AI-assisted draft)",
     "checked_by": null
+  },
+  {
+    "id": "EVT-020",
+    "name": "Dockworkers strike at US East Coast and Gulf Coast ports",
+    "start_date": "2024-10-01",
+    "location": "36 ports on the US East Coast and Gulf Coast",
+    "chokepoint": null,
+    "type": [
+      "port closure",
+      "labour dispute",
+      "maritime"
+    ],
+    "day0_description": "More than 47,000 members of the International Longshoremen's Association have gone on strike at 36 ports on the US East Coast and Gulf Coast, after their contract with the US Maritime Alliance expired. The two sides disagree on wages and on the use of automation; the employers' last offer of a 50% pay rise was rejected. These ports handle between 43% and 49% of US imports, and 75% of US banana supply. It is the first strike at these ports since 1977. The President has said he will not use the Taft-Hartley Act to end the strike. The strike comes during the peak shipping season and while the South-East recovers from Hurricane Helene.",
+    "actual_outcome": {
+      "duration_days": 3,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Before the strike the Port of Virginia ordered ships to leave and closed its gates to trucks",
+        "Senior White House officials pressed the employers to reach a deal",
+        "New York State made special efforts to supply healthcare facilities and grocery stores with essential goods"
+      ],
+      "secondary_effects": [
+        "The strike was suspended on 3 October 2024 and the contract was extended to 15 January 2025 while negotiations continued"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/2024_United_States_port_strike",
+      "https://www.bbc.com/news/articles/c3vkdp3rx17o"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
   }
 ]
