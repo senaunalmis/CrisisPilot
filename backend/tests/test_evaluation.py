@@ -1,3 +1,4 @@
+from datetime import date
 import unittest
 from unittest.mock import patch
 
@@ -60,7 +61,7 @@ class PrecedentTest(unittest.TestCase):
         with patch.object(evaluation, "find_precedents", return_value=found) as find:
             result = evaluation.precedents_for(event("EVT-001", start="2021-03-23"), "keyword")
         self.assertEqual([item.id for item in result], ["EVT-003", "EVT-004"])
-        self.assertEqual(find.call_args.kwargs, {"mode": "keyword", "size": evaluation.CANDIDATE_COUNT})
+        self.assertEqual(find.call_args.kwargs, {"mode": "keyword", "size": 3, "before": date(2021, 3, 23)})
 
     def test_at_most_three_closest_earlier_events(self):
         found = [event(f"EVT-00{number}", start=f"201{number}-01-01") for number in range(2, 7)]

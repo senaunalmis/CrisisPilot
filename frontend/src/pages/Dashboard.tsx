@@ -1,8 +1,8 @@
-import { TelemetryCard, MissionCard, AgentMissionCenter, EscalationTimeline, RiskHeatmap, HighRiskRegionsTable } from '@/widgets'
+import { TelemetryCard, RecentAnalyses, RiskHeatmap, HighRiskRegionsTable } from '@/widgets'
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics'
 import { useEvents } from '@/hooks/useEvents'
 import { ErrorState } from '@/shared/ui/ErrorState'
-import type { TelemetryMetric, Mission, Escalation } from '@/entities/types'
+import type { TelemetryMetric } from '@/entities/types'
 
 export const Dashboard = () => {
   const { data: metrics, isLoading, error, refetch } = useDashboardMetrics()
@@ -22,12 +22,8 @@ export const Dashboard = () => {
         {/* Main Workspace Skeleton */}
         <div className="grid grid-cols-12 grid-rows-2 gap-gutter flex-1 min-h-[500px]">
           <div className="col-span-8 row-span-2 bg-surface-container-low border border-outline-variant rounded animate-pulse" />
-          <div className="col-span-4 row-span-1 bg-surface-container-low border border-outline-variant rounded animate-pulse" />
-          <div className="col-span-4 row-span-1 bg-surface-container-low border border-outline-variant rounded animate-pulse" />
+          <div className="col-span-4 row-span-2 bg-surface-container-low border border-outline-variant rounded animate-pulse" />
         </div>
-
-        {/* Missions Skeleton */}
-        <div className="bg-surface-container-low border border-outline-variant rounded h-32 animate-pulse" />
 
         {/* Table Skeleton */}
         <div className="bg-surface-container-low border border-outline-variant rounded h-64 animate-pulse" />
@@ -43,78 +39,35 @@ export const Dashboard = () => {
     )
   }
 
-  // Transform backend data to match widget interfaces
   const telemetry: TelemetryMetric[] = [
     {
-      label: 'Global Risk Score',
-      value: metrics.globalRiskScore,
+      label: 'Average Risk',
+      value: metrics.averageRiskScore,
       maxValue: 100,
-      status: metrics.globalRiskScore === null ? undefined : metrics.globalRiskScore >= 80 ? 'critical' : metrics.globalRiskScore >= 60 ? 'warning' : 'stable',
+      status: metrics.averageRiskScore === null ? undefined : metrics.averageRiskScore >= 80 ? 'critical' : metrics.averageRiskScore >= 60 ? 'warning' : 'stable',
       icon: 'monitoring',
     },
     {
-      label: 'Active Disruptions',
-      value: metrics.activeDisruptions,
-      status: metrics.activeDisruptions >= 50 ? 'critical' : metrics.activeDisruptions >= 30 ? 'warning' : 'normal',
+      label: 'Analyzed Events',
+      value: metrics.analyzedEvents,
       icon: 'sensors',
     },
     {
-      label: 'Critical Alerts',
-      value: metrics.criticalAlerts,
-      status: metrics.criticalAlerts >= 10 ? 'critical' : metrics.criticalAlerts >= 5 ? 'warning' : 'normal',
+      label: 'Critical Events',
+      value: metrics.criticalEvents,
+      status: metrics.criticalEvents > 0 ? 'critical' : 'normal',
       icon: 'warning',
     },
     {
-      label: 'Stability Index',
-      value: metrics.stabilityIndex,
-      unit: '%',
-      status: metrics.stabilityIndex === null ? undefined : metrics.stabilityIndex >= 90 ? 'stable' : metrics.stabilityIndex >= 70 ? 'warning' : 'critical',
-      icon: 'check_circle',
+      label: 'Awaiting Decision',
+      value: metrics.awaitingDecision,
+      status: metrics.awaitingDecision > 0 ? 'warning' : 'normal',
+      icon: 'gavel',
     },
   ]
 
-  const missions: Mission[] = metrics.activeMissions.map((mission, index) => ({
-    id: `M-${String(index + 1).padStart(3, '0')}`,
-    name: mission.name,
-    region: mission.location ?? 'Unknown',
-    riskScore: mission.risk,
-    projectedReduction: mission.projectedReduction,
-    status: 'active' as const,
-  }))
-
-  const escalations: Escalation[] = metrics.recentEscalations.map(
-    (escalation, index) => {
-      const level = escalation.level.toLowerCase()
-
-      return {
-        id: `ESC-${String(index + 1).padStart(3, '0')}`,
-        title: escalation.title,
-        description: 'Recent escalation detected',
-        timestamp: 'Recent',
-        severity: level.includes('critical')
-          ? 'critical'
-          : level.includes('high')
-          ? 'elevated'
-          : 'normal',
-      }
-    }
-  )
-
-  const agentSteps = events.slice(0, 4).map((event) => ({
-    step:
-      event.analysis?.recommended_strategy?.name ??
-      event.zoneName,
-
-    status: 'complete' as const,
-
-    confidence:
-      event.analysis?.confidence_score,
-
-    timestamp: new Date(event.timestamp)
-      .toLocaleTimeString(),
-  }))
-
-  const highRiskRegions = events
+  const newestFirst = [...events].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))
+  const byRisk = [...events].sort((a, b) => (b.riskScore ?? -1) - (a.riskScore ?? -1))
 
   return (
     <main className="flex-1 p-gutter overflow-y-auto overflow-x-hidden flex flex-col gap-gutter">
@@ -130,31 +83,11 @@ export const Dashboard = () => {
         {/* Center Map Area (Spans 8 cols, 2 rows) */}
         <RiskHeatmap events={events} />
 
-        {/* Right Column: Timeline & Agent Mission Center */}
-        <AgentMissionCenter steps={agentSteps} />
-
-        {/* Escalations */}
-        <div className="col-span-4 row-span-1 min-h-[250px]">
-          <EscalationTimeline escalations={escalations} />
-        </div>
-      </div>
-
-      {/* Global Active Missions */}
-      <div className="bg-surface-container-low border border-outline-variant rounded flex flex-col shrink-0">
-        <div className="px-density-med py-density-high border-b border-outline-variant bg-surface-container-highest/50 flex justify-between items-center">
-          <span className="text-label-caps font-label-caps text-on-surface uppercase tracking-widest">
-            Global Active Missions
-          </span>
-        </div>
-        <div className="p-density-med grid grid-cols-3 gap-gutter">
-          {missions.map((mission) => (
-            <MissionCard key={mission.id} mission={mission} />
-          ))}
-        </div>
+        <RecentAnalyses events={newestFirst.slice(0, 8)} />
       </div>
 
       {/* Bottom Data Table */}
-      <HighRiskRegionsTable regions={highRiskRegions} />
+      <HighRiskRegionsTable regions={byRisk} />
     </main>
   )
 }

@@ -19,3 +19,7 @@ class DecisionRepository:
     @staticmethod
     def latest(limit: int) -> list[dict]:
         return list(db.decisions.find().sort("decided_at", -1).limit(limit))
+
+    @staticmethod
+    def decided_event_ids() -> set[str]:
+        return set(db.decisions.distinct("event_id"))

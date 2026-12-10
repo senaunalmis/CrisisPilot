@@ -16,7 +16,7 @@ export const AnalysisDetail = () => {
   const { analysis } = event
   const metrics = [
     { label: 'Risk Score', value: formatMetric(event.riskScore) },
-    { label: 'Confidence', value: formatMetric(analysis?.confidence_score, { suffix: '%' }) },
+    { label: "Model's own confidence", value: formatMetric(analysis?.confidence_score, { suffix: '%' }) },
     { label: 'Delay', value: formatMetric(analysis?.supply_chain_impact?.delay_days, { suffix: ' days' }) },
     { label: 'Cost Increase', value: formatMetric(analysis?.supply_chain_impact?.cost_increase_percent, { suffix: '%' }) },
   ]

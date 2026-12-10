@@ -2,7 +2,12 @@ def get_analysis(event: dict) -> dict:
     return event.get("analysis") or event.get("response") or {}
 
 
-def build_dashboard_metrics(events: list[dict]) -> dict:
+def build_dashboard_metrics(events: list[dict], decided_event_ids: set[str]) -> dict:
+    """Counts shown at the top of the dashboard.
+
+    Every figure is a plain count or average of stored analyses, so the
+    analyst can check it against the list of events.
+    """
     analyses = [get_analysis(event) for event in events]
 
     # Records stored before risk_score existed have no risk value. They are
@@ -13,37 +18,16 @@ def build_dashboard_metrics(events: list[dict]) -> dict:
         if analysis.get("risk_score") is not None
     ]
 
-    if risk_scores:
-        global_risk_score = round(sum(risk_scores) / len(risk_scores))
-        stability_index = round(100 - global_risk_score * 0.4, 1)
-    else:
-        global_risk_score = None
-        stability_index = None
-
     return {
-        "globalRiskScore": global_risk_score,
-        "activeDisruptions": len(events),
-        "criticalAlerts": sum(
+        "averageRiskScore": round(sum(risk_scores) / len(risk_scores)) if risk_scores else None,
+        "analyzedEvents": len(events),
+        "criticalEvents": sum(
             "critical" in (analysis.get("crisis_level") or "").lower()
             for analysis in analyses
         ),
-        "stabilityIndex": stability_index,
-        "recentEscalations": [
-            {
-                "title": event.get("title") or event["event_text"],
-                "level": analysis.get("crisis_level") or "Unknown"
-            }
-            for event, analysis in list(zip(events, analyses))[:5]
-        ],
-        "activeMissions": [
-            {
-                "name": event.get("title") or event["event_text"],
-                "location": (analysis.get("location") or {}).get("name"),
-                "risk": analysis.get("risk_score"),
-                "projectedReduction": (
-                    analysis.get("expected_outcome") or {}
-                ).get("risk_reduction_percent")
-            }
-            for event, analysis in list(zip(events, analyses))[:3]
-        ]
+        # Only analyses with courses of action can be decided on.
+        "awaitingDecision": sum(
+            bool(analysis.get("courses_of_action")) and str(event.get("_id")) not in decided_event_ids
+            for event, analysis in zip(events, analyses)
+        ),
     }

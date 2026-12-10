@@ -1,3 +1,4 @@
+from datetime import date
 import json
 import os
 import tempfile
@@ -71,6 +72,14 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(event.id, "EVT-001")
         self.assertEqual(embed.call_args.kwargs["task_type"], "RETRIEVAL_QUERY")
         self.assertEqual(self.es.search.call_args.kwargs["knn"]["query_vector"], [0.5])
+
+    def test_search_can_be_limited_to_earlier_events(self):
+        earlier = {"range": {"start_date": {"lt": "2021-03-23"}}}
+        with patch.object(service, "embed_texts", return_value=[[0.5]]):
+            service.find_precedents("canal", before=date(2021, 3, 23))
+        self.assertEqual(self.es.search.call_args.kwargs["knn"]["filter"], [earlier])
+        service.find_precedents("canal", mode="keyword", before=date(2021, 3, 23))
+        self.assertEqual(self.es.search.call_args.kwargs["query"]["bool"]["filter"], [earlier])
 
     def test_keyword_search_needs_no_embedding(self):
         with patch.object(service, "embed_texts") as embed:

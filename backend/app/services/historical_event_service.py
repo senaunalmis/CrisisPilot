@@ -3,6 +3,7 @@
 They live in their own index, apart from the events that users submit, because
 only curated events with sources may serve as evidence.
 """
+from datetime import date
 from typing import Literal
 
 from elasticsearch.helpers import bulk
@@ -25,6 +26,8 @@ def create_historical_index():
                 "properties": {
                     # Both search modes use the same text, so they are comparable.
                     "day0_description": {"type": "text"},
+                    # Lets the evaluation search only events that began earlier.
+                    "start_date": {"type": "date"},
                     "embedding": {
                         "type": "dense_vector",
                         "dims": EMBEDDING_DIMENSIONS,
@@ -52,6 +55,7 @@ def replace_historical_events(events: list[HistoricalEvent]):
                 "_index": HISTORICAL_INDEX,
                 "_id": event.id,
                 "day0_description": event.day0_description,
+                "start_date": event.start_date.isoformat(),
                 "embedding": vector,
                 "event": event.model_dump(mode="json")
             }
@@ -61,11 +65,21 @@ def replace_historical_events(events: list[HistoricalEvent]):
     )
 
 
+def has_start_dates() -> bool:
+    """False for an index loaded before start dates were indexed."""
+    mapping = es.indices.get_mapping(index=HISTORICAL_INDEX)
+    return "start_date" in mapping[HISTORICAL_INDEX]["mappings"].get("properties", {})
+
+
 def find_precedents(
     event_text: str,
     mode: SearchMode = "semantic",
-    size: int = 3
+    size: int = 3,
+    before: date | None = None
 ) -> list[HistoricalEvent]:
+    """The closest events; with before, only events that began before that day."""
+    filters = [{"range": {"start_date": {"lt": before.isoformat()}}}] if before else []
+
     if mode == "semantic":
         [vector] = embed_texts([event_text], task_type="RETRIEVAL_QUERY")
         search = {
@@ -73,11 +87,15 @@ def find_precedents(
                 "field": "embedding",
                 "query_vector": vector,
                 "k": size,
-                "num_candidates": 100
+                "num_candidates": 100,
+                "filter": filters
             }
         }
     else:
-        search = {"query": {"match": {"day0_description": event_text}}}
+        search = {"query": {"bool": {
+            "must": {"match": {"day0_description": event_text}},
+            "filter": filters
+        }}}
 
     result = es.search(
         index=HISTORICAL_INDEX,
