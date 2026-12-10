@@ -371,7 +371,9 @@
       ]
     },
     "sources": [
-      "https://en.wikipedia.org/wiki/MV_Sirius_Star"
+      "https://en.wikipedia.org/wiki/MV_Sirius_Star",
+      "http://news.bbc.co.uk/2/hi/africa/7733482.stm",
+      "http://news.bbc.co.uk/1/hi/world/africa/7820311.stm"
     ],
     "curated_by": "Sena Ünalmış (AI-assisted draft)",
     "checked_by": null
@@ -406,7 +408,8 @@
       ]
     },
     "sources": [
-      "https://en.wikipedia.org/wiki/2015_Tianjin_explosions"
+      "https://en.wikipedia.org/wiki/2015_Tianjin_explosions",
+      "http://english.gov.cn/news/top_news/2016/02/05/content_281475284781471.htm"
     ],
     "curated_by": "Sena Ünalmış (AI-assisted draft)",
     "checked_by": null
@@ -439,6 +442,220 @@
     },
     "sources": [
       "https://en.wikipedia.org/wiki/Hanjin_Shipping"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-014",
+    "name": "Iran begins attacking Kuwaiti tankers in the Tanker War",
+    "start_date": "1984-05-13",
+    "location": "Persian Gulf",
+    "chokepoint": "Hormuz",
+    "type": [
+      "maritime",
+      "armed attack",
+      "tanker",
+      "contested logistics"
+    ],
+    "day0_description": "Iran has begun attacking Kuwaiti tankers in the Persian Gulf. The attacks follow repeated Iraqi air attacks on Iran's main oil export terminal at Kharg Island. Iraq, at war with Iran, depends on Kuwait and other Gulf states to export its oil, and Kuwait has become Iraq's main port. Iran has so far kept the Strait of Hormuz open. Tankers of neutral states that trade with Iraq's supporters may also be targeted.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "In December 1986 Kuwait asked the United States to protect its tankers",
+        "Kuwaiti tankers were re-registered under the US flag so that the US Navy could escort them; the US agreed on 7 March 1987",
+        "Operation Earnest Will escorted the tankers from 24 July 1987 to 26 September 1988, with more than 30 US warships in the region at one point",
+        "After the reflagged tanker Bridgeton struck a mine on the first convoy, escorts were paused until minesweeping helicopters and minesweepers were deployed",
+        "The British and French navies also supported the operation"
+      ],
+      "secondary_effects": [
+        "Attacks on ships of neutral states increased sharply after May 1984",
+        "The escort operation was the largest naval convoy operation since the Second World War"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Operation_Earnest_Will"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-015",
+    "name": "Iraq invades Kuwait",
+    "start_date": "1990-08-02",
+    "location": "Kuwait and the northern Persian Gulf",
+    "chokepoint": null,
+    "type": [
+      "military",
+      "energy",
+      "embargo",
+      "contested logistics"
+    ],
+    "day0_description": "Iraqi forces have invaded Kuwait. The invasion follows a dispute in which Iraq accused Kuwait of producing more oil than its OPEC quota and keeping oil prices low. Kuwait is a major oil exporter and its ports and oil facilities are now under Iraqi control. The invasion has been condemned internationally and the UN Security Council is meeting.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "UN Security Council Resolution 661 (6 August 1990) imposed a full trade embargo on Iraq, except medical supplies and food",
+        "Resolution 665 (25 August 1990) authorised a naval blockade to enforce the embargo",
+        "A US-led coalition was assembled; air attacks began on 17 January 1991 and a ground offensive on 23 February 1991"
+      ],
+      "secondary_effects": [
+        "Iraq occupied Kuwait for seven months and annexed it on 28 August 1990",
+        "Retreating Iraqi troops set fire to more than 700 Kuwaiti oil wells"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Iraqi_invasion_of_Kuwait",
+      "https://en.wikipedia.org/wiki/United_Nations_Security_Council_Resolution_665"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-016",
+    "name": "Hurricane Katrina shuts down oil production and ports on the US Gulf Coast",
+    "start_date": "2005-08-29",
+    "location": "US Gulf Coast: Louisiana and Mississippi",
+    "chokepoint": null,
+    "type": [
+      "natural disaster",
+      "energy",
+      "port closure",
+      "infrastructure"
+    ],
+    "day0_description": "Hurricane Katrina has made landfall on the US Gulf Coast in Louisiana and Mississippi. Port Fourchon, a hub serving about 16% of US crude oil and natural gas supply, has taken a direct hit. The Louisiana Offshore Oil Port closed on 27 August ahead of the storm. Offshore oil production in the Gulf of Mexico has been shut down. The region also holds the Strategic Petroleum Reserve, refineries producing almost half of US gasoline, and the ports through which most US grain is exported.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Crude oil was released from the Strategic Petroleum Reserve to limit prices",
+        "The Jones Act was waived temporarily so that foreign ships could carry oil between US ports",
+        "Companies with operations in Gulfport moved them to unaffected ports"
+      ],
+      "secondary_effects": [
+        "At least twenty offshore oil platforms were missing, sunk or adrift",
+        "By 7 September Gulf oil production had recovered to 42% of normal; some refineries were out of service for months",
+        "Gulfport, Mississippi was inoperable for up to a year",
+        "Grain exports through Gulf ports, which handle 71% of US corn and 65% of soybean exports, were delayed until later in the autumn"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Economic_effects_of_Hurricane_Katrina"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-017",
+    "name": "Volcanic ash from Eyjafjallajökull closes European airspace",
+    "start_date": "2010-04-15",
+    "location": "Northern and central Europe",
+    "chokepoint": null,
+    "type": [
+      "aviation",
+      "natural disaster",
+      "air cargo"
+    ],
+    "day0_description": "An eruption of the Eyjafjallajökull volcano in Iceland on 14 April has sent a plume of fine ash into the upper atmosphere, and winds are carrying it over northern Europe. Because the ash can damage aircraft engines, several European countries have closed their controlled airspace to scheduled flights. There is no agreed ash concentration below which engines are considered safe, and it is not known how long the eruption will last.",
+    "actual_outcome": {
+      "duration_days": 8,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Some passengers switched to other modes of transport, or travelled via airports still open in Portugal, Morocco and Turkey",
+        "Regulators introduced ash concentration limits; the UK CAA created a Time Limited Zone in which certified airlines may fly at higher ash densities"
+      ],
+      "secondary_effects": [
+        "Airspace over much of northern Europe was closed without interruption from 15 to 23 April, with further closures in May",
+        "About 107,000 flights, 48% of air traffic, were cancelled over eight days and about 10 million passengers were affected",
+        "IATA estimated the loss to airlines at about €1.3 billion",
+        "Many supply chains were disrupted, which led to discussion of supply chain resilience"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Air_travel_disruption_after_the_2010_Eyjafjallaj%C3%B6kull_eruption",
+      "https://news.bbc.co.uk/2/hi/science/nature/8621992.stm"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-018",
+    "name": "Tōhoku earthquake and tsunami hit north-eastern Japan",
+    "start_date": "2011-03-11",
+    "location": "Tōhoku region, north-eastern Japan",
+    "chokepoint": null,
+    "type": [
+      "natural disaster",
+      "port closure",
+      "industrial supply chain",
+      "energy"
+    ],
+    "day0_description": "A magnitude 9 earthquake has struck off the Pacific coast of the Tōhoku region of Japan at 14:46 local time, followed by a tsunami along the coast. Sendai Airport has been flooded. Ports across Japan have been shut down, and large parts of the coast and its ports are reported destroyed. Several strong aftershocks have followed. The region has many factories that supply Japanese and foreign manufacturers.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Ports in Tokyo and to the south reopened soon after the earthquake; all 15 ports in the disaster zone reopened to limited traffic by 29 March 2011",
+        "Car and car parts makers in Kanto and Tōhoku agreed to work on weekends and close on Thursdays and Fridays to reduce electricity demand in summer 2011"
+      ],
+      "secondary_effects": [
+        "The ports of Hachinohe, Sendai, Ishinomaki and Onahama were destroyed",
+        "Industrial production stopped in many factories",
+        "The LNG import plant in Sendai was severely damaged and supplies stopped for at least a month",
+        "The tsunami caused the Fukushima Daiichi nuclear accident"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/2011_T%C5%8Dhoku_earthquake_and_tsunami",
+      "https://www.jma.go.jp/jma/en/2011_Earthquake/Information_on_2011_Earthquake.html"
+    ],
+    "curated_by": "Sena Ünalmış (AI-assisted draft)",
+    "checked_by": null
+  },
+  {
+    "id": "EVT-019",
+    "name": "Hurricane Sandy floods New York and closes New York Harbor",
+    "start_date": "2012-10-29",
+    "location": "New York City, New Jersey and Long Island",
+    "chokepoint": null,
+    "type": [
+      "natural disaster",
+      "port closure",
+      "fuel supply",
+      "infrastructure"
+    ],
+    "day0_description": "Hurricane Sandy is reaching the coast of New York and New Jersey, driving a storm surge into New York Harbor and Long Island Sound. Subway lines and road tunnels into Manhattan are flooding, and large areas have lost electricity. The New York Stock Exchange is closed. The port of New York and New Jersey is one of the largest on the US East Coast and supplies fuel to the region.",
+    "actual_outcome": {
+      "duration_days": null,
+      "observed_delay_days": null,
+      "rerouting": null,
+      "freight_rate_change": null,
+      "mitigations_taken": [
+        "Fuel ships began arriving in the reopened New York Harbor on 1 November",
+        "On 2 November the governor of New York waived the requirement that fuel tankers register and pay a tax before unloading",
+        "New York City, Nassau and Suffolk counties, and New Jersey introduced odd-even gasoline rationing"
+      ],
+      "secondary_effects": [
+        "Gasoline became scarce for vehicles and home generators",
+        "A tanker was driven ashore on Staten Island",
+        "Parts of the city were without electricity for several days"
+      ]
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Effects_of_Hurricane_Sandy_in_New_York",
+      "http://www.nhc.noaa.gov/data/tcr/AL182012_Sandy.pdf"
     ],
     "curated_by": "Sena Ünalmış (AI-assisted draft)",
     "checked_by": null
