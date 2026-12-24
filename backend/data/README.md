@@ -32,7 +32,7 @@
 - `day0_description` contains only what was known on the first day. Anything learned later belongs in `actual_outcome`. Otherwise the evaluation would give the answer away.
 - Use `null` when no reliable source gives a value. Do not estimate.
 - `sources` needs at least one link that supports the figures.
-- `checked_by` is the second person who compared the entry with its sources. Use `null` until then.
+- `checked_by` is the person who compared the entry with its sources. Entries drafted with AI must be checked by a person. Use `null` until then.
 
 ## Commands
 
