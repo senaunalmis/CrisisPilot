@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from app.database.mongodb import db
 
 
@@ -10,6 +12,10 @@ class EventRepository:
     @staticmethod
     def get_all():
         return list(db.events.find())
+
+    @staticmethod
+    def created_since(moment: datetime) -> list[dict]:
+        return list(db.events.find({"created_at": {"$gte": moment}}))
 
     @staticmethod
     def get_by_id(event_id):

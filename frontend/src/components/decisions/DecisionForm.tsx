@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useRecordDecision } from '@/hooks/useDecisions'
 import type { CourseOfAction } from '@/entities/types'
+import { readDecidedBy, saveDecidedBy } from '@/utils/decidedBy'
 
 const OTHER = 'other'
-const NAME_KEY = 'crisispilot.decidedBy'
 
 interface DecisionFormProps {
   eventId: string
@@ -17,7 +17,7 @@ export const DecisionForm = ({ eventId, courses, recommendedCourse }: DecisionFo
   const [choice, setChoice] = useState('')
   const [otherAction, setOtherAction] = useState('')
   const [reason, setReason] = useState('')
-  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '')
+  const [name, setName] = useState(readDecidedBy)
 
   const isOther = choice === OTHER
   const isReady =
@@ -26,7 +26,7 @@ export const DecisionForm = ({ eventId, courses, recommendedCourse }: DecisionFo
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!isReady) return
-    localStorage.setItem(NAME_KEY, name.trim())
+    saveDecidedBy(name.trim())
     record.mutate(
       {
         course: isOther ? null : Number(choice),

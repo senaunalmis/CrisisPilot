@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { LazyEventMap } from '@/components/map/LazyEventMap'
 import { RouteForm } from '@/components/routes/RouteForm'
 import { RouteResults, getRouteOptions } from '@/components/routes/RouteResults'
+import { TrackShipmentForm } from '@/components/shipments/TrackShipmentForm'
 import { useRouteEvent, useRouteOptions, useRoutePlan } from '@/hooks/useRoutePlanning'
 import { ErrorState, LoadingState } from '@/shared/ui'
 import type { RoutePlanRequest } from '@/entities/types'
@@ -78,6 +79,9 @@ export const RoutePlanner = () => {
         )}
         {routeOptions.length > 0 && (
           <RouteResults options={routeOptions} selectedIndex={selectedIndex} onSelect={setSelectedIndex} />
+        )}
+        {plan.variables && routeOptions[selectedIndex] && !routeOptions[selectedIndex].isClosed && (
+          <TrackShipmentForm request={plan.variables} route={routeOptions[selectedIndex].route} />
         )}
       </div>
       <div className="flex-1 min-w-0">

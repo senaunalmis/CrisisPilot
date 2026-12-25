@@ -5,6 +5,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Event, EventLocation } from '@/entities/types'
 import { RouteLines, type MapRoute } from './RouteLines'
+import { ShipMarker, type MapShip } from './ShipMarker'
 import { MAP_STYLE_URL, customizeMapStyle } from './mapStyle'
 
 setWorkerUrl(workerUrl)
@@ -29,9 +30,20 @@ export interface EventMapProps {
   selectedEvent?: Event | null
   onEventSelect: (event: Event) => void
   routes?: MapRoute[]
+  ships?: MapShip[]
+  selectedShipId?: string
+  onShipSelect?: (id: string) => void
 }
 
-export const EventMap = ({ events, selectedEvent, onEventSelect, routes }: EventMapProps) => {
+export const EventMap = ({
+  events,
+  selectedEvent,
+  onEventSelect,
+  routes,
+  ships = [],
+  selectedShipId,
+  onShipSelect,
+}: EventMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<Map | null>(null)
   const [isStyleReady, setIsStyleReady] = useState(false)
@@ -109,6 +121,17 @@ export const EventMap = ({ events, selectedEvent, onEventSelect, routes }: Event
             />
           )
         })}
+
+      {map &&
+        ships.map((ship) => (
+          <ShipMarker
+            key={ship.id}
+            map={map}
+            ship={ship}
+            isSelected={ship.id === selectedShipId}
+            onSelect={() => onShipSelect?.(ship.id)}
+          />
+        ))}
 
       <div className="absolute bottom-2 left-2 bg-surface-container/90 border border-outline-variant rounded px-2 py-1 text-[10px] text-on-surface-variant pointer-events-none">
         <div className="flex gap-3">
