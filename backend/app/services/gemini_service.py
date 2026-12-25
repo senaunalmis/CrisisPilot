@@ -41,9 +41,9 @@ def _report_unavailable():
         raise AnalysisError("The AI model is currently unavailable.") from error
 
 
-def _generate_json_text(prompt: str) -> str:
+def _generate_json_text(prompt: str, thinking: bool | None) -> str:
     if settings.llm_provider == "evren":
-        return evren_client.complete_json(prompt)
+        return evren_client.complete_json(prompt, thinking)
 
     response = client.models.generate_content(
         model=settings.gemini_model,
@@ -53,11 +53,16 @@ def _generate_json_text(prompt: str) -> str:
     return response.text or ""
 
 
-def generate_validated(prompt: str, output_model: type[Output]) -> Output:
-    """Analyses are written by the provider set in LLM_PROVIDER."""
+def generate_validated(
+    prompt: str, output_model: type[Output], thinking: bool | None = None
+) -> Output:
+    """Analyses are written by the provider set in LLM_PROVIDER.
+
+    thinking=False asks EVREN for a quick answer. Gemini ignores it.
+    """
     try:
         with _report_unavailable():
-            text = _generate_json_text(prompt)
+            text = _generate_json_text(prompt, thinking)
         return output_model.model_validate(parse_json_response(text))
     except ValidationError as error:
         logger.error(

@@ -19,21 +19,40 @@ const readLastLine = () => {
   }
 }
 
+/** A supply line to start with, e.g. from the assistant. */
+export interface RoutePrefill {
+  origin: string
+  destination: string
+  closedPassages: string[]
+  speed: string
+}
+
 interface RouteFormProps {
   options: RouteOptions
   /** Passages near the event. They start as closed, and the user can change them. */
   affectedPassages: string[]
+  /** Port codes and values that replace the remembered supply line */
+  prefill?: RoutePrefill
   isPlanning: boolean
   /** Plan the remembered supply line at once, e.g. when opened from an event. */
   planOnOpen: boolean
   onSubmit: (request: RoutePlanRequest) => void
 }
 
-export const RouteForm = ({ options, affectedPassages, isPlanning, planOnOpen, onSubmit }: RouteFormProps) => {
-  const [origin, setOrigin] = useState(() => readLastLine().origin)
-  const [destination, setDestination] = useState(() => readLastLine().destination)
-  const [speed, setSpeed] = useState(DEFAULT_SPEED_KNOTS)
-  const [closedPassages, setClosedPassages] = useState(affectedPassages)
+const findPortText = (options: RouteOptions, code: string) => {
+  const port = options.ports.find((item) => item.code === code)
+  return port ? formatPort(port) : ''
+}
+
+export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, planOnOpen, onSubmit }: RouteFormProps) => {
+  const [origin, setOrigin] = useState(() =>
+    prefill ? findPortText(options, prefill.origin) : readLastLine().origin
+  )
+  const [destination, setDestination] = useState(() =>
+    prefill ? findPortText(options, prefill.destination) : readLastLine().destination
+  )
+  const [speed, setSpeed] = useState(prefill?.speed || DEFAULT_SPEED_KNOTS)
+  const [closedPassages, setClosedPassages] = useState(prefill?.closedPassages ?? affectedPassages)
 
   const portCodes = useMemo(
     () => new Map(options.ports.map((port) => [formatPort(port), port.code])),

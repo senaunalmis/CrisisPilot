@@ -186,6 +186,14 @@ An alert appears when an event analyzed in the last 30 days lies within 300 km o
 
 ---
 
+## Assistant
+
+Answers questions in plain language, also in Turkish: "From Mersin to Singapore with the Suez Canal closed", "Do my shipments have alerts?", "Which events are most critical?". The AI model only reads the message and fills in a query: origin, destination, closed passages and speed. Code looks up the ports and calculates every figure, and the answer shows what was understood. When several ports have the same name, the person chooses.
+
+The assistant changes nothing. The model receives the message and the previous query, but no shipments and no stored events. Messages go to the AI service, so do not write confidential information.
+
+---
+
 ## Decision Log
 
 A person chooses one of the three courses of action, or describes another action, and gives a reason and their name. Each decision is added to a log that is never changed: a new decision becomes the current one and the earlier one stays. The log keeps whether the AI recommendation was followed, the model and the grounding rate of the analysis. There are no user accounts yet, so names are not verified.

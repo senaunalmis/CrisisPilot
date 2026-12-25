@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import { AppRouter } from './app/AppRouter'
+import { AssistantProvider } from '@/context/AssistantContext'
 import { SearchProvider } from '@/context/SearchContext'
 
 const queryClient = new QueryClient({
@@ -17,9 +18,11 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <SearchProvider>
-        <BrowserRouter>
-          <AppRouter />
-        </BrowserRouter>
+        <AssistantProvider>
+          <BrowserRouter>
+            <AppRouter />
+          </BrowserRouter>
+        </AssistantProvider>
       </SearchProvider>
     </QueryClientProvider>
   )

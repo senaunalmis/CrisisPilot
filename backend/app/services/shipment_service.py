@@ -236,6 +236,19 @@ def find_alerts(
     return sorted(alerts, key=lambda alert: alert["daysAhead"])
 
 
+def find_events_near_route(
+    route: dict, speed_knots: float, events: list[dict], now: datetime
+) -> list[dict]:
+    """The alerts that a shipment leaving now on this route would have."""
+    shipment = {
+        "speed_knots": speed_knots,
+        "route": _stored_route(route, now),
+        "route_changes": [],
+        "reviews": [],
+    }
+    return find_alerts(shipment, locate(shipment, now), events, now)
+
+
 def present(shipment: dict, events: list[dict], now: datetime) -> dict:
     """The shipment as the interface shows it."""
     progress = locate(shipment, now)

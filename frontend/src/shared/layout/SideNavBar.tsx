@@ -9,6 +9,7 @@ const navItems = [
   // The page itself stays and says so.
   { path: '/routes', label: 'Route Planner', icon: 'alt_route' },
   { path: '/shipments', label: 'Shipments', icon: 'directions_boat' },
+  { path: '/assistant', label: 'Assistant', icon: 'chat' },
   { path: '/response', label: 'Response Plans', icon: 'quick_reference_all' },
   { path: '/decisions', label: 'Decision Log', icon: 'gavel' },
 ]

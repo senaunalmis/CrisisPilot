@@ -39,6 +39,20 @@ export const RoutePlanner = () => {
     (id) => options.data?.passages.find((passage) => passage.id === id)?.name ?? id
   )
 
+  // The assistant links to /routes?from=<port>&to=<port>&closed=<ids>&speed=<knots>
+  const from = searchParams.get('from')
+  const to = searchParams.get('to')
+  const passageIds = options.data.passages.map((passage) => passage.id)
+  const prefill =
+    from && to
+      ? {
+          origin: from,
+          destination: to,
+          closedPassages: (searchParams.get('closed') ?? '').split(',').filter((id) => passageIds.includes(id)),
+          speed: searchParams.get('speed') ?? '',
+        }
+      : undefined
+
   const handleSubmit = (request: RoutePlanRequest) =>
     plan.mutate(request, {
       // Show the shortest open route first.
@@ -65,11 +79,12 @@ export const RoutePlanner = () => {
           )}
         </div>
         <RouteForm
-          key={eventId}
+          key={searchParams.toString()}
+          prefill={prefill}
           options={options.data}
           affectedPassages={routeEvent.data?.affectedPassages ?? []}
           isPlanning={plan.isPending}
-          planOnOpen={eventId !== null}
+          planOnOpen={eventId !== null || prefill !== undefined}
           onSubmit={handleSubmit}
         />
         {plan.error && (
