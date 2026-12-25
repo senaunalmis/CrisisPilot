@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios'
 import apiClient from './apiClient'
 import type {
   AlertReviewRequest,
+  DeliveryNeeds,
   RerouteOptions,
   RerouteRequest,
   Shipment,
@@ -34,6 +35,11 @@ export const shipmentService = {
 
   async reroute(id: string, request: RerouteRequest): Promise<Shipment> {
     const response = await apiClient.post<Shipment>(`/shipments/${id}/reroute`, request)
+    return response.data
+  },
+
+  async changeNeeds(id: string, needs: DeliveryNeeds): Promise<Shipment> {
+    const response = await apiClient.post<Shipment>(`/shipments/${id}/needs`, needs)
     return response.data
   },
 

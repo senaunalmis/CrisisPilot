@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useTrackShipment } from '@/hooks/useShipments'
 import { getRefusal } from '@/services/shipmentService'
 import type { RoutePlanRequest, SeaRoute } from '@/entities/types'
+import { fromDateInput } from '@/utils/dateInput'
+import { NeedFields } from './NeedFields'
 
 interface TrackShipmentFormProps {
   /** The request that the routes were calculated for */
@@ -18,6 +20,8 @@ export const TrackShipmentForm = ({ request, route }: TrackShipmentFormProps) =>
   const track = useTrackShipment()
   const [name, setName] = useState('')
   const [departure, setDeparture] = useState(() => toLocalInput(new Date()))
+  const [neededBy, setNeededBy] = useState('')
+  const [stockUntil, setStockUntil] = useState('')
   const isReady = name.trim() !== '' && departure !== ''
 
   const handleSubmit = (event: FormEvent) => {
@@ -29,8 +33,16 @@ export const TrackShipmentForm = ({ request, route }: TrackShipmentFormProps) =>
         name: name.trim(),
         departed_at: new Date(departure).toISOString(),
         passages: route.passages,
+        needed_by: fromDateInput(neededBy),
+        stock_until: fromDateInput(stockUntil),
       },
-      { onSuccess: () => setName('') }
+      {
+        onSuccess: () => {
+          setName('')
+          setNeededBy('')
+          setStockUntil('')
+        },
+      }
     )
   }
 
@@ -53,6 +65,12 @@ export const TrackShipmentForm = ({ request, route }: TrackShipmentFormProps) =>
           className={inputClass}
         />
       </label>
+      <NeedFields
+        neededBy={neededBy}
+        stockUntil={stockUntil}
+        onNeededByChange={setNeededBy}
+        onStockUntilChange={setStockUntil}
+      />
       <button
         type="submit"
         disabled={!isReady || track.isPending}

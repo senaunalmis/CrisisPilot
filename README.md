@@ -192,6 +192,12 @@ A route from the Route Planner can be tracked as a shipment. Its position is est
 
 An alert appears when an event analyzed in the last 30 days lies within 300 km of the rest of the route. This is a distance calculation, not an AI decision, but the location of an event comes from the AI analysis and is approximate. A person either keeps the route or chooses a new one that starts at the estimated position. Both are recorded with a reason and a name. Do not enter confidential shipment details.
 
+### Effect on the destination
+
+A shipment can have two optional dates: when the delivery is needed, and how long the stock at the destination lasts. Both can be changed later, for example after a new stock count. The Shipments page then shows whether the ship arrives in time and for how many days the stock is used up: on the current route, for the shortest way around if the passages near the alerts were closed, and for each route that a person compares. The delay always refers to the first plan.
+
+These are date comparisons, not AI estimates. The arrival is sailing time only, so port time and transport inland come on top. Do not enter real stock levels of an organization that are not public.
+
 ---
 
 ## Assistant

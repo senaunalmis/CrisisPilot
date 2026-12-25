@@ -4,6 +4,7 @@ import { TrafficTable } from '@/components/routes/TrafficTable'
 import { useReroute, useRerouteOptions } from '@/hooks/useShipments'
 import { getRefusal } from '@/services/shipmentService'
 import type { Passage, PersonalDecision, SeaRoute, Shipment } from '@/entities/types'
+import { ImpactLines } from './ImpactLines'
 import { ReasonForm } from './ReasonForm'
 
 const OPTION_COLORS = ['#58a6ff', '#bc8cff', '#39c5cf']
@@ -100,6 +101,14 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
             selectedIndex={selectedIndex}
             onSelect={(index) => show(options, index)}
           />
+          {plan.data && (
+            <div>
+              <p className="text-[11px] text-on-surface-variant">
+                Effect of {options[selectedIndex].label.toLowerCase()} on the destination
+              </p>
+              <ImpactLines impact={plan.data.options[selectedIndex].impact} />
+            </div>
+          )}
           <ReasonForm
             submitLabel="Change to the selected route"
             isPending={reroute.isPending}

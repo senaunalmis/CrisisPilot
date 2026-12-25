@@ -1,5 +1,6 @@
 import { Badge } from '@/shared/ui'
 import type { Shipment } from '@/entities/types'
+import { formatDays } from '@/utils/formatDays'
 
 const STATUS_LABELS: Record<Shipment['status'], string> = {
   planned: 'Not departed',
@@ -14,6 +15,11 @@ interface ShipmentCardProps {
 }
 
 export const ShipmentCard = ({ shipment, isSelected, onSelect }: ShipmentCardProps) => {
+  const { daysAfterNeed, daysAfterStock } = shipment.impact
+  const problems = [
+    daysAfterNeed !== null && daysAfterNeed > 0 && `${formatDays(daysAfterNeed)} too late`,
+    daysAfterStock !== null && daysAfterStock > 0 && `no stock for ${formatDays(daysAfterStock)}`,
+  ].filter(Boolean)
   const openAlerts = shipment.alerts.filter((alert) => !alert.review).length
 
   return (
@@ -41,6 +47,9 @@ export const ShipmentCard = ({ shipment, isSelected, onSelect }: ShipmentCardPro
         {shipment.status !== 'arrived' &&
           ` · ${shipment.remainingNm.toLocaleString()} nm left · arrives about ${new Date(shipment.arrivesAt).toLocaleDateString()}`}
       </span>
+      {problems.length > 0 && (
+        <span className="block text-[11px] text-[#F85149] font-bold mt-1">On this route: {problems.join(', ')}</span>
+      )}
     </button>
   )
 }

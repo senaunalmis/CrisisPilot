@@ -46,5 +46,9 @@ class ShipmentRepository:
         return result.modified_count == 1
 
     @staticmethod
+    def set_needs(shipment_id: ObjectId, needs: dict):
+        db.shipments.update_one({"_id": shipment_id}, {"$set": needs})
+
+    @staticmethod
     def close(shipment_id: ObjectId, closed_at: datetime):
         db.shipments.update_one({"_id": shipment_id}, {"$set": {"closed_at": closed_at}})

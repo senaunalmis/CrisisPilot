@@ -4,6 +4,7 @@ import { TrafficTable } from '@/components/routes/TrafficTable'
 import { useCloseShipment } from '@/hooks/useShipments'
 import type { Passage, Shipment } from '@/entities/types'
 import { AlertItem } from './AlertItem'
+import { ImpactSection } from './ImpactSection'
 import { ReroutePanel } from './ReroutePanel'
 
 interface ShipmentDetailsProps {
@@ -51,6 +52,8 @@ export const ShipmentDetails = ({ shipment, passages, onStartReroute, onPreview 
       ) : (
         <p className="text-xs text-on-surface-variant">No analyzed event near the rest of the route.</p>
       )}
+
+      <ImpactSection shipment={shipment} passages={passages} />
 
       {/* The panel for a new route shows the traffic of all passages. */}
       {!isRerouting && passagesAhead.length > 0 && (
