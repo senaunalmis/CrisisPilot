@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { RouteOptions, RoutePlanRequest } from '@/entities/types'
 import { PortInput, PortList, formatPort } from './PortInput'
+import { TrafficTable } from './TrafficTable'
 
 const DEFAULT_SPEED_KNOTS = '14'
 const MAX_SPEED_KNOTS = 50
@@ -105,18 +106,7 @@ export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, plan
 
       <fieldset>
         <legend className="text-[11px] text-on-surface-variant mb-1">Closed passages (you decide)</legend>
-        <div className="grid grid-cols-2 gap-1">
-          {options.passages.map((passage) => (
-            <label key={passage.id} className="flex items-center gap-1.5 text-xs text-on-surface">
-              <input
-                type="checkbox"
-                checked={closedPassages.includes(passage.id)}
-                onChange={() => togglePassage(passage.id)}
-              />
-              {passage.name}
-            </label>
-          ))}
-        </div>
+        <TrafficTable passages={options.passages} closedPassages={closedPassages} onToggle={togglePassage} />
       </fieldset>
 
       <label className="flex items-center justify-between text-[11px] text-on-surface-variant">

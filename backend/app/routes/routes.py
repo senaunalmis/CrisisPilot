@@ -10,12 +10,20 @@ from app.services.route_service import (
     list_ports,
     plan_routes,
 )
+from app.services.traffic_service import TrafficError, get_traffic
 
 router = APIRouter()
 
 @router.get("/routes/options")
 def get_options():
     return {"ports": list_ports(), "passages": list_passages()}
+
+@router.get("/routes/traffic")
+def get_passage_traffic():
+    try:
+        return get_traffic()
+    except TrafficError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
 
 @router.get("/routes/affected-passages/{event_id}")
 def get_affected_passages(event_id: str):

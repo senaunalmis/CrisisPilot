@@ -176,6 +176,14 @@ Calculates alternative sea routes when a passage such as the Suez Canal is close
 
 Routes come from a shortest path algorithm, not from an AI model. The network and ports are from the [searoute](https://github.com/genthalili/searoute-py) package (Oak Ridge National Laboratory and Eurostat shipping lanes, UN/LOCODE ports). Results cover distance and sailing time only and are not for navigation.
 
+### Observed ship traffic
+
+The Route Planner and the Shipments page show how many ships a day really pass through each passage, compared with a normal year and with the same week a year ago. A headline says that something happened; the traffic shows whether ships stopped coming. It only informs: no passage is marked as closed because of it.
+
+- **Source:** daily transit estimates from [IMF PortWatch](https://portwatch.imf.org) ("Sources: Kpler; UN Global Platform; IMF PortWatch"), requested as averages through its public API and kept for 12 hours. No key is needed. The data is updated weekly. For commercial redistribution, PortWatch asks to be contacted.
+- **Normal:** the average from November 2022 to October 2023, the last twelve full months before the Red Sea attacks. A drop of 30% or more is highlighted. No week at Gibraltar, Malacca or Sunda reached that from November 2023 to December 2026.
+- **Limits:** the counts come from ship signals (AIS). Ships that switch them off are missing, and PortWatch reports jamming and dark ships in the Strait of Hormuz in 2026. There is no data for the Dardanelles. If PortWatch cannot be reached, routes still work.
+
 ---
 
 ## Shipment Tracking and Alerts

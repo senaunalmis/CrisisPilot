@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { RouteResults, type RouteOption } from '@/components/routes/RouteResults'
+import { TrafficTable } from '@/components/routes/TrafficTable'
 import { useReroute, useRerouteOptions } from '@/hooks/useShipments'
 import { getRefusal } from '@/services/shipmentService'
 import type { Passage, PersonalDecision, SeaRoute, Shipment } from '@/entities/types'
@@ -72,18 +73,7 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
         <legend className="text-[11px] text-on-surface-variant mb-1">
           Closed passages (those near an alert are marked; you decide)
         </legend>
-        <div className="grid grid-cols-2 gap-1">
-          {passages.map((passage) => (
-            <label key={passage.id} className="flex items-center gap-1.5 text-xs text-on-surface">
-              <input
-                type="checkbox"
-                checked={closedPassages.includes(passage.id)}
-                onChange={() => togglePassage(passage.id)}
-              />
-              {passage.name}
-            </label>
-          ))}
-        </div>
+        <TrafficTable passages={passages} closedPassages={closedPassages} onToggle={togglePassage} />
       </fieldset>
       <button
         onClick={calculate}

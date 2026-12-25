@@ -39,6 +39,8 @@ export interface Shipment {
   arrivesAt: string
   remainingNm: number
   passages: string[]
+  /** Ids of the passages on the rest of the route */
+  passagesAhead: string[]
   coordinates: [number, number][]
   /** The event that the ship reaches first on top */
   alerts: ShipmentAlert[]

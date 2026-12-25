@@ -14,6 +14,27 @@ export interface RouteOptions {
   passages: Passage[]
 }
 
+/** Observed ships in the last week with data */
+export interface PassageTraffic {
+  shipsPerDay: number
+  referencePerDay: number
+  /** Compared with the reference period */
+  changePercent: number
+  /** Compared with the same week a year ago. null when there is nothing to compare with. */
+  yearAgoChangePercent: number | null
+  isLow: boolean
+}
+
+export interface TrafficReport {
+  from: string
+  to: string
+  referenceFrom: string
+  referenceTo: string
+  lowTrafficPercent: number
+  /** By passage id. A passage without data is missing. */
+  passages: Record<string, PassageTraffic>
+}
+
 export interface RoutePlanRequest {
   origin: string
   destination: string
