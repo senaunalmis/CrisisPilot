@@ -11,6 +11,15 @@ export const useRouteOptions = () => {
   })
 }
 
+/** Observed ship traffic through the passages. The source is updated once a week. */
+export const useTraffic = () => {
+  return useQuery({
+    queryKey: ['passage-traffic'],
+    queryFn: () => routeService.getTraffic(),
+    staleTime: 60 * 60 * 1000,
+  })
+}
+
 /** The event that led to the planning, and the passages that it may close. */
 export const useRouteEvent = (eventId: string | null) => {
   return useQuery({

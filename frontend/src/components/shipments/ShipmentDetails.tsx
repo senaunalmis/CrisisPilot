@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { RouteOption } from '@/components/routes/RouteResults'
+import { TrafficTable } from '@/components/routes/TrafficTable'
 import { useCloseShipment } from '@/hooks/useShipments'
 import type { Passage, Shipment } from '@/entities/types'
 import { AlertItem } from './AlertItem'
@@ -17,6 +18,7 @@ export const ShipmentDetails = ({ shipment, passages, onStartReroute, onPreview 
   const [isRerouting, setIsRerouting] = useState(false)
   const [isClosing, setIsClosing] = useState(false)
   const close = useCloseShipment()
+  const passagesAhead = passages.filter((passage) => shipment.passagesAhead.includes(passage.id))
 
   const startRerouting = () => {
     setIsRerouting(true)
@@ -48,6 +50,14 @@ export const ShipmentDetails = ({ shipment, passages, onStartReroute, onPreview 
         </ul>
       ) : (
         <p className="text-xs text-on-surface-variant">No analyzed event near the rest of the route.</p>
+      )}
+
+      {/* The panel for a new route shows the traffic of all passages. */}
+      {!isRerouting && passagesAhead.length > 0 && (
+        <div>
+          <h3 className="text-[10px] font-label-caps text-on-surface-variant">SHIP TRAFFIC AHEAD</h3>
+          <TrafficTable passages={passagesAhead} />
+        </div>
       )}
 
       {isRerouting ? (
