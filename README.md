@@ -178,6 +178,14 @@ Routes come from a shortest path algorithm, not from an AI model. The network an
 
 ---
 
+## Shipment Tracking and Alerts
+
+A route from the Route Planner can be tracked as a shipment. Its position is estimated from the departure time and the speed. It is not a report from the ship, because no live ship data is connected.
+
+An alert appears when an event analyzed in the last 30 days lies within 300 km of the rest of the route. This is a distance calculation, not an AI decision, but the location of an event comes from the AI analysis and is approximate. A person either keeps the route or chooses a new one that starts at the estimated position. Both are recorded with a reason and a name. Do not enter confidential shipment details.
+
+---
+
 ## Decision Log
 
 A person chooses one of the three courses of action, or describes another action, and gives a reason and their name. Each decision is added to a log that is never changed: a new decision becomes the current one and the earlier one stays. The log keeps whether the AI recommendation was followed, the model and the grounding rate of the analysis. There are no user accounts yet, so names are not verified.
