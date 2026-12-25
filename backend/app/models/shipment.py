@@ -22,7 +22,8 @@ class ShipmentRequest(RouteChoice):
     name: ShortText
     origin: str
     destination: str
-    speed_knots: Annotated[float, Field(gt=0, le=50)]
+    # Close to zero, the arrival date would be too far away to calculate.
+    speed_knots: Annotated[float, Field(ge=1, le=50)]
     departed_at: AwareDatetime
 
     @field_validator("departed_at")
@@ -38,6 +39,8 @@ class RerouteOptionsRequest(BaseModel):
 
 
 class PersonalDecision(BaseModel):
+    # The route that the person saw. The decision is refused if it has changed.
+    route_version: int
     reason: Reason
     # There are no user accounts yet, so the name is given by the person.
     decided_by: ShortText

@@ -22,6 +22,7 @@ from app.services.route_service import (
     RouteError,
     describe,
     find_distinct_routes,
+    find_passage_at,
     find_passages_near,
     get_ports,
     plan_routes,
@@ -33,6 +34,7 @@ ALERT_DISTANCE_KM = 300
 ALERT_MAX_AGE = timedelta(days=30)
 # Distance between the points of the route that are compared with an event.
 SAMPLE_STEP_NM = 25
+ROUTE_CHANGED = "Somebody changed the route in the meantime. Check the new route first."
 
 
 class ShipmentError(ValueError):
@@ -77,13 +79,15 @@ def list_shipments() -> dict:
 
 def review_alert(shipment: dict, request: AlertReviewRequest) -> dict:
     """Records that a person saw the alert and keeps the route."""
+    _check_route_version(shipment, request.route_version)
     events, now = _recent_events(), utc_now()
     alerts = present(shipment, events, now)["alerts"]
     if request.event_id not in {alert["eventId"] for alert in alerts}:
         raise ShipmentError("This event is no longer near the rest of the route.")
 
     review = {**request.model_dump(), "decided_at": now}
-    ShipmentRepository.add_review(shipment["_id"], review)
+    if not ShipmentRepository.add_review(shipment, review):
+        raise ShipmentError(ROUTE_CHANGED)
     return present(
         {**shipment, "reviews": [*shipment["reviews"], review]}, events, now
     )
@@ -125,11 +129,18 @@ def plan_reroute(shipment: dict, closed_passages: list[str]) -> dict:
             start, (port["x"], port["y"]), frozenset(closed_passages), MAX_ALTERNATIVES
         )
     ]
-    return {"options": options}
+    # The next point of a ship inside a passage can lie at its far end.
+    inside = find_passage_at(position, start, closed_passages)
+    return {
+        "options": options,
+        "routeVersion": len(shipment["route_changes"]),
+        "insideClosedPassage": PASSAGES[inside] if inside else None,
+    }
 
 
 def reroute(shipment: dict, request: RerouteRequest) -> dict:
     """Puts the shipment on the chosen route, from its estimated position on."""
+    _check_route_version(shipment, request.route_version)
     route = _choose(
         plan_reroute(shipment, request.closed_passages)["options"], request.passages
     )
@@ -145,7 +156,7 @@ def reroute(shipment: dict, request: RerouteRequest) -> dict:
         "previous_route": previous,
     }
     if not ShipmentRepository.replace_route(shipment, new_route, change):
-        raise ShipmentError("The route was changed in the meantime. Reload the shipments.")
+        raise ShipmentError(ROUTE_CHANGED)
 
     updated = {
         **shipment,
@@ -178,11 +189,15 @@ def locate(shipment: dict, now: datetime) -> dict:
     }
 
 
-def find_alerts(shipment: dict, progress: dict, events: list[dict]) -> list[dict]:
+def find_alerts(
+    shipment: dict, progress: dict, events: list[dict], now: datetime
+) -> list[dict]:
     """Events near the rest of the route, the one that the ship reaches first on top."""
     if progress["remaining_nm"] <= 0:
         return []
 
+    # A shipment that has not left yet first waits for its departure.
+    wait_days = max((shipment["route"]["started_at"] - now).total_seconds() / 86400, 0)
     ahead = _sample_rest(shipment["route"]["coordinates"], progress)
     alerts = []
     for event in events:
@@ -206,7 +221,9 @@ def find_alerts(shipment: dict, progress: dict, events: list[dict]) -> list[dict
             "crisisLevel": analysis.get("crisis_level"),
             "distanceKm": round(distance_km),
             "daysAhead": round(
-                (sailed_nm - progress["sailed_nm"]) / shipment["speed_knots"] / 24, 1
+                wait_days
+                + (sailed_nm - progress["sailed_nm"]) / shipment["speed_knots"] / 24,
+                1,
             ),
             "affectedPassages": [
                 passage
@@ -239,13 +256,14 @@ def present(shipment: dict, events: list[dict], now: datetime) -> dict:
         "destination": shipment["destination"],
         "speedKnots": shipment["speed_knots"],
         "status": status,
+        "routeVersion": len(shipment["route_changes"]),
         "position": progress["position"],
         "startedAt": route["started_at"],
         "arrivesAt": route["started_at"] + timedelta(hours=total_hours),
         "remainingNm": round(progress["remaining_nm"]),
         "passages": route["passages"],
         "coordinates": route["coordinates"],
-        "alerts": find_alerts(shipment, progress, events),
+        "alerts": find_alerts(shipment, progress, events, now),
         "routeChanges": [
             {key: change[key] for key in ("decided_at", "decided_by", "reason")}
             for change in reversed(shipment["route_changes"])
@@ -261,6 +279,11 @@ def find_open_shipment(shipment_id: str) -> dict | None:
 
 def _recent_events() -> list[dict]:
     return EventRepository.created_since(utc_now() - ALERT_MAX_AGE)
+
+
+def _check_route_version(shipment: dict, seen_version: int):
+    if seen_version != len(shipment["route_changes"]):
+        raise ShipmentError(ROUTE_CHANGED)
 
 
 def _choose(routes: list[dict], passages: list[str]) -> dict:

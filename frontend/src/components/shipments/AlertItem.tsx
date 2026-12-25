@@ -7,10 +7,11 @@ import { ReasonForm } from './ReasonForm'
 
 interface AlertItemProps {
   shipmentId: string
+  routeVersion: number
   alert: ShipmentAlert
 }
 
-export const AlertItem = ({ shipmentId, alert }: AlertItemProps) => {
+export const AlertItem = ({ shipmentId, routeVersion, alert }: AlertItemProps) => {
   const review = useReviewAlert(shipmentId)
   const [isReviewing, setIsReviewing] = useState(false)
 
@@ -34,7 +35,9 @@ export const AlertItem = ({ shipmentId, alert }: AlertItemProps) => {
           <ReasonForm
             submitLabel="Keep the route"
             isPending={review.isPending}
-            onSubmit={(decision) => review.mutate({ ...decision, event_id: alert.eventId })}
+            onSubmit={(decision) =>
+              review.mutate({ ...decision, event_id: alert.eventId, route_version: routeVersion })
+            }
             onCancel={() => setIsReviewing(false)}
           />
         </div>

@@ -23,7 +23,8 @@ const useShipmentMutation = <Variables, Result>(mutationFn: (variables: Variable
 
   return useMutation({
     mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: SHIPMENTS_KEY }),
+    // Also after a refusal: the shipment on the screen may be outdated.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: SHIPMENTS_KEY }),
   })
 }
 

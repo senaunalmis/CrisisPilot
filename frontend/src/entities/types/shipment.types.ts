@@ -16,7 +16,7 @@ export interface ShipmentAlert {
   locationName: string
   crisisLevel: string | null
   distanceKm: number
-  /** Sailing days until the ship is closest to the event */
+  /** Days until the ship is closest to the event, with the wait before departure */
   daysAhead: number
   /** Ids of the passages on the route that lie near the event */
   affectedPassages: string[]
@@ -31,6 +31,8 @@ export interface Shipment {
   destination: { code: string; name: string }
   speedKnots: number
   status: 'planned' | 'underway' | 'arrived'
+  /** Rises with every route change */
+  routeVersion: number
   /** Estimated from the departure time and the speed, [longitude, latitude] */
   position: [number, number]
   startedAt: string
@@ -60,16 +62,24 @@ export interface ShipmentRequest {
   passages: string[]
 }
 
-export interface RerouteRequest extends PersonalDecision {
+/** The route that the person saw. The server refuses the decision if it has changed. */
+interface SeenRoute {
+  route_version: number
+}
+
+export interface RerouteRequest extends PersonalDecision, SeenRoute {
   closed_passages: string[]
   passages: string[]
 }
 
-export interface AlertReviewRequest extends PersonalDecision {
+export interface AlertReviewRequest extends PersonalDecision, SeenRoute {
   event_id: string
 }
 
 export interface RerouteOptions {
   /** Shortest first, compared with the rest of the current route */
   options: SeaRoute[]
+  routeVersion: number
+  /** Name of the closed passage that the ship is estimated to be inside of */
+  insideClosedPassage: string | null
 }

@@ -51,9 +51,14 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
     plan.mutate(closedPassages, { onSuccess: (result) => show(toOptions(result.options), 0) })
 
   const handleReroute = (decision: PersonalDecision) => {
-    if (!options) return
+    if (!options || !plan.data) return
     reroute.mutate(
-      { ...decision, closed_passages: closedPassages, passages: options[selectedIndex].route.passages },
+      {
+        ...decision,
+        closed_passages: closedPassages,
+        passages: options[selectedIndex].route.passages,
+        route_version: plan.data.routeVersion,
+      },
       { onSuccess: onClose }
     )
   }
@@ -62,7 +67,8 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
 
   return (
     <div className="space-y-2 border-t border-outline-variant pt-2">
-      <fieldset>
+      {/* A change during the calculation would not match the routes that it returns. */}
+      <fieldset disabled={plan.isPending}>
         <legend className="text-[11px] text-on-surface-variant mb-1">
           Closed passages (those near an alert are marked; you decide)
         </legend>
@@ -86,6 +92,12 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
       >
         {plan.isPending ? 'Calculating...' : 'Calculate routes from the estimated position'}
       </button>
+      {options && plan.data?.insideClosedPassage && (
+        <p role="alert" className="text-xs text-[#d29922]">
+          The estimated position is inside a passage that you marked as closed: {plan.data.insideClosedPassage}. The
+          first part of these routes still goes through it. Check with the ship.
+        </p>
+      )}
       {options?.length === 0 && (
         <p role="alert" className="text-xs text-[#d29922]">
           No sea route is left with these passages closed. Wait, or plan another port, land or air transport.

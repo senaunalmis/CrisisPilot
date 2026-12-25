@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { LazyEventMap } from '@/components/map/LazyEventMap'
 import type { RouteOption } from '@/components/routes/RouteResults'
@@ -56,16 +56,28 @@ export const Shipments = () => {
     ]
   }, [selected, preview])
 
-  const alertEvents = useMemo(() => {
-    const ids = new Set(shipments.flatMap((shipment) => shipment.alerts.map((alert) => alert.eventId)))
-    return (events.data?.events ?? []).filter((event) => ids.has(event.id))
-  }, [events.data, shipments])
+  const alertEventIds = useMemo(
+    () => new Set(shipments.flatMap((shipment) => shipment.alerts.map((alert) => alert.eventId))),
+    [shipments]
+  )
+  const alertEvents = useMemo(
+    () => (events.data?.events ?? []).filter((event) => alertEventIds.has(event.id)),
+    [events.data, alertEventIds]
+  )
+
+  // A new alert can be about an event that was analyzed after the events were loaded.
+  const isEventMissing = events.data !== undefined && alertEvents.length < alertEventIds.size
+  const { refetch: refetchEvents } = events
+  useEffect(() => {
+    if (isEventMissing) refetchEvents()
+  }, [isEventMissing, alertEventIds, refetchEvents])
 
   if (list.isLoading) return <LoadingState />
   if (!list.data) return <ErrorState message="Failed to load the shipments" onRetry={() => list.refetch()} />
 
   const select = (id: string) => {
     if (id === selected?.id) return
+    setPreview(null)
     setSearchParams({ shipment: id })
   }
 

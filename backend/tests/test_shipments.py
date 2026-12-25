@@ -84,6 +84,7 @@ class TrackingTest(ShipmentTest):
         self.assertEqual(self.create(passages=["Panama Canal"]).status_code, 409)
         self.assertEqual(self.create(origin="XXXXX").status_code, 400)
         self.assertEqual(self.create(name="   ").status_code, 422)
+        self.assertEqual(self.create(speed_knots=0.0001).status_code, 422)
         self.assertEqual(self.create(days_ago=500).status_code, 422)
         self.assertEqual(self.create(departed_at="2027-01-10T12:00:00").status_code, 422)
         self.ShipmentRepository.add.assert_not_called()
@@ -110,6 +111,11 @@ class AlertTest(ShipmentTest):
         far = {"name": "Houston", "latitude": 29.7, "longitude": -95.3}
         self.assertEqual(self.alerts(shipment, event(BAB_EL_MANDEB), event(far), event(None)), [])
 
+    def test_days_ahead_include_the_wait_for_departure(self):
+        [sailing] = self.alerts(self.stored(), event(BAB_EL_MANDEB))
+        [waiting] = self.alerts(self.stored(days_ago=-10), event(BAB_EL_MANDEB))
+        self.assertAlmostEqual(waiting["daysAhead"], sailing["daysAhead"] + 10, places=1)
+
     def test_no_alert_after_arrival(self):
         rotterdam = {"name": "Rotterdam", "latitude": 51.9, "longitude": 4.1}
         shipment = self.stored()
@@ -134,7 +140,7 @@ class AlertTest(ShipmentTest):
         shipment = self.stored(days_ago=5)
         attack = event(BAB_EL_MANDEB)
         self.EventRepository.created_since.return_value = [attack]
-        body = {"event_id": str(attack["_id"]), "reason": "Convoy arranged", "decided_by": "Sena"}
+        body = {"event_id": str(attack["_id"]), "reason": "Convoy arranged", "decided_by": "Sena", "route_version": 0}
         response = self.post(shipment, "reviews", **body)
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()["alerts"][0]["review"]["decided_by"], "Sena")
@@ -165,7 +171,7 @@ class RerouteTest(ShipmentTest):
 
         response = self.post(
             shipment, "reroute", closed_passages=self.CLOSED, passages=best["passages"],
-            reason="Attacks", decided_by="Sena",
+            reason="Attacks", decided_by="Sena", route_version=0,
         )
         self.assertEqual(response.status_code, 200)
         self.EventRepository.created_since.return_value = []
@@ -180,13 +186,41 @@ class RerouteTest(ShipmentTest):
         [best, *_] = self.post(shipment, "reroute-options").json()["options"]
         self.assertAlmostEqual(best["extraNm"], 0, delta=2)
 
+    def test_says_when_the_ship_is_inside_a_closed_passage(self):
+        # The network has a single line, 73 miles long, for this strait.
+        shipment = self.stored()
+        inside = next(
+            hours for hours in range(100)
+            if 99.9 < locate(shipment, NOW + timedelta(hours=hours))["position"][0] < 100.4
+        )
+        self.utc_now.return_value = NOW + timedelta(hours=inside)
+        for closed, expected in ((["malacca"], "Strait of Malacca"), (["suez"], None), ([], None)):
+            answer = self.post(shipment, "reroute-options", closed_passages=closed).json()
+            self.assertEqual(answer["insideClosedPassage"], expected)
+        self.utc_now.return_value = NOW
+        answer = self.post(shipment, "reroute-options", closed_passages=["malacca"]).json()
+        self.assertIsNone(answer["insideClosedPassage"])
+
+    def test_decisions_on_an_outdated_route_are_refused(self):
+        shipment = self.stored(days_ago=5)
+        attack = event(BAB_EL_MANDEB)
+        self.EventRepository.created_since.return_value = [attack]
+        change = {"decided_at": NOW - timedelta(hours=1), "decided_by": "B", "reason": "x"}
+        self.ShipmentRepository.get_open_by_id.return_value = {**shipment, "route_changes": [change]}
+        person = {"reason": "x", "decided_by": "A", "route_version": 0}
+        review = self.post(shipment, "reviews", event_id=str(attack["_id"]), **person)
+        move = self.post(shipment, "reroute", passages=SINGAPORE_ROTTERDAM["passages"], **person)
+        self.assertEqual((review.status_code, move.status_code), (409, 409))
+        self.ShipmentRepository.add_review.assert_not_called()
+        self.ShipmentRepository.replace_route.assert_not_called()
+
     def test_keeps_a_later_departure(self):
         shipment = self.stored(days_ago=-2)
         [best, *_] = self.post(
             shipment, "reroute-options", closed_passages=self.CLOSED
         ).json()["options"]
         self.post(shipment, "reroute", closed_passages=self.CLOSED, passages=best["passages"],
-                  reason="Attacks", decided_by="Sena")
+                  reason="Attacks", decided_by="Sena", route_version=0)
         route = self.ShipmentRepository.replace_route.call_args.args[1]
         self.assertEqual(route["started_at"], NOW + timedelta(days=2))
 
@@ -209,7 +243,7 @@ class RerouteTest(ShipmentTest):
         self.ShipmentRepository.replace_route.return_value = False
         response = self.post(
             shipment, "reroute", passages=SINGAPORE_ROTTERDAM["passages"],
-            reason="x", decided_by="Sena",
+            reason="x", decided_by="Sena", route_version=0,
         )
         self.assertEqual(response.status_code, 409)
 

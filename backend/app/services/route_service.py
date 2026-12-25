@@ -35,6 +35,8 @@ NEVER_USED = ["northwest", "bering", "don-volga"]
 
 MAX_ALTERNATIVES = 3
 NEAR_PASSAGE_KM = 300
+# A point this close to the line of a passage lies on it.
+ON_LINE_KM = 1
 # The port list also has inland places such as Denver. They are left out.
 MAX_PORT_ACCESS_KM = 100
 
@@ -86,6 +88,17 @@ def find_passages_near(location: dict | None) -> list[str]:
         if edge.get("passage") in PASSAGES
         and min(distance(point, start), distance(point, end)) <= NEAR_PASSAGE_KM
     })
+
+
+def find_passage_at(position, next_point, passages: list[str]) -> str | None:
+    """The one of these passages that a ship at this position is inside of."""
+    for start, end, edge in searoute.setup_M().edges(data=True):
+        if edge.get("passage") not in passages or next_point not in (start, end):
+            continue
+        detour = distance(start, position) + distance(position, end) - distance(start, end)
+        if detour < ON_LINE_KM:
+            return edge["passage"]
+    return None
 
 
 def plan_routes(

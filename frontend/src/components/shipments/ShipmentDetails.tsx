@@ -38,7 +38,12 @@ export const ShipmentDetails = ({ shipment, passages, onStartReroute, onPreview 
       {shipment.alerts.length > 0 ? (
         <ul className="space-y-2">
           {shipment.alerts.map((alert) => (
-            <AlertItem key={alert.eventId} shipmentId={shipment.id} alert={alert} />
+            <AlertItem
+              key={alert.eventId}
+              shipmentId={shipment.id}
+              routeVersion={shipment.routeVersion}
+              alert={alert}
+            />
           ))}
         </ul>
       ) : (
