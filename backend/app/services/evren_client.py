@@ -42,8 +42,10 @@ def _post(body: dict) -> httpx.Response:
             time.sleep(wait)
 
 
-def complete_json(prompt: str) -> str:
+def complete_json(prompt: str, thinking: bool | None = None) -> str:
     """The model's answer to the prompt, asked for as a JSON object.
+
+    thinking replaces the EVREN_THINKING setting for this request.
 
     Raises httpx.HTTPError when the request fails, and ValueError when the
     response has no answer.
@@ -52,7 +54,7 @@ def complete_json(prompt: str) -> str:
         "model": settings.evren_model,
         "messages": [{"role": "user", "content": prompt}],
         "response_format": {"type": "json_object"},
-        "thinking": settings.evren_thinking,
+        "thinking": settings.evren_thinking if thinking is None else thinking,
         # The same answer for the same prompt, as far as the model allows.
         "temperature": 0,
     })

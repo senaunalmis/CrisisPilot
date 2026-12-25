@@ -8,6 +8,7 @@ from app.services.gemini_service import AnalysisError
 from app.services.historical_event_service import create_historical_index
 from app.services.signal_service import poll_signals
 from app.routes.analysis import router as analysis_router
+from app.routes.assistant import router as assistant_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.decisions import router as decisions_router
 from app.routes.routes import router as routes_router
@@ -40,6 +41,10 @@ app.include_router(
 )
 app.include_router(
     shipments_router,
+    prefix="/api"
+)
+app.include_router(
+    assistant_router,
     prefix="/api"
 )
 
