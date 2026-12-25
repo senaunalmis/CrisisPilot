@@ -92,13 +92,22 @@ def find_passages_near(location: dict | None) -> list[str]:
 
 def find_passage_at(position, next_point, passages: list[str]) -> str | None:
     """The one of these passages that a ship at this position is inside of."""
-    for start, end, edge in searoute.setup_M().edges(data=True):
-        if edge.get("passage") not in passages or next_point not in (start, end):
+    for start, end, passage in _passage_edges():
+        if passage not in passages or next_point not in (start, end):
             continue
         detour = distance(start, position) + distance(position, end) - distance(start, end)
         if detour < ON_LINE_KM:
-            return edge["passage"]
+            return passage
     return None
+
+
+@cache
+def _passage_edges() -> list[tuple]:
+    return [
+        (start, end, edge["passage"])
+        for start, end, edge in searoute.setup_M().edges(data=True)
+        if edge.get("passage") in PASSAGES
+    ]
 
 
 def plan_routes(

@@ -236,6 +236,20 @@ def find_alerts(
     return sorted(alerts, key=lambda alert: alert["daysAhead"])
 
 
+def find_passages_ahead(shipment: dict, progress: dict) -> list[str]:
+    """Ids of the passages on the rest of the route, also one that the ship is inside of."""
+    if progress["remaining_nm"] <= 0:
+        return []
+
+    rest = [progress["position"], *shipment["route"]["coordinates"][progress["next_index"]:]]
+    # Routes count on past 180 degrees, but the passages are within the usual range.
+    points = [(x - 360 * round(x / 360), y) for x, y in rest]
+    return [
+        passage for passage in PASSAGES
+        if any(find_passage_at(a, b, [passage]) for a, b in zip(points, points[1:]))
+    ]
+
+
 def find_events_near_route(
     route: dict, speed_knots: float, events: list[dict], now: datetime
 ) -> list[dict]:
@@ -275,6 +289,7 @@ def present(shipment: dict, events: list[dict], now: datetime) -> dict:
         "arrivesAt": route["started_at"] + timedelta(hours=total_hours),
         "remainingNm": round(progress["remaining_nm"]),
         "passages": route["passages"],
+        "passagesAhead": find_passages_ahead(shipment, progress),
         "coordinates": route["coordinates"],
         "alerts": find_alerts(shipment, progress, events, now),
         "routeChanges": [

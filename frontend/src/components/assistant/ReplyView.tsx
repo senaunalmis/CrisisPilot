@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { AssistantAnswer, EventsAnswer, Port, ShipmentsAnswer } from '@/entities/types'
+import { IgnoredClosures } from './IgnoredClosures'
 import { RouteReply } from './RouteReply'
 
 interface ReplyViewProps {
@@ -69,25 +70,40 @@ export const ReplyView = ({ answer, onChoosePort }: ReplyViewProps) => {
 const ShipmentsReply = ({ answer }: { answer: ShipmentsAnswer }) => {
   if (answer.shipments.length === 0) return <p>No shipments are tracked.</p>
 
+  const closedNames = answer.closedPassages.map((passage) => passage.name).join(', ')
+
   return (
-    <ul className="space-y-2">
-      {answer.shipments.map((shipment) => (
-        <li key={shipment.id} className="p-2 rounded border border-outline-variant">
-          <Link to={`/shipments?shipment=${shipment.id}`} className="font-bold hover:underline">
-            {shipment.name}
-          </Link>
-          <span className="block text-xs text-on-surface-variant">
-            {shipment.origin} → {shipment.destination},{' '}
-            {shipment.status === 'arrived'
-              ? 'arrived (estimated)'
-              : `arrives about ${new Date(shipment.arrivesAt).toLocaleDateString()} (estimated)`}
-          </span>
-          <span className={`block text-xs ${shipment.openAlerts.length > 0 ? 'text-[#F85149]' : 'text-on-surface-variant'}`}>
-            {shipment.openAlerts.length > 0 ? `To review: ${shipment.openAlerts.join('; ')}` : 'No alerts to review'}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-2">
+      {closedNames && <p>Checked against these closed passages: {closedNames}.</p>}
+      <IgnoredClosures places={answer.otherClosures} />
+      <ul className="space-y-2">
+        {answer.shipments.map((shipment) => (
+          <li key={shipment.id} className="p-2 rounded border border-outline-variant">
+            <Link to={`/shipments?shipment=${shipment.id}`} className="font-bold hover:underline">
+              {shipment.name}
+            </Link>
+            <span className="block text-xs text-on-surface-variant">
+              {shipment.origin} → {shipment.destination},{' '}
+              {shipment.status === 'arrived'
+                ? 'arrived (estimated)'
+                : `arrives about ${new Date(shipment.arrivesAt).toLocaleDateString()} (estimated)`}
+            </span>
+            <span className={`block text-xs ${shipment.openAlerts.length > 0 ? 'text-[#F85149]' : 'text-on-surface-variant'}`}>
+              {shipment.openAlerts.length > 0 ? `To review: ${shipment.openAlerts.join('; ')}` : 'No alerts to review'}
+            </span>
+            {closedNames && (
+              <span
+                className={`block text-xs ${shipment.closedPassagesAhead.length > 0 ? 'text-[#F85149]' : 'text-on-surface-variant'}`}
+              >
+                {shipment.closedPassagesAhead.length > 0
+                  ? `Closed on the rest of its route: ${shipment.closedPassagesAhead.join(', ')}`
+                  : 'No closed passage on the rest of its route'}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -100,6 +116,12 @@ const EventsReply = ({ answer }: { answer: EventsAnswer }) => {
         {answer.events.length} of {answer.total} events analyzed in the last {answer.maxAgeDays} days, highest risk
         first:
       </p>
+      {answer.place && (
+        <p role="note" className="text-[#d29922]">
+          I cannot filter events by place. This list covers all areas, not only {answer.place}, and an event there may
+          be missing from it. <Link to="/events" className="underline">See all events</Link>
+        </p>
+      )}
       <ul className="space-y-1">
         {answer.events.map((event) => (
           <li key={event.id}>

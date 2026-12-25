@@ -10,7 +10,7 @@ const EXAMPLES = [
 const MAX_MESSAGE_LENGTH = 1000
 
 export const Assistant = () => {
-  const { turns, isAnswering, ask, choosePort, clear } = useAssistant()
+  const { turns, lastReply, isAnswering, ask, choosePort, clear } = useAssistant()
   const [message, setMessage] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -58,7 +58,7 @@ export const Assistant = () => {
               ))}
             </div>
           )}
-          {turns.map((turn, index) => (
+          {turns.map((turn) => (
             <div key={turn.id} className="space-y-2">
               <p className="ml-auto w-fit max-w-[80%] px-3 py-2 rounded bg-primary-container text-on-primary-container whitespace-pre-wrap break-words">
                 {turn.message}
@@ -73,7 +73,7 @@ export const Assistant = () => {
                 {turn.reply && (
                   <ReplyView
                     answer={turn.reply.answer}
-                    onChoosePort={index === turns.length - 1 && !isAnswering ? choosePort : undefined}
+                    onChoosePort={turn.reply === lastReply && !isAnswering ? choosePort : undefined}
                   />
                 )}
               </div>

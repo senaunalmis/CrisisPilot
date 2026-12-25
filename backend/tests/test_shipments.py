@@ -10,6 +10,7 @@ from bson import ObjectId
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services.route_service import PASSAGES
 from app.services.shipment_service import locate, present
 
 NOW = datetime(2027, 1, 10, 12, tzinfo=timezone.utc)
@@ -79,6 +80,18 @@ class TrackingTest(ShipmentTest):
         self.assertEqual(arrived["remainingNm"], 0)
         for value, expected in zip(arrived["position"], line[-1]):
             self.assertAlmostEqual(value, expected)
+
+    def test_passages_ahead_shrink_as_the_ship_sails(self):
+        shipment = self.stored()
+        ahead = [
+            present(shipment, [], shipment["route"]["started_at"] + timedelta(days=days))["passagesAhead"]
+            for days in range(60)
+        ]
+        self.assertEqual({PASSAGES[passage] for passage in ahead[0]}, set(shipment["route"]["passages"]) & set(PASSAGES.values()))
+        self.assertTrue(ahead[0])
+        self.assertEqual(ahead[-1], [])
+        for earlier, later in zip(ahead, ahead[1:]):
+            self.assertLessEqual(set(later), set(earlier))
 
     def test_refuses_unusable_shipments(self):
         self.assertEqual(self.create(passages=["Panama Canal"]).status_code, 409)

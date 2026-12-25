@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { RouteAnswer, RouteSummary } from '@/entities/types'
+import { IgnoredClosures } from './IgnoredClosures'
 
 const formatPort = ({ name, country }: RouteAnswer['origin']) => `${name}, ${country}`
 
@@ -24,6 +25,7 @@ export const RouteReply = ({ answer }: { answer: RouteAnswer }) => {
           : 'no passage closed'}
         .
       </p>
+      <IgnoredClosures places={answer.otherClosures} />
       <ul className="space-y-2">
         <RouteItem
           label={isUsualOpen ? 'Usual route' : 'Usual route (closed)'}

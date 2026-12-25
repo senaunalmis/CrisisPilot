@@ -14,6 +14,8 @@ export interface AssistantQuery {
   origin: PortMention | null
   destination: PortMention | null
   closed_passages: string[]
+  other_closures: string[]
+  place: string | null
   speed_knots: number | null
 }
 
@@ -24,11 +26,16 @@ export type RouteSummary = Omit<SeaRoute, 'coordinates'> & {
   events: ShipmentAlert[]
 }
 
-export interface RouteAnswer {
+interface Closures {
+  closedPassages: Passage[]
+  /** Closed places that could not be taken into account */
+  otherClosures: string[]
+}
+
+export interface RouteAnswer extends Closures {
   type: 'route'
   origin: Port
   destination: Port
-  closedPassages: Passage[]
   speedKnots: number
   isSpeedAssumed: boolean
   isUsualOpen: boolean
@@ -44,7 +51,7 @@ export interface ChoosePortAnswer {
   choices: Port[]
 }
 
-export interface ShipmentsAnswer {
+export interface ShipmentsAnswer extends Closures {
   type: 'shipments'
   shipments: {
     id: string
@@ -54,11 +61,14 @@ export interface ShipmentsAnswer {
     status: Shipment['status']
     arrivesAt: string
     openAlerts: string[]
+    closedPassagesAhead: string[]
   }[]
 }
 
 export interface EventsAnswer {
   type: 'events'
+  /** The area asked about. The events are not filtered by it. */
+  place: string | null
   total: number
   maxAgeDays: number
   events: {

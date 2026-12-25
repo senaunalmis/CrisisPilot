@@ -188,7 +188,7 @@ An alert appears when an event analyzed in the last 30 days lies within 300 km o
 
 ## Assistant
 
-Answers questions in plain language, also in Turkish: "From Mersin to Singapore with the Suez Canal closed", "Do my shipments have alerts?", "Which events are most critical?". The AI model only reads the message and fills in a query: origin, destination, closed passages and speed. Code looks up the ports and calculates every figure, and the answer shows what was understood. When several ports have the same name, the person chooses.
+Answers questions in plain language, also in Turkish: "From Mersin to Singapore with the Suez Canal closed", "Do my shipments have alerts?", "Which events are most critical?". The AI model only reads the message and fills in a query: origin, destination, closed passages and speed. Code looks up the ports and calculates every figure, and the answer shows what was understood. A closure that the route network does not know, such as the Black Sea, is named as not taken into account. Events are not filtered by place, and the answer says so. When several ports have the same name, the person chooses.
 
 The assistant changes nothing. The model receives the message and the previous query, but no shipments and no stored events. Messages go to the AI service, so do not write confidential information.
 

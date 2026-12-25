@@ -6,6 +6,7 @@ from app.services.route_service import PASSAGES
 
 Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
 PassageId = Literal[tuple(PASSAGES)]
+PlaceName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
 class PortMention(BaseModel):
@@ -20,14 +21,22 @@ class ChosenPort(PortMention):
     code: str | None = None
 
 
-class Understanding(BaseModel):
-    """What the AI model read from the message. It holds no results."""
+class Speed(BaseModel):
+    """A speed in the unit that the person used. Code converts it."""
 
+    value: float
+    unit: Literal["knots", "km/h", "mph", "m/s"]
+
+
+class _Question(BaseModel):
     intent: Literal["route", "shipments", "events", "other"]
     origin: PortMention | None
     destination: PortMention | None
     closed_passages: list[PassageId]
-    speed_knots: float | None
+    # Closed places that the route network cannot close, e.g. the Black Sea.
+    other_closures: list[PlaceName]
+    # The area that a question about events is limited to.
+    place: PlaceName | None
 
     @field_validator("origin", "destination", mode="before")
     @classmethod
@@ -36,9 +45,16 @@ class Understanding(BaseModel):
         return None if isinstance(value, dict) and not value.get("name") else value
 
 
-class AssistantQuery(Understanding):
+class Understanding(_Question):
+    """What the AI model read from the message. It holds no results."""
+
+    speed: Speed | None
+
+
+class AssistantQuery(_Question):
     origin: ChosenPort | None
     destination: ChosenPort | None
+    speed_knots: float | None
 
 
 class MessageRequest(BaseModel):

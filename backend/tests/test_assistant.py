@@ -23,8 +23,14 @@ SINGAPORE = {"name": "Singapore", "country": None}
 def understood(**changes) -> dict:
     return {
         "intent": "route", "origin": MERSIN, "destination": SINGAPORE,
-        "closed_passages": [], "speed_knots": None,
+        "closed_passages": [], "other_closures": [], "speed": None, "place": None,
     } | changes
+
+
+def previous_query(**changes) -> AssistantQuery:
+    values = understood() | {"speed_knots": None} | changes
+    del values["speed"]
+    return AssistantQuery(**values)
 
 
 class PortSearchTest(unittest.TestCase):
@@ -69,7 +75,7 @@ class AssistantTest(unittest.TestCase):
         return response.json()
 
     def test_route_figures_come_from_the_route_service(self):
-        answer = self.ask(closed_passages=["suez"], speed_knots=18)["answer"]
+        answer = self.ask(closed_passages=["suez"], speed={"value": 18, "unit": "knots"})["answer"]
         planned = self.api.post("/api/routes", json={
             "origin": "TRMER", "destination": "SGSIN",
             "closed_passages": ["suez"], "speed_knots": 18,
@@ -117,7 +123,11 @@ class AssistantTest(unittest.TestCase):
         self.assertEqual(other["answer"]["origin"]["code"], "LBKYE")
 
     def test_impossible_values_are_explained(self):
-        for changes in ({"speed_knots": 500}, {"speed_knots": 0}, {"destination": MERSIN}):
+        for changes in (
+            {"speed": {"value": 500, "unit": "knots"}},
+            {"speed": {"value": 0, "unit": "km/h"}},
+            {"destination": MERSIN},
+        ):
             with self.subTest(changes=changes):
                 self.assertEqual(self.ask(**changes)["answer"]["type"], "problem")
 
@@ -125,11 +135,30 @@ class AssistantTest(unittest.TestCase):
         self.list_shipments.return_value = {"shipments": [{
             "id": "1", "name": "Secret cargo", "origin": {"name": "A"}, "destination": {"name": "B"},
             "status": "underway", "arrivesAt": datetime.now(timezone.utc),
+            "passagesAhead": ["suez", "malacca"],
             "alerts": [{"title": "New", "review": None}, {"title": "Seen", "review": {}}],
         }]}
         [shipment] = self.ask(intent="shipments")["answer"]["shipments"]
         self.assertEqual(shipment["openAlerts"], ["New"])
         self.assertNotIn("Secret cargo", self.generate_validated.call_args.args[0])
+
+        answer = self.ask(
+            intent="shipments", closed_passages=["suez", "panama"], other_closures=["Black Sea"]
+        )["answer"]
+        self.assertEqual(answer["shipments"][0]["closedPassagesAhead"], ["Suez Canal"])
+        self.assertEqual(answer["otherClosures"], ["Black Sea"])
+
+    def test_a_speed_in_another_unit_is_converted(self):
+        for value, unit, knots in ((30, "km/h", 16), (20, "mph", 17.5), (8, "m/s", 15.5), (18.3, "knots", 18.3)):
+            with self.subTest(unit=unit):
+                answer = self.ask(speed={"value": value, "unit": unit})["answer"]
+                self.assertEqual(answer["speedKnots"], knots)
+
+    def test_what_was_left_out_is_reported(self):
+        self.assertEqual(
+            self.ask(other_closures=["Kiel Canal"])["answer"]["otherClosures"], ["Kiel Canal"]
+        )
+        self.assertEqual(self.ask(intent="events", place="Red Sea")["answer"]["place"], "Red Sea")
 
     def test_events_with_the_highest_risk_come_first(self):
         self.EventRepository.created_since.return_value = [
@@ -149,7 +178,7 @@ class AssistantTest(unittest.TestCase):
             self.assertEqual(response.status_code, 422)
 
     def test_prompt_holds_the_previous_query(self):
-        previous = AssistantQuery(**understood())
+        previous = previous_query()
         self.assertIn('"Mersin"', build_prompt("and with Suez closed?", previous))
         self.assertIn("Previous query: none", build_prompt("x", None))
 

@@ -12,6 +12,8 @@ export interface AssistantTurn {
 
 interface AssistantContextValue {
   turns: AssistantTurn[]
+  /** The latest answer that arrived. Its ports can still be chosen. */
+  lastReply: AssistantReply | null
   isAnswering: boolean
   ask: (message: string) => void
   /** Continues the last answer, which asked for one of several ports. */
@@ -55,7 +57,7 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AssistantContext.Provider
-      value={{ turns, isAnswering: request.isPending, ask, choosePort, clear: () => setTurns([]) }}
+      value={{ turns, lastReply, isAnswering: request.isPending, ask, choosePort, clear: () => setTurns([]) }}
     >
       {children}
     </AssistantContext.Provider>
