@@ -15,7 +15,7 @@ export const RoutePlanner = () => {
 
   const options = useRouteOptions()
   const routeEvent = useRouteEvent(eventId)
-  const plan = useRoutePlan()
+  const plan = useRoutePlan(eventId)
   const [selectedIndex, setSelectedIndex] = useState(0)
 
   const routeOptions = useMemo(() => (plan.data ? getRouteOptions(plan.data) : []), [plan.data])

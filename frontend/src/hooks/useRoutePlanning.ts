@@ -36,8 +36,8 @@ export const useRouteEvent = (eventId: string | null) => {
   })
 }
 
-export const useRoutePlan = () => {
+export const useRoutePlan = (eventId: string | null) => {
   return useMutation({
-    mutationFn: (request: RoutePlanRequest) => routeService.planRoutes(request),
+    mutationFn: (request: RoutePlanRequest) => routeService.planRoutes(request, eventId),
   })
 }

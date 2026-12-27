@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
+from bson import ObjectId
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -65,6 +66,24 @@ class RoutePlanTest(unittest.TestCase):
         self.assertFalse(result["isUsualOpen"])
         self.assertEqual(result["alternatives"], [])
 
+    def test_ports_in_front_of_a_closed_passage_stay_reachable(self):
+        for origin, destination, closed in [
+            ("PABLB", "USLAX", "panama"),
+            ("PAONX", "USNYC", "panama"),
+            ("EGSOK", "SGSIN", "suez"),
+            ("TRIST", "GRPIR", "bosporus"),
+            ("TRAMR", "TRIST", "dardanelles"),
+        ]:
+            with self.subTest(origin=origin, closed=closed):
+                self.assertTrue(plan(origin, destination, closed)["isUsualOpen"])
+
+        # The other side is only left the long way around, or not at all.
+        around = plan("PABLB", "USNYC", "panama")
+        self.assertFalse(around["isUsualOpen"])
+        self.assertIn("Cape Horn", around["alternatives"][0]["passages"])
+        self.assertEqual(plan("UAODS", "TRIST", "bosporus")["alternatives"], [])
+        self.assertEqual(plan("TRIST", "GRPIR", "dardanelles")["alternatives"], [])
+
     def test_usual_route_stays_open_when_the_closure_is_elsewhere(self):
         result = plan("SGSIN", "NLRTM", "panama")
         self.assertTrue(result["isUsualOpen"])
@@ -81,6 +100,8 @@ class AffectedPassagesTest(unittest.TestCase):
     def test_finds_the_passage_of_an_event(self):
         hormuz = {"latitude": 26.57, "longitude": 56.25}
         self.assertEqual(find_passages_near(hormuz), ["ormuz"])
+        # In front of the Suez Canal, in the Red Sea
+        self.assertEqual(find_passages_near({"latitude": 27, "longitude": 34}), ["suez"])
         self.assertEqual(find_passages_near({"latitude": 73, "longitude": 165}), [])
         self.assertEqual(find_passages_near(None), [])
 
@@ -99,6 +120,30 @@ class RouteEndpointTest(unittest.TestCase):
         self.assertEqual(self.post(origin="NLRTM"), 400)
         self.assertEqual(self.post(closed_passages=["south_africa"]), 400)
         self.assertEqual(self.post(speed_knots=0), 422)
+
+    def test_routes_near_the_event_say_how_close_they_pass(self):
+        # An attack in the Gulf of Suez, in front of the canal
+        event = {
+            "_id": ObjectId(),
+            "title": "Attack",
+            "response": {"location": {"name": "Gulf of Suez", "latitude": 28.4, "longitude": 33.2}},
+        }
+        body = {"origin": "SGSIN", "speed_knots": 14, "closed_passages": ["suez"]}
+        url = f"/api/routes?event_id={event['_id']}"
+
+        with patch("app.routes.event_lookup.EventRepository") as repository:
+            repository.get_by_id.return_value = event
+            near = self.api.post(url, json=body | {"destination": "EGSOK"}).json()
+            around = self.api.post(url, json=body | {"destination": "NLRTM"}).json()
+            repository.get_by_id.return_value = None
+            self.assertEqual(self.api.post(url, json=body | {"destination": "EGSOK"}).status_code, 404)
+
+        self.assertTrue(near["isUsualOpen"])
+        self.assertLess(near["usual"]["eventDistanceKm"], 50)
+        self.assertLess(around["usual"]["eventDistanceKm"], 50)
+        self.assertIsNone(around["alternatives"][0]["eventDistanceKm"])
+        without_event = self.api.post("/api/routes", json=body | {"destination": "EGSOK"}).json()
+        self.assertNotIn("eventDistanceKm", without_event["usual"])
 
     def test_affected_passages_of_an_event(self):
         url = "/api/routes/affected-passages/"

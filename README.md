@@ -172,7 +172,7 @@ Generates operational recommendations including:
 
 ## Route Planning
 
-Calculates alternative sea routes when a passage such as the Suez Canal is closed. Passages near an event are preselected, and the user decides which ones are closed.
+Calculates alternative sea routes when a passage such as the Suez Canal is closed. Passages near an event are preselected, and the user decides which ones are closed. When the plan starts from an event, each route that comes within 300 km of it says so, also if no closed passage lies on it.
 
 Routes come from a shortest path algorithm, not from an AI model. The network and ports are from the [searoute](https://github.com/genthalili/searoute-py) package (Oak Ridge National Laboratory and Eurostat shipping lanes, UN/LOCODE ports). Results cover distance and sailing time only and are not for navigation.
 
@@ -205,6 +205,16 @@ These are date comparisons, not AI estimates. The arrival is sailing time only, 
 Answers questions in plain language, also in Turkish: "From Mersin to Singapore with the Suez Canal closed", "Do my shipments have alerts?", "Which events are most critical?". The AI model only reads the message and fills in a query: origin, destination, closed passages and speed. Code looks up the ports and calculates every figure, and the answer shows what was understood. A closure that the route network does not know, such as the Black Sea, is named as not taken into account. Events are not filtered by place, and the answer says so. When several ports have the same name, the person chooses.
 
 The assistant changes nothing. The model receives the message and the previous query, but no shipments and no stored events. Messages go to the AI service, so do not write confidential information.
+
+### Case study: planner against real crises
+
+`backend/scripts/case_study.py` closes a passage for all pairs of the 50 busiest container ports and puts the proposed routes next to the ship traffic that PortWatch observed: the Red Sea attacks (January and February 2024) and the closure of the Strait of Hormuz (March to May 2026), each against the same months a year earlier.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.case_study
+```
+
+The comparison shows whether the direction is right, not the amount: every pair of ports counts the same, and the traffic has other causes too, such as the drought at the Panama Canal in 2023 and 2024. The planner does not know such limits or the size of ships. For part of the routes between East Asia and Europe it therefore proposes the Panama Canal first, unless a person marks it as closed.
 
 ---
 

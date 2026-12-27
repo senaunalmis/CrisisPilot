@@ -17,8 +17,11 @@ export const routeService = {
     return response.data
   },
 
-  async planRoutes(request: RoutePlanRequest): Promise<RoutePlan> {
-    const response = await apiClient.post<RoutePlan>('/routes', request)
+  /** With an event, each route also says how close it passes to it. */
+  async planRoutes(request: RoutePlanRequest, eventId: string | null): Promise<RoutePlan> {
+    const response = await apiClient.post<RoutePlan>('/routes', request, {
+      params: eventId ? { event_id: eventId } : undefined,
+    })
     return response.data
   },
 }
