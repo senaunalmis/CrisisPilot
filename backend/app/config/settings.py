@@ -7,6 +7,9 @@ load_dotenv()
 class Settings:
     gemini_api_key = os.getenv("GEMINI_API_KEY")
     mongodb_uri = os.getenv("MONGODB_URI")
+    # The demo (scripts/demo.py) sets these two, so that it never touches real data.
+    mongodb_database = os.getenv("MONGODB_DATABASE", "crisispilot")
+    events_index = os.getenv("EVENTS_INDEX", "events")
     # A fixed, stable model, so that results can be reproduced. Google routes a
     # retired model to its replacement without an error, so check the
     # deprecations page before changing or keeping this.
