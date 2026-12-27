@@ -103,9 +103,14 @@ def review_alert(shipment: dict, request: AlertReviewRequest) -> dict:
 
 
 def update_needs(shipment: dict, needs: DeliveryNeeds) -> dict:
-    """Changes the dates of the destination, for example after a new stock count."""
-    changes = needs.model_dump()
-    ShipmentRepository.set_needs(shipment["_id"], changes)
+    """Changes the dates of the destination, for example after a new stock count.
+
+    A date that is not part of the request stays, because somebody else may have
+    changed it in the meantime.
+    """
+    changes = needs.model_dump(exclude_unset=True)
+    if changes:
+        ShipmentRepository.set_needs(shipment["_id"], changes)
     return present({**shipment, **changes}, _recent_events(), utc_now())
 
 

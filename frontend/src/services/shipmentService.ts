@@ -38,7 +38,8 @@ export const shipmentService = {
     return response.data
   },
 
-  async changeNeeds(id: string, needs: DeliveryNeeds): Promise<Shipment> {
+  /** A date that is left out stays as it is. */
+  async changeNeeds(id: string, needs: Partial<DeliveryNeeds>): Promise<Shipment> {
     const response = await apiClient.post<Shipment>(`/shipments/${id}/needs`, needs)
     return response.data
   },

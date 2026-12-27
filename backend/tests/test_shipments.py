@@ -185,10 +185,25 @@ class ImpactTest(ShipmentTest):
         view = self.post(shipment, "needs", needed_by=arrives_at.isoformat()).json()
         self.assertEqual(view["impact"]["daysAfterNeed"], 0)
         self.ShipmentRepository.set_needs.assert_called_with(
-            shipment["_id"], {"needed_by": arrives_at, "stock_until": None}
+            shipment["_id"], {"needed_by": arrives_at}
         )
+        self.post(shipment, "needs", needed_by=None)
+        self.ShipmentRepository.set_needs.assert_called_with(shipment["_id"], {"needed_by": None})
         for refused in ("2027-01-20T00:00:00", "2040-01-01T00:00:00Z"):
             self.assertEqual(self.post(shipment, "needs", stock_until=refused).status_code, 422)
+
+    def test_changing_one_date_keeps_the_other(self):
+        shipment = self.stored()
+        shipment["needed_by"] = self.view(shipment)["arrivesAt"] + timedelta(days=7)
+        view = self.post(shipment, "needs", stock_until=NOW.isoformat()).json()
+        self.assertEqual(view["impact"]["daysAfterNeed"], -7)
+        self.ShipmentRepository.set_needs.assert_called_once_with(
+            shipment["_id"], {"stock_until": NOW}
+        )
+
+    def test_request_without_dates_changes_nothing(self):
+        self.assertEqual(self.post(self.stored(), "needs").status_code, 200)
+        self.ShipmentRepository.set_needs.assert_not_called()
 
 
 class AlertTest(ShipmentTest):

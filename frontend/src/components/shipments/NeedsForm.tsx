@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useChangeNeeds } from '@/hooks/useShipments'
-import type { Shipment } from '@/entities/types'
+import type { DeliveryNeeds, Shipment } from '@/entities/types'
 import { fromDateInput, toDateInput } from '@/utils/dateInput'
 import { NeedFields } from './NeedFields'
 
@@ -11,15 +11,21 @@ interface NeedsFormProps {
 
 export const NeedsForm = ({ shipment, onClose }: NeedsFormProps) => {
   const change = useChangeNeeds(shipment.id)
-  const [neededBy, setNeededBy] = useState(() => toDateInput(shipment.neededBy))
-  const [stockUntil, setStockUntil] = useState(() => toDateInput(shipment.stockUntil))
+  // The shipment is loaded again every minute, so the dates that the person started from are kept.
+  const [initial] = useState(() => ({
+    neededBy: toDateInput(shipment.neededBy),
+    stockUntil: toDateInput(shipment.stockUntil),
+  }))
+  const [neededBy, setNeededBy] = useState(initial.neededBy)
+  const [stockUntil, setStockUntil] = useState(initial.stockUntil)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    change.mutate(
-      { needed_by: fromDateInput(neededBy), stock_until: fromDateInput(stockUntil) },
-      { onSuccess: onClose }
-    )
+    // Only what the person changed is sent, so that it cannot undo the change of somebody else.
+    const needs: Partial<DeliveryNeeds> = {}
+    if (neededBy !== initial.neededBy) needs.needed_by = fromDateInput(neededBy)
+    if (stockUntil !== initial.stockUntil) needs.stock_until = fromDateInput(stockUntil)
+    change.mutate(needs, { onSuccess: onClose })
   }
 
   return (

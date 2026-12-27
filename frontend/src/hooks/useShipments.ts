@@ -38,7 +38,7 @@ export const useReroute = (id: string) =>
   useShipmentMutation((request: RerouteRequest) => shipmentService.reroute(id, request))
 
 export const useChangeNeeds = (id: string) =>
-  useShipmentMutation((needs: DeliveryNeeds) => shipmentService.changeNeeds(id, needs))
+  useShipmentMutation((needs: Partial<DeliveryNeeds>) => shipmentService.changeNeeds(id, needs))
 
 export const useCloseShipment = () => useShipmentMutation((id: string) => shipmentService.close(id))
 
