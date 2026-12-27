@@ -1,0 +1,171 @@
+# Deneme rehberi
+
+Bu rehber iki soruya cevap verir: Sistemi baştan sona kendimiz nasıl deneriz? Geliştirirken neyi, nasıl test ettik?
+
+Her adımda ne yapacağın ve ne görmen gerektiği yazar. Gördüğün farklıysa adımın numarasını ve ekran görüntüsünü not et.
+
+| Bölüm | Ne işe yarar | Süre |
+| --- | --- | --- |
+| [A. Deneme modunu başlat](#a-deneme-modunu-başlat) | Hazır örneklerle açılır, gerçek veriye dokunmaz | 5 dakika |
+| [B. Ekranları dene](#b-ekranları-dene) | Her özelliği elle denersin | 30 dakika |
+| [C. Yapay zekâ gerektiren adımlar](#c-yapay-zekâ-gerektiren-adımlar) | Gerçek analiz ve asistan | 15 dakika |
+| [D. Otomatik testler](#d-otomatik-testler) | Kodun kendi kontrolleri | 1-2 dakika |
+| [E. Makaledeki sayılar](#e-makaledeki-sayılar) | Ölçümleri yeniden üretir | değişir |
+
+## A. Deneme modunu başlat
+
+Deneme modu ayrı bir veritabanı kullanır (`crisispilot_demo`). Her başlatışta bu veritabanı silinip örneklerle yeniden dolar. Gerçek veritabanı açılmaz. Örnek olayların başlığı `DEMO:` ile başlar; analizlerini yapay zekâ değil biz yazdık.
+
+1. Docker Desktop'ı aç ve veritabanını başlat:
+
+   ```powershell
+   docker start crisispilot-mongo
+   ```
+
+2. Normal backend açıksa kapat (Ctrl+C), çünkü ikisi aynı kapıyı (8000) kullanır. Sonra `backend` klasöründe:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m scripts.demo
+   ```
+
+   Görmen gereken: `DEMO with invented events, database crisispilot_demo. Real data is not touched.` Elasticsearch kapalıysa bunu da yazar; B bölümü için gerekmez.
+
+   `The demo did not start` yazarsa normal backend hâlâ açıktır ve tarayıcı gerçek veriyi gösterir. Onu kapatıp komutu yeniden çalıştır.
+
+3. İkinci bir terminalde, `frontend` klasöründe:
+
+   ```powershell
+   npm run dev
+   ```
+
+4. `http://localhost:3000` adresini aç. Denemen bitince iki terminalde de Ctrl+C'ye bas. Normal kullanıma dönmek için backend'i README'deki gibi başlat.
+
+## B. Ekranları dene
+
+### B1. Ana sayfa
+
+- [ ] Ana sayfayı aç. **Beklenen:** 4 analiz edilmiş olay, 2 kritik olay, ortalama risk 74, karar bekleyen 4 olay. Listede başlıkların hepsi `DEMO:` ile başlar.
+
+### B2. Analiz ve kaynak denetimi
+
+Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
+
+- [ ] Live Events sayfasında **Analyzed** sekmesine geç, `DEMO: Missile attack on a container ship` olayını seç. **Beklenen:** üç hareket tarzı ve "2 of 4 statements cite a source, 1 are assumptions, 1 cite a source the system did not give."
+- [ ] Hareket tarzlarındaki cümlelere bak. **Beklenen:** 1. seçenekte `EVT-001` kaynağı, 2. seçenekte "Assumption: no source", 3. seçenekte "Cites a source it was not given: EVT-999".
+
+### B3. İnsan kararı ve kayıt
+
+- [ ] Aynı olayda **Decide** düğmesine bas. **Beklenen:** seçenek, gerekçe ve ad girilmeden **Record decision** düğmesi çalışmaz.
+- [ ] 1. seçeneği gerekçe ve adınla kaydet, ardından 2. seçeneği kaydet. Decision Log sayfasını aç. **Beklenen:** iki kayıt da durur; üstteki "Not followed", alttaki "Followed" yazar. Kayıtları değiştirecek ya da silecek bir düğme yoktur.
+
+### B4. Rota planlama
+
+- [ ] Aynı olaydan **Find alternative routes** düğmesine bas. **Beklenen:** Bab el-Mandeb işaretli gelir ve yanında geçitlerin günlük gemi sayıları görünür.
+- [ ] Singapore (SGSIN) → Rotterdam (NLRTM) yazıp **Calculate routes** düğmesine bas. **Beklenen:** alışılmış rota kapalı (8.386 nm, 25 gün) ve altında "Passes about 23 km from the event". En kısa alternatif Ümit Burnu'ndan geçer: 11.874 nm, 35,3 gün (+10,4 gün), uyarı yok.
+- [ ] Bab el-Mandeb işaretini kaldırıp yeniden hesapla. **Beklenen:** alışılmış rota açık olur, ama olaya yakınlık uyarısı kalır.
+- [ ] `DEMO: Attack on a tanker` olayından Singapore → Ain Sokhna (EGSOK) planla. **Beklenen:** Suez Canal işaretli olduğu hâlde rota açıktır, çünkü bu liman kanaldan önce gelir. Yine de olayın yakınından geçtiği yazar.
+
+### B5. Gönderi takibi, alarm ve etki hesabı
+
+- [ ] B4'ün üçüncü adımındaki gibi Bab el-Mandeb işaretsizken Singapore → Rotterdam hesapla ve alışılmış rotayı seç. Alttaki formda bir ad yaz, kalkışı olduğu gibi bırak, **Needed by** için 28 gün sonrasını, **Stock lasts until** için 26 gün sonrasını seç. **Track shipment** düğmesine bas, sonra Shipments sayfasını aç. **Beklenen:** iki alarm (Bab el-Mandeb ve Gulf of Suez). `DEMO: Old attack` rotanın üstünde olsa da alarm vermez, çünkü 30 günden eskidir.
+- [ ] "Effect on the destination" bölümüne bak. **Beklenen:** şu anki rotada zamanında varır. "If closed" altında yaklaşık 10 gün gecikir, geç kalır ve stok birkaç gün biter.
+- [ ] Bir alarmda **Reviewed, keep the route** ile gerekçe ve ad gir. **Beklenen:** alarm sayısı 1'e iner, gerekçen altında görünür.
+- [ ] **Change the route** düğmesine basıp seçenekleri hesapla. Panel açıkken yukarıdan **Needed by** tarihini 60 gün sonrasına al. **Beklenen:** seçeneğin "too late" yazısı kendiliğinden "In time" olur.
+- [ ] Ümit Burnu rotasını gerekçeyle seç. **Beklenen:** rota haritada değişir, alarm kalmaz, değişiklik "Route changes" altında gerekçesiyle durur.
+- [ ] **Stop tracking** düğmesine bas ve sorulunca onayla. **Beklenen:** gönderi listeden kalkar.
+
+### B6. Olay raporu taslağı
+
+- [ ] Live Events, **Analyzed** sekmesinde `DEMO: Missile attack on a container ship` olayını seç ve **Draft incident report** düğmesine bas. **Beklenen:** NATO Shipping Centre formunun 19 alanı. Yalnızca olay açıklaması dolu gelir ve kaynağı yazar; risk puanı gibi yapay zekâ değerlendirmeleri yer almaz.
+- [ ] Enlem alanının altına bak. **Beklenen:** olayın yaklaşık konumu yalnızca ipucu olarak yazar, alan boştur, çünkü form geminin konumunu ister.
+- [ ] Bir iki alanı uydurma bilgiyle doldurup **Copy report** düğmesine bas ve bir metin dosyasına yapıştır. **Beklenen:** doldurmadığın zorunlu alanlarda `[TO BE COMPLETED]` yazar.
+
+Bu adımda resmî forma gitmeyin: uydurma bir olay gerçek bir kuruma gönderilmemeli. Sistem kendisi hiçbir şey göndermez.
+
+### B7. Bağlantı kesilirse
+
+- [ ] İnterneti kapatıp backend'i yeniden başlat ve Route Planner'da rota hesapla. **Beklenen:** gemi trafiği yerine bir uyarı çıkar, rota yine hesaplanır. Harita boş kalabilir.
+
+## C. Yapay zekâ gerektiren adımlar
+
+Bunlar için `backend/.env` içindeki anahtarlar ve asistan dışındaki adımlarda Elasticsearch gerekir. EVREN hafta içi 09.00-18.00 arasında iki kat kredi harcar. Deneme modunda da çalışırlar ve gerçek veritabanına yazmazlar.
+
+```powershell
+docker start crisispilot-es
+```
+
+Elasticsearch'ü sonradan açtıysan `scripts.demo` komutunu yeniden başlat. Geçmiş olaylar bu bilgisayarda hiç yüklenmediyse önce bir kez yükle:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.load_historical_events
+```
+
+- [ ] Yukarıdaki arama kutusuna `missile` yaz. **Beklenen:** yalnızca `DEMO: Missile attack on a container ship` listelenir. (Bu adım yapay zekâ kullanmaz, yalnızca Elasticsearch gerektirir.)
+- [ ] Live Events, **Incoming News**: `DEMO: Storm closes a port` haberinde **Analyze** düğmesine bas. **Beklenen:** iki dakika kadar sonra üç hareket tarzı, tam bir öneri ve kaynak etiketleri.
+- [ ] Assistant: "Mersin'den Singapur'a Süveyş kapalıyken nasıl gideriz?" yaz. **Beklenen:** anlaşılan limanlar ve kapalı geçit yazılır, rotalar hesaplanır.
+- [ ] Assistant: "Gemilerimde alarm var mı?" yaz. **Beklenen:** Shipments sayfasındaki alarmlarla aynı bilgi.
+- [ ] Assistant: "Karadeniz kapalıysa ne olur?" yaz. **Beklenen:** bu kapanmanın hesaba katılmadığı söylenir ya da eksik bilgi istenir; rakam uydurulmaz.
+
+## D. Otomatik testler
+
+Geliştirirken her değişiklikten sonra bunları çalıştırdık. Veritabanı, internet ve anahtar gerektirmezler.
+
+`backend` klasöründe:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+```
+
+**Beklenen:** en sonda `OK`. Komutu kısaltma: `-s tests` olmazsa klasördeki `test_mongodb.py` de çalışır ve veritabanına bir deneme kaydı yazar.
+
+`frontend` klasöründe:
+
+```powershell
+npx tsc --noEmit
+```
+
+```powershell
+npm run lint
+```
+
+```powershell
+npm run build
+```
+
+| Dosya (`backend/tests`) | Neyi sınar |
+| --- | --- |
+| `test_analysis.py` | Analizin biçimi, kaynak denetimi, modelin hatalı cevabı |
+| `test_historical_events.py` | Geçmiş olay veri seti ve arama |
+| `test_signals.py` | Haberlerin toplanması ve elenmesi |
+| `test_decisions.py` | Karar kaydı, gerekçe zorunluluğu |
+| `test_routes.py` | Mesafe, kapalı geçitler, geçit ağzındaki limanlar, olaya yakınlık |
+| `test_traffic.py` | PortWatch verisi, kesinti ve eksik gün |
+| `test_shipments.py` | Konum tahmini, alarm, rota değişikliği, gecikme ve stok hesabı |
+| `test_assistant.py` | Mesajın anlaşılması, bilinmeyen liman ve geçit |
+| `test_evaluation.py`, `test_rating.py` | Değerlendirme ve puanlama hesabı |
+| `test_case_study.py` | Kriz karşılaştırmasının sayımı |
+| `test_incident_reports.py` | Rapor taslağında tahmin ve yapay zekâ değerlendirmesi olmaması |
+| `test_demo.py` | Deneme modunun gerçek veritabanına dokunmaması |
+
+Ayrıca her özelliği tarayıcıda örnek olaylarla denedik (B bölümü) ve birleştirmeden önce kod incelemesinden geçirdik.
+
+## E. Makaledeki sayılar
+
+Hepsi `backend` klasöründe çalışır.
+
+| Ne ölçüldü | Komut | Beklenen | Gerekenler |
+| --- | --- | --- | --- |
+| Rota mesafeleri, yayımlanmış mesafelere göre | `.\.venv\Scripts\python.exe -m scripts.validate_routes` | Ortalama fark %1,9, en büyük fark %6,0 | yok |
+| Kızıldeniz ve Hürmüz karşılaştırması | `.\.venv\Scripts\python.exe -m scripts.case_study` | 319 hat etkilenir; 227'sinde ilk öneri Ümit Burnu, 97'sinde Panama | internet, 1-2 dakika |
+| Geçmiş olaylarla değerlendirme | `.\.venv\Scripts\python.exe -m scripts.run_evaluation --repeats 3 --checked-only` | 180 analiz; sayılar her çalıştırmada biraz değişebilir | anahtar, Elasticsearch, birkaç saat |
+| İki kişinin puanlaması | `.\.venv\Scripts\python.exe -m scripts.rate_plans score eval_results\<klasör>` | Ortalama puanlar ve Cohen's kappa | doldurulmuş iki puan dosyası |
+
+PortWatch eski günleri sonradan düzeltebilir; kriz karşılaştırmasındaki trafik yüzdeleri bu yüzden biraz oynayabilir.
+
+**Puanlama bitene kadar** `key.csv`, `outputs.jsonl` ve `runs.csv` dosyalarını açmayın. Hangi cevabın hangi yöntemden geldiğini gösterirler ve puanlamayı etkilerler.
+
+## Deneme kaydı
+
+| Tarih | Kim | Bölüm | Sonuç | Not |
+| --- | --- | --- | --- | --- |
+| | | | | |

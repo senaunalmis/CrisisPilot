@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import { TopAppBar, SideNavBar } from '@/shared/layout'
 import { Dashboard } from '@/pages/Dashboard'
 import { Events } from '@/pages/Events'
+import { IncidentReport } from '@/pages/IncidentReport'
 import { AnalysisDetail } from '@/pages/AnalysisDetail'
 import { SimulationDetail } from '@/pages/SimulationDetail'
 import { RoutePlanner } from '@/pages/RoutePlanner'
@@ -20,6 +21,7 @@ export const AppRouter = () => {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/events" element={<Events />} />
+          <Route path="/events/:id/report" element={<IncidentReport />} />
           <Route
             path="/analysis"
             element={

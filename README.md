@@ -77,6 +77,16 @@ The app is available at `http://localhost:3000`. Vite proxies `/api` requests to
 
 The frontend does not require a `.env.local` file. Do not put secrets in the frontend; Git ignores `backend/.env`.
 
+### Try it with invented events
+
+`scripts/demo.py` starts the backend with example events in a database of its own, so that the real data stays untouched. Run it from `backend` in place of the normal backend:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.demo
+```
+
+[docs/DENEME_REHBERI.md](docs/DENEME_REHBERI.md) (in Turkish) lists what to try, what to expect, and how the features were tested.
+
 ---
 
 # Problem
@@ -221,6 +231,12 @@ The comparison shows whether the direction is right, not the amount: every pair 
 ## Decision Log
 
 A person chooses one of the three courses of action, or describes another action, and gives a reason and their name. Each decision is added to a log that is never changed: a new decision becomes the current one and the earlier one stays. The log keeps whether the AI recommendation was followed, the model and the grounding rate of the analysis. There are no user accounts yet, so names are not verified.
+
+## Incident Report Draft
+
+From an analyzed event, a person can open a draft with the fields of the [incident reporting form](https://shipping.nato.int/nsc/incident-reporting.aspx) of the NATO Shipping Centre. Only the description is filled in, with the text and the source of the news report. The other fields ask for first-hand facts about a ship, so they stay empty and are marked instead of being guessed. Assessments of the AI model are left out.
+
+CrisisPilot does not send the report and does not store what is typed. The person copies it, checks it and sends it, only for a real incident. How reports are sent has to be decided when the system goes live.
 
 ## Evaluation
 
