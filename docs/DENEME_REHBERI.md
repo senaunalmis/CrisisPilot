@@ -30,6 +30,8 @@ Deneme modu ayrı bir veritabanı kullanır (`crisispilot_demo`). Her başlatı�
 
    Görmen gereken: `DEMO with invented events, database crisispilot_demo. Real data is not touched.` Elasticsearch kapalıysa bunu da yazar; B bölümü için gerekmez.
 
+   `The demo did not start` yazarsa normal backend hâlâ açıktır ve tarayıcı gerçek veriyi gösterir. Onu kapatıp komutu yeniden çalıştır.
+
 3. İkinci bir terminalde, `frontend` klasöründe:
 
    ```powershell
@@ -98,6 +100,7 @@ Elasticsearch'ü sonradan açtıysan `scripts.demo` komutunu yeniden başlat. Ge
 .\.venv\Scripts\python.exe -m scripts.load_historical_events
 ```
 
+- [ ] Yukarıdaki arama kutusuna `missile` yaz. **Beklenen:** yalnızca `DEMO: Missile attack on a container ship` listelenir. (Bu adım yapay zekâ kullanmaz, yalnızca Elasticsearch gerektirir.)
 - [ ] Live Events, **Incoming News**: `DEMO: Storm closes a port` haberinde **Analyze** düğmesine bas. **Beklenen:** iki dakika kadar sonra üç hareket tarzı, tam bir öneri ve kaynak etiketleri.
 - [ ] Assistant: "Mersin'den Singapur'a Süveyş kapalıyken nasıl gideriz?" yaz. **Beklenen:** anlaşılan limanlar ve kapalı geçit yazılır, rotalar hesaplanır.
 - [ ] Assistant: "Gemilerimde alarm var mı?" yaz. **Beklenen:** Shipments sayfasındaki alarmlarla aynı bilgi.

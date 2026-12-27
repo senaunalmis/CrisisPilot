@@ -13,6 +13,7 @@ Then start the frontend as usual. News is not checked automatically. Analyzing a
 new event works too, but needs Elasticsearch and a key, and uses the AI service.
 """
 import os
+import socket
 
 DEMO_DATABASE = "crisispilot_demo"
 # Before the app is imported, because it reads its settings then.
@@ -30,7 +31,7 @@ from pymongo.errors import PyMongoError
 from app import main as backend
 from app.database.mongodb import client, db
 from app.models.analysis import ResponseAnalysis
-from app.services.elasticsearch_service import es
+from app.services.elasticsearch_service import INDEX_NAME, create_index, es, index_event
 from app.services.grounding_service import ground_analysis
 from app.utils.clock import utc_now
 from scripts.load_historical_events import DATASET, read_dataset
@@ -158,7 +159,35 @@ def fill_database(now: datetime):
     db.signals.insert_many(build_signals(now))
 
 
+def fill_index():
+    """Makes the example events searchable, and removes those of earlier starts."""
+    if INDEX_NAME != DEMO_DATABASE:
+        raise SystemExit(f"The demo refuses to empty the index {INDEX_NAME}.")
+    es.indices.delete(index=INDEX_NAME, ignore_unavailable=True)
+    create_index()
+    for event in db.events.find():
+        index_event({
+            "event_text": event["event_text"],
+            "risk_score": event["response"]["risk_score"],
+            "crisis_level": event["response"]["crisis_level"],
+            "created_at": event["created_at"].isoformat(),
+        })
+
+
+def check_port():
+    """If the normal backend still ran, the browser would go on showing the real data."""
+    try:
+        socket.create_connection(("localhost", PORT), timeout=1).close()
+    except OSError:
+        return
+    raise SystemExit(
+        f"The demo did not start, because port {PORT} is in use. The browser still shows the "
+        "backend that runs there, probably with the real data. Stop it with Ctrl+C and try again."
+    )
+
+
 def main():
+    check_port()
     try:
         fill_database(utc_now())
     except PyMongoError as error:
@@ -166,7 +195,9 @@ def main():
             "MongoDB is not reachable. Start it with: docker start crisispilot-mongo"
         ) from error
 
-    if not es.ping():
+    if es.ping():
+        fill_index()
+    else:
         # Only new analyses and the search need it.
         backend.create_index = backend.create_historical_index = lambda: None
         print("Elasticsearch is not running. Everything works except new analyses and the search.")

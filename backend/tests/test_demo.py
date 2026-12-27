@@ -43,6 +43,38 @@ class DemoTest(unittest.TestCase):
         )
         self.assertIn("refuses to empty the database crisispilot. False", result.stdout, result.stderr)
 
+    def test_stops_before_emptying_anything_when_the_port_is_in_use(self):
+        result = run(
+            "import socket\n"
+            "from unittest.mock import Mock\n"
+            "from scripts import demo\n"
+            "server = socket.create_server(('127.0.0.1', 0))\n"
+            "demo.PORT = server.getsockname()[1]\n"
+            "demo.fill_database, demo.uvicorn = Mock(), Mock()\n"
+            "try:\n"
+            "    demo.main()\n"
+            "except SystemExit as error:\n"
+            "    print(error)\n"
+            "print(demo.fill_database.called, demo.uvicorn.run.called)"
+        )
+        self.assertIn("is in use", result.stdout, result.stderr)
+        self.assertNotIn("Real data is not touched", result.stdout)
+        self.assertEqual(result.stdout.splitlines()[-1], "False False")
+
+    def test_example_events_can_be_searched(self):
+        result = run(
+            "from unittest.mock import Mock\n"
+            "from scripts import demo\n"
+            "events = demo.build_events(demo.utc_now())\n"
+            "demo.db, demo.es, demo.create_index, demo.index_event = Mock(), Mock(), Mock(), Mock()\n"
+            "demo.db.events.find.return_value = events\n"
+            "demo.fill_index()\n"
+            "print(demo.es.indices.delete.call_args.kwargs['index'])\n"
+            "texts = [call.args[0]['event_text'] for call in demo.index_event.call_args_list]\n"
+            "print(texts == [event['event_text'] for event in events])"
+        )
+        self.assertEqual(result.stdout.split(), ["crisispilot_demo", "True"], result.stderr)
+
     def test_events_show_every_kind_of_claim(self):
         result = run(
             "from scripts import demo\n"
