@@ -30,6 +30,16 @@ CAPES = {
     "south_africa": "Cape of Good Hope",
     "chili": "Cape Horn",
 }
+# searoute also counts the water in front of these passages as part of them. A
+# closure would then cut off ports that ships reach without the passage, such as
+# Balboa at the entrance of the Panama Canal. Only the part inside of these
+# limits is the passage: west, south, east, north.
+PASSAGE_LIMITS = {
+    "suez": (32.2, 29.6, 32.7, 31.2),
+    "panama": (-80, 8.9, -79.5, 9.3),
+    "bosporus": (28.99, 41.02, 29.2, 41.3),
+    "dardanelles": (26, 40, 26.9, 40.5),
+}
 # Ice and river passages that ordinary cargo ships cannot rely on.
 NEVER_USED = ["northwest", "bering", "don-volga"]
 
@@ -49,8 +59,28 @@ class RouteError(ValueError):
 
 
 @cache
-def get_ports() -> dict[str, dict]:
+def _get_network():
+    """The sea network, in which only the passages themselves can be closed."""
     network = searoute.setup_M()
+
+    def is_inside(point, limits) -> bool:
+        west, south, east, north = limits
+        return west <= point[0] <= east and south <= point[1] <= north
+
+    for start, end, edge in list(network.edges(data=True)):
+        limits = PASSAGE_LIMITS.get(edge.get("passage"))
+        if limits and not (is_inside(start, limits) and is_inside(end, limits)):
+            # searoute keeps the two directions of a line apart.
+            for direction in (network[start][end], network[end][start]):
+                if "passage" in direction:
+                    direction["approach"] = direction.pop("passage")
+
+    return network
+
+
+@cache
+def get_ports() -> dict[str, dict]:
+    network = _get_network()
 
     def is_near_network(point) -> bool:
         return distance(point, network.kdtree.query(point)) <= MAX_PORT_ACCESS_KM
@@ -82,10 +112,11 @@ def find_passages_near(location: dict | None) -> list[str]:
         return []
 
     point = (location["longitude"], location["latitude"])
+    # An event in front of a passage can affect it too.
     return sorted({
-        edge["passage"]
-        for start, end, edge in searoute.setup_M().edges(data=True)
-        if edge.get("passage") in PASSAGES
+        passage
+        for start, end, edge in _get_network().edges(data=True)
+        if (passage := edge.get("passage") or edge.get("approach")) in PASSAGES
         and min(distance(point, start), distance(point, end)) <= NEAR_PASSAGE_KM
     })
 
@@ -105,7 +136,7 @@ def find_passage_at(position, next_point, passages: list[str]) -> str | None:
 def _passage_edges() -> list[tuple]:
     return [
         (start, end, edge["passage"])
-        for start, end, edge in searoute.setup_M().edges(data=True)
+        for start, end, edge in _get_network().edges(data=True)
         if edge.get("passage") in PASSAGES
     ]
 
@@ -188,7 +219,8 @@ def find_route(start, end, closed: frozenset) -> dict | None:
             end,
             units="naut",
             restrictions=[*NEVER_USED, *closed],
-            return_passages=True
+            return_passages=True,
+            M=_get_network(),
         )
 
     coordinates = feature.geometry["coordinates"]

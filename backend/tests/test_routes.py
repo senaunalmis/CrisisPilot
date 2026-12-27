@@ -65,6 +65,24 @@ class RoutePlanTest(unittest.TestCase):
         self.assertFalse(result["isUsualOpen"])
         self.assertEqual(result["alternatives"], [])
 
+    def test_ports_in_front_of_a_closed_passage_stay_reachable(self):
+        for origin, destination, closed in [
+            ("PABLB", "USLAX", "panama"),
+            ("PAONX", "USNYC", "panama"),
+            ("EGSOK", "SGSIN", "suez"),
+            ("TRIST", "GRPIR", "bosporus"),
+            ("TRAMR", "TRIST", "dardanelles"),
+        ]:
+            with self.subTest(origin=origin, closed=closed):
+                self.assertTrue(plan(origin, destination, closed)["isUsualOpen"])
+
+        # The other side is only left the long way around, or not at all.
+        around = plan("PABLB", "USNYC", "panama")
+        self.assertFalse(around["isUsualOpen"])
+        self.assertIn("Cape Horn", around["alternatives"][0]["passages"])
+        self.assertEqual(plan("UAODS", "TRIST", "bosporus")["alternatives"], [])
+        self.assertEqual(plan("TRIST", "GRPIR", "dardanelles")["alternatives"], [])
+
     def test_usual_route_stays_open_when_the_closure_is_elsewhere(self):
         result = plan("SGSIN", "NLRTM", "panama")
         self.assertTrue(result["isUsualOpen"])
@@ -81,6 +99,8 @@ class AffectedPassagesTest(unittest.TestCase):
     def test_finds_the_passage_of_an_event(self):
         hormuz = {"latitude": 26.57, "longitude": 56.25}
         self.assertEqual(find_passages_near(hormuz), ["ormuz"])
+        # In front of the Suez Canal, in the Red Sea
+        self.assertEqual(find_passages_near({"latitude": 27, "longitude": 34}), ["suez"])
         self.assertEqual(find_passages_near({"latitude": 73, "longitude": 165}), [])
         self.assertEqual(find_passages_near(None), [])
 

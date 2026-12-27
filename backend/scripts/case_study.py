@@ -41,7 +41,8 @@ EUROPE = ("BE", "DE", "ES", "GR", "NL")
 OBSERVED = CHOKEPOINTS | {"south_africa": "chokepoint7"}
 MEASURES = {"n_total": "all ships", "n_container": "container ships", "capacity": "capacity"}
 
-# The 50 busiest container ports of 2024. Where the network has no point of
+# The 50 busiest container ports of 2024 (Lloyd's List, One Hundred Container
+# Ports 2025). Where the network has no point of
 # that name, a port close by stands for it: Taicang for Suzhou, Qinzhou for
 # Beibu Gulf, Tangier for Tanger-Med, Surabaya for Tanjung Perak.
 PORTS = """
@@ -197,9 +198,6 @@ def report(key: str, pool: ProcessPoolExecutor):
         print(f"\nPlanner, closed: {', '.join(PASSAGES[passage] for passage in closed)}")
         for name, value in summarize(rows).items():
             print(f"  {name}: {value}")
-        if "panama" in closed:
-            # searoute counts the approaches to the canal as part of it.
-            print("  The ports at the canal (PAONX, PABLB) lose every route here. In reality they do not.")
 
     before, during = load_averages(*case.before), load_averages(*case.during)
     print(f"\nObserved {case.during[0]} to {case.during[1]}, against {case.before[0]} to {case.before[1]}")
