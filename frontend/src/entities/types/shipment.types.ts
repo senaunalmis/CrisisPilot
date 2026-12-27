@@ -24,6 +24,21 @@ export interface ShipmentAlert {
   review: RecordedDecision | null
 }
 
+/** What the destination needs. ISO moments, or null when unknown. */
+export interface DeliveryNeeds {
+  needed_by: string | null
+  stock_until: string | null
+}
+
+/** What an arrival means for the destination. Below zero: that many days before. */
+export interface Impact {
+  arrivesAt: string
+  /** Compared with the first plan of the shipment */
+  delayDays: number
+  daysAfterNeed: number | null
+  daysAfterStock: number | null
+}
+
 export interface Shipment {
   id: string
   name: string
@@ -37,6 +52,12 @@ export interface Shipment {
   position: [number, number]
   startedAt: string
   arrivesAt: string
+  neededBy: string | null
+  stockUntil: string | null
+  /** Of the current route */
+  impact: Impact
+  /** If the passages near alerts without a review were closed. Its impact is null when no sea route is left. */
+  closure: { closedPassages: string[]; impact: Impact | null } | null
   remainingNm: number
   passages: string[]
   /** Ids of the passages on the rest of the route */
@@ -54,7 +75,7 @@ export interface ShipmentList {
   alertMaxAgeDays: number
 }
 
-export interface ShipmentRequest {
+export interface ShipmentRequest extends DeliveryNeeds {
   name: string
   origin: string
   destination: string
@@ -80,7 +101,7 @@ export interface AlertReviewRequest extends PersonalDecision, SeenRoute {
 
 export interface RerouteOptions {
   /** Shortest first, compared with the rest of the current route */
-  options: SeaRoute[]
+  options: (SeaRoute & { impact: Impact })[]
   routeVersion: number
   /** Name of the closed passage that the ship is estimated to be inside of */
   insideClosedPassage: string | null

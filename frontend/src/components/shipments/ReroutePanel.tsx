@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { RouteResults, type RouteOption } from '@/components/routes/RouteResults'
 import { TrafficTable } from '@/components/routes/TrafficTable'
 import { useReroute, useRerouteOptions } from '@/hooks/useShipments'
 import { getRefusal } from '@/services/shipmentService'
 import type { Passage, PersonalDecision, SeaRoute, Shipment } from '@/entities/types'
+import { ImpactLines } from './ImpactLines'
 import { ReasonForm } from './ReasonForm'
 
 const OPTION_COLORS = ['#58a6ff', '#bc8cff', '#39c5cf']
@@ -48,8 +49,26 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
     show(null, 0)
   }
 
-  const calculate = () =>
-    plan.mutate(closedPassages, { onSuccess: (result) => show(toOptions(result.options), 0) })
+  const calculate = () => {
+    const selected = options?.[selectedIndex]?.route.passages.join()
+    plan.mutate(closedPassages, {
+      onSuccess: (result) => {
+        const index = result.options.findIndex((route) => route.passages.join() === selected)
+        show(toOptions(result.options), Math.max(index, 0))
+      },
+      onError: () => show(null, 0),
+    })
+  }
+
+  // The effect of each option depends on the dates of the destination. When they
+  // change, also through somebody else, the options are calculated again.
+  const dates = `${shipment.neededBy} ${shipment.stockUntil}`
+  const calculatedDates = useRef(dates)
+  useEffect(() => {
+    if (calculatedDates.current === dates) return
+    calculatedDates.current = dates
+    if (options || plan.isPending) calculate()
+  })
 
   const handleReroute = (decision: PersonalDecision) => {
     if (!options || !plan.data) return
@@ -100,9 +119,17 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
             selectedIndex={selectedIndex}
             onSelect={(index) => show(options, index)}
           />
+          {plan.data && (
+            <div>
+              <p className="text-[11px] text-on-surface-variant">
+                Effect of {options[selectedIndex].label.toLowerCase()} on the destination
+              </p>
+              <ImpactLines impact={plan.data.options[selectedIndex].impact} />
+            </div>
+          )}
           <ReasonForm
             submitLabel="Change to the selected route"
-            isPending={reroute.isPending}
+            isPending={reroute.isPending || plan.isPending}
             onSubmit={handleReroute}
             onCancel={onClose}
           />

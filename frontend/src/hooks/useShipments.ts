@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { shipmentService } from '@/services/shipmentService'
-import type { AlertReviewRequest, RerouteRequest, ShipmentList, ShipmentRequest } from '@/entities/types'
+import type { AlertReviewRequest, DeliveryNeeds, RerouteRequest, ShipmentList, ShipmentRequest } from '@/entities/types'
 
 const SHIPMENTS_KEY = ['shipments']
 
@@ -36,6 +36,9 @@ export const useReviewAlert = (id: string) =>
 
 export const useReroute = (id: string) =>
   useShipmentMutation((request: RerouteRequest) => shipmentService.reroute(id, request))
+
+export const useChangeNeeds = (id: string) =>
+  useShipmentMutation((needs: Partial<DeliveryNeeds>) => shipmentService.changeNeeds(id, needs))
 
 export const useCloseShipment = () => useShipmentMutation((id: string) => shipmentService.close(id))
 

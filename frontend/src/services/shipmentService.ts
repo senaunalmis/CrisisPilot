@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios'
 import apiClient from './apiClient'
 import type {
   AlertReviewRequest,
+  DeliveryNeeds,
   RerouteOptions,
   RerouteRequest,
   Shipment,
@@ -34,6 +35,12 @@ export const shipmentService = {
 
   async reroute(id: string, request: RerouteRequest): Promise<Shipment> {
     const response = await apiClient.post<Shipment>(`/shipments/${id}/reroute`, request)
+    return response.data
+  },
+
+  /** A date that is left out stays as it is. */
+  async changeNeeds(id: string, needs: Partial<DeliveryNeeds>): Promise<Shipment> {
+    const response = await apiClient.post<Shipment>(`/shipments/${id}/needs`, needs)
     return response.data
   },
 

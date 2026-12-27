@@ -108,6 +108,104 @@ class TrackingTest(ShipmentTest):
             self.assertEqual(self.post({"_id": shipment_id}, "close").status_code, 404)
 
 
+class ImpactTest(ShipmentTest):
+    def view(self, shipment, *events, now=NOW):
+        return present(shipment, list(events), now)
+
+    def test_arrival_is_compared_with_need_and_stock(self):
+        arrives_at = self.view(self.stored())["arrivesAt"]
+        shipment = self.stored(
+            needed_by=(arrives_at - timedelta(days=3)).isoformat(),
+            stock_until=(arrives_at + timedelta(days=2)).isoformat(),
+        )
+        impact = self.view(shipment)["impact"]
+        self.assertEqual(impact["delayDays"], 0)
+        self.assertEqual((impact["daysAfterNeed"], impact["daysAfterStock"]), (3, -2))
+
+    def test_shipment_without_needs(self):
+        shipment = self.stored()
+        # Shipments from before this feature do not have the fields.
+        del shipment["needed_by"], shipment["stock_until"]
+        view = self.view(shipment)
+        self.assertIsNone(view["impact"]["daysAfterNeed"])
+        self.assertIsNone(view["impact"]["daysAfterStock"])
+        self.assertIsNone(view["closure"])
+
+    def test_closure_shows_the_effect_of_the_way_around(self):
+        shipment = self.stored(days_ago=2)
+        shipment["needed_by"] = self.view(shipment)["arrivesAt"] + timedelta(days=4)
+        view = self.view(shipment, event(BAB_EL_MANDEB))
+        closure = view["closure"]
+        self.assertEqual(closure["closedPassages"], ["babalmandab"])
+        self.assertAlmostEqual(closure["impact"]["delayDays"], 10, delta=2)
+        self.assertAlmostEqual(
+            closure["impact"]["daysAfterNeed"], closure["impact"]["delayDays"] - 4, delta=0.11
+        )
+        # The current route is still on time.
+        self.assertEqual(view["impact"]["daysAfterNeed"], -4)
+
+    def test_closure_agrees_with_the_options_and_the_new_route(self):
+        shipment = self.stored(days_ago=2)
+        closure = self.view(shipment, event(BAB_EL_MANDEB))["closure"]
+        [option, *_] = self.post(shipment, "reroute-options", closed_passages=["babalmandab"]).json()["options"]
+        self.assertEqual(option["impact"]["delayDays"], closure["impact"]["delayDays"])
+        changed = self.post(
+            shipment, "reroute", closed_passages=["babalmandab"], passages=option["passages"],
+            route_version=0, reason="Attack", decided_by="Sena",
+        ).json()
+        # The delay still refers to the first plan.
+        self.assertAlmostEqual(changed["impact"]["delayDays"], option["impact"]["delayDays"], delta=0.11)
+
+    def test_waiting_shipment_counts_from_its_departure(self):
+        leaving, waiting = (self.stored(days_ago=-days) for days in (0, 10))
+        delays = [
+            self.view(shipment, event(BAB_EL_MANDEB))["closure"]["impact"]["delayDays"]
+            for shipment in (leaving, waiting)
+        ]
+        self.assertAlmostEqual(delays[0], delays[1], delta=0.11)
+
+    def test_no_closure_after_a_review_or_the_passage(self):
+        attack = event(BAB_EL_MANDEB)
+        shipment = self.stored(days_ago=2)
+        shipment["reviews"] = [{
+            "event_id": str(attack["_id"]), "decided_at": NOW, "decided_by": "Sena", "reason": "Escort",
+        }]
+        self.assertIsNone(self.view(shipment, attack)["closure"])
+        self.assertIsNone(self.view(self.stored(days_ago=17), attack)["closure"])
+
+    def test_closure_without_another_sea_route(self):
+        shipment = self.stored(origin="SARTA", destination="SGSIN", passages=["Strait of Hormuz", "Strait of Malacca"])
+        hormuz = {"name": "Strait of Hormuz", "latitude": 26.5, "longitude": 56.3}
+        closure = self.view(shipment, event(hormuz))["closure"]
+        self.assertEqual(closure, {"closedPassages": ["ormuz"], "impact": None})
+
+    def test_needs_can_be_changed_and_removed(self):
+        shipment = self.stored()
+        arrives_at = self.view(shipment)["arrivesAt"]
+        view = self.post(shipment, "needs", needed_by=arrives_at.isoformat()).json()
+        self.assertEqual(view["impact"]["daysAfterNeed"], 0)
+        self.ShipmentRepository.set_needs.assert_called_with(
+            shipment["_id"], {"needed_by": arrives_at}
+        )
+        self.post(shipment, "needs", needed_by=None)
+        self.ShipmentRepository.set_needs.assert_called_with(shipment["_id"], {"needed_by": None})
+        for refused in ("2027-01-20T00:00:00", "2040-01-01T00:00:00Z"):
+            self.assertEqual(self.post(shipment, "needs", stock_until=refused).status_code, 422)
+
+    def test_changing_one_date_keeps_the_other(self):
+        shipment = self.stored()
+        shipment["needed_by"] = self.view(shipment)["arrivesAt"] + timedelta(days=7)
+        view = self.post(shipment, "needs", stock_until=NOW.isoformat()).json()
+        self.assertEqual(view["impact"]["daysAfterNeed"], -7)
+        self.ShipmentRepository.set_needs.assert_called_once_with(
+            shipment["_id"], {"stock_until": NOW}
+        )
+
+    def test_request_without_dates_changes_nothing(self):
+        self.assertEqual(self.post(self.stored(), "needs").status_code, 200)
+        self.ShipmentRepository.set_needs.assert_not_called()
+
+
 class AlertTest(ShipmentTest):
     def alerts(self, shipment, *events, now=NOW):
         return present(shipment, list(events), now)["alerts"]
@@ -161,7 +259,10 @@ class AlertTest(ShipmentTest):
         review = self.ShipmentRepository.add_review.call_args.args[1]
         later = {"decided_at": NOW + timedelta(hours=1)}
         changed = {**shipment, "reviews": [review], "route_changes": [
-            {**later, "decided_by": "Sena", "reason": "x"}
+            {
+                **later, "decided_by": "Sena", "reason": "x",
+                "previous_route": shipment["route"],
+            }
         ]}
         [alert] = self.alerts(changed, attack)
         self.assertIsNone(alert["review"])

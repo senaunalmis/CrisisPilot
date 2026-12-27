@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.models.shipment import (
     AlertReviewRequest,
+    DeliveryNeeds,
     RerouteOptionsRequest,
     RerouteRequest,
     ShipmentRequest,
@@ -16,6 +17,7 @@ from app.services.shipment_service import (
     reroute,
     review_alert,
     track_shipment,
+    update_needs,
 )
 
 router = APIRouter()
@@ -60,6 +62,11 @@ def get_reroute_options(request: RerouteOptionsRequest, shipment: dict = Depends
 @router.post("/shipments/{shipment_id}/reroute")
 def change_route(request: RerouteRequest, shipment: dict = Depends(open_shipment)):
     return _answer(reroute, shipment, request)
+
+
+@router.post("/shipments/{shipment_id}/needs")
+def change_needs(request: DeliveryNeeds, shipment: dict = Depends(open_shipment)):
+    return update_needs(shipment, request)
 
 
 @router.post("/shipments/{shipment_id}/close", status_code=204)
