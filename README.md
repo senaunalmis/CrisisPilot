@@ -206,6 +206,16 @@ Answers questions in plain language, also in Turkish: "From Mersin to Singapore 
 
 The assistant changes nothing. The model receives the message and the previous query, but no shipments and no stored events. Messages go to the AI service, so do not write confidential information.
 
+### Case study: planner against real crises
+
+`backend/scripts/case_study.py` closes a passage for all pairs of the 50 busiest container ports and puts the proposed routes next to the ship traffic that PortWatch observed: the Red Sea attacks (January and February 2024) and the closure of the Strait of Hormuz (March to May 2026), each against the same months a year earlier.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.case_study
+```
+
+The comparison shows whether the direction is right, not the amount: every pair of ports counts the same, and the traffic has other causes too, such as the drought at the Panama Canal in 2023 and 2024. The planner does not know such limits or the size of ships. For part of the routes between East Asia and Europe it therefore proposes the Panama Canal first, unless a person marks it as closed.
+
 ---
 
 ## Decision Log
