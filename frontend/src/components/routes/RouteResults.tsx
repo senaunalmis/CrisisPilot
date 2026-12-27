@@ -63,6 +63,11 @@ export const RouteResults = ({ options, selectedIndex, onSelect }: RouteResultsP
         {route.passages.length > 0 && (
           <span className="block text-[11px] text-on-surface-variant mt-1">Via: {route.passages.join(', ')}</span>
         )}
+        {typeof route.eventDistanceKm === 'number' && (
+          <span className="block text-[11px] text-[#F85149] font-bold mt-1">
+            Passes about {route.eventDistanceKm} km from the event
+          </span>
+        )}
       </button>
     ))}
     <p className="text-[11px] text-on-surface-variant">

@@ -172,7 +172,7 @@ Generates operational recommendations including:
 
 ## Route Planning
 
-Calculates alternative sea routes when a passage such as the Suez Canal is closed. Passages near an event are preselected, and the user decides which ones are closed.
+Calculates alternative sea routes when a passage such as the Suez Canal is closed. Passages near an event are preselected, and the user decides which ones are closed. When the plan starts from an event, each route that comes within 300 km of it says so, also if no closed passage lies on it.
 
 Routes come from a shortest path algorithm, not from an AI model. The network and ports are from the [searoute](https://github.com/genthalili/searoute-py) package (Oak Ridge National Laboratory and Eurostat shipping lanes, UN/LOCODE ports). Results cover distance and sailing time only and are not for navigation.
 

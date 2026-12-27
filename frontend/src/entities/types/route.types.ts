@@ -51,6 +51,8 @@ export interface SeaRoute {
   passages: string[]
   /** [longitude, latitude] */
   coordinates: [number, number][]
+  /** Only when planned for an event. Null when the route does not come within 300 km of it. */
+  eventDistanceKm?: number | null
 }
 
 export interface RoutePlan {
