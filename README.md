@@ -232,6 +232,12 @@ The comparison shows whether the direction is right, not the amount: every pair 
 
 A person chooses one of the three courses of action, or describes another action, and gives a reason and their name. Each decision is added to a log that is never changed: a new decision becomes the current one and the earlier one stays. The log keeps whether the AI recommendation was followed, the model and the grounding rate of the analysis. There are no user accounts yet, so names are not verified.
 
+## Incident Report Draft
+
+From an analyzed event, a person can open a draft with the fields of the [incident reporting form](https://shipping.nato.int/nsc/incident-reporting.aspx) of the NATO Shipping Centre. Only the description is filled in, with the text and the source of the news report. The other fields ask for first-hand facts about a ship, so they stay empty and are marked instead of being guessed. Assessments of the AI model are left out.
+
+CrisisPilot does not send the report and does not store what is typed. The person copies it, checks it and sends it, only for a real incident. How reports are sent has to be decided when the system goes live.
+
 ## Evaluation
 
 `backend/scripts/run_evaluation.py` analyzes each historical event from its first-day description under three conditions: no past events (`llm_only`), past events found by keyword search (`keyword`), and by semantic search (`semantic`). The tested event is never given as a past event (leave-one-out). Results go to `backend/eval_results/`: one row per analysis, the full analyses for scoring by people, and averages per condition.

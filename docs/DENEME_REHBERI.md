@@ -72,7 +72,15 @@ Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 - [ ] Ümit Burnu rotasını gerekçeyle seç. **Beklenen:** rota haritada değişir, alarm kalmaz, değişiklik "Route changes" altında gerekçesiyle durur.
 - [ ] **Stop tracking** düğmesine bas ve sorulunca onayla. **Beklenen:** gönderi listeden kalkar.
 
-### B6. Bağlantı kesilirse
+### B6. Olay raporu taslağı
+
+- [ ] Live Events, **Analyzed** sekmesinde `DEMO: Missile attack on a container ship` olayını seç ve **Draft incident report** düğmesine bas. **Beklenen:** NATO Shipping Centre formunun 19 alanı. Yalnızca olay açıklaması dolu gelir ve kaynağı yazar; risk puanı gibi yapay zekâ değerlendirmeleri yer almaz.
+- [ ] Enlem alanının altına bak. **Beklenen:** olayın yaklaşık konumu yalnızca ipucu olarak yazar, alan boştur, çünkü form geminin konumunu ister.
+- [ ] Bir iki alanı uydurma bilgiyle doldurup **Copy report** düğmesine bas ve bir metin dosyasına yapıştır. **Beklenen:** doldurmadığın zorunlu alanlarda `[TO BE COMPLETED]` yazar.
+
+Bu adımda resmî forma gitmeyin: uydurma bir olay gerçek bir kuruma gönderilmemeli. Sistem kendisi hiçbir şey göndermez.
+
+### B7. Bağlantı kesilirse
 
 - [ ] İnterneti kapatıp backend'i yeniden başlat ve Route Planner'da rota hesapla. **Beklenen:** gemi trafiği yerine bir uyarı çıkar, rota yine hesaplanır. Harita boş kalabilir.
 
@@ -133,6 +141,7 @@ npm run build
 | `test_assistant.py` | Mesajın anlaşılması, bilinmeyen liman ve geçit |
 | `test_evaluation.py`, `test_rating.py` | Değerlendirme ve puanlama hesabı |
 | `test_case_study.py` | Kriz karşılaştırmasının sayımı |
+| `test_incident_reports.py` | Rapor taslağında tahmin ve yapay zekâ değerlendirmesi olmaması |
 | `test_demo.py` | Deneme modunun gerçek veritabanına dokunmaması |
 
 Ayrıca her özelliği tarayıcıda örnek olaylarla denedik (B bölümü) ve birleştirmeden önce kod incelemesinden geçirdik.

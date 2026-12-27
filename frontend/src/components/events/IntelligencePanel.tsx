@@ -89,6 +89,12 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onDecide, onSha
         >
           Find alternative routes
         </Link>
+        <Link
+          to={`/events/${selectedEvent.id}/report`}
+          className="block text-center border border-outline-variant text-on-surface py-2 rounded font-label-caps hover:bg-surface-variant"
+        >
+          Draft incident report
+        </Link>
 
         {/* Action Buttons */}
         <div className="flex gap-2 pt-4 border-t border-outline-variant">
