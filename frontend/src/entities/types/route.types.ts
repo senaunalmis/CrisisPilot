@@ -26,6 +26,9 @@ export interface PassageTraffic {
 }
 
 export interface TrafficReport {
+  receivedAt: string
+  /** PortWatch has not answered for more than a day */
+  isOutdated: boolean
   from: string
   to: string
   referenceFrom: string
