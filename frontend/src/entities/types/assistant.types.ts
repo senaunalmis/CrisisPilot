@@ -51,6 +51,11 @@ export interface ChoosePortAnswer {
   choices: Port[]
 }
 
+export interface MissingPortsAnswer extends Closures {
+  type: 'missingPorts'
+  missing: PortField[]
+}
+
 export interface ShipmentsAnswer extends Closures {
   type: 'shipments'
   shipments: {
@@ -85,7 +90,7 @@ export type AssistantAnswer =
   | ChoosePortAnswer
   | ShipmentsAnswer
   | EventsAnswer
-  | { type: 'missingPorts'; missing: PortField[] }
+  | MissingPortsAnswer
   | { type: 'problem'; message: string }
   | { type: 'help' }
 
