@@ -8,7 +8,6 @@ import { AnalysisDetail } from '@/pages/AnalysisDetail'
 import { SimulationDetail } from '@/pages/SimulationDetail'
 import { RoutePlanner } from '@/pages/RoutePlanner'
 import { Shipments } from '@/pages/Shipments'
-import { ResponsePlan } from '@/pages/ResponsePlan'
 import { DecisionLog } from '@/pages/DecisionLog'
 import { Assistant } from '@/pages/Assistant'
 
@@ -28,7 +27,6 @@ export const AppRouter = () => {
           <Route path="/routes" element={<RoutePlanner />} />
           <Route path="/shipments" element={<Shipments />} />
           <Route path="/assistant" element={<Assistant />} />
-          <Route path="/response" element={<ResponsePlan />} />
           <Route path="/decisions" element={<DecisionLog />} />
         </Routes>
       </div>

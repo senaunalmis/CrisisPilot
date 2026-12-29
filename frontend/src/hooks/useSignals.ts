@@ -29,7 +29,7 @@ export const useAnalyzeSignal = () => {
     mutationFn: (id: string) => signalService.analyzeSignal(id),
     onSuccess: () =>
       Promise.all(
-        [SIGNALS_KEY, ['events'], ['dashboard-metrics'], ['latest-critical-event']].map((queryKey) =>
+        [SIGNALS_KEY, ['events'], ['dashboard-metrics']].map((queryKey) =>
           queryClient.invalidateQueries({ queryKey })
         )
       ),
