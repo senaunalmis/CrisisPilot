@@ -5,8 +5,7 @@ import { Icon } from '@/shared/ui'
 const navItems = [
   { path: '/', label: 'Dashboard', icon: 'dashboard' },
   { path: '/events', label: 'Live Events', icon: 'sensors' },
-  // Impact Analysis (/analysis) is not finished, so it is left out of the menu.
-  // The page itself stays and says so.
+  { path: '/analysis', label: 'Impact Analysis', icon: 'hub' },
   { path: '/routes', label: 'Route Planner', icon: 'alt_route' },
   { path: '/shipments', label: 'Shipments', icon: 'directions_boat' },
   { path: '/assistant', label: 'Assistant', icon: 'chat' },

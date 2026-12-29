@@ -24,7 +24,7 @@ export const AnalysisDetail = () => {
   return (
     <main className="flex-1 p-gutter overflow-y-auto">
       <div className="mb-6">
-        <h1 className="text-headline-md font-headline-md font-bold text-on-surface">Impact Analysis</h1>
+        <h1 className="text-headline-md font-headline-md font-bold text-on-surface">Analysis Details</h1>
         <p className="text-on-surface-variant text-sm mt-1">{event.zoneName}</p>
       </div>
 
