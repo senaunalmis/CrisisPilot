@@ -28,6 +28,7 @@ from itertools import combinations
 from pathlib import Path
 from statistics import median
 
+from app.services.impact_service import PORTS
 from app.services.route_service import CAPES, PASSAGES, get_ports, plan_routes
 from app.services.traffic_service import CHOKEPOINTS, _query, _statistic
 
@@ -40,18 +41,6 @@ PROCESSES = 6
 EUROPE = ("BE", "DE", "ES", "GR", "NL")
 OBSERVED = CHOKEPOINTS | {"south_africa": "chokepoint7"}
 MEASURES = {"n_total": "all ships", "n_container": "container ships", "capacity": "capacity"}
-
-# The 50 busiest container ports of 2024 (Lloyd's List, One Hundred Container
-# Ports 2025). Where the network has no point of
-# that name, a port close by stands for it: Taicang for Suzhou, Qinzhou for
-# Beibu Gulf, Tangier for Tanger-Med, Surabaya for Tanjung Perak.
-PORTS = """
-CNSHA SGSIN CNNGB CNSZX CNTAO CNCAN KRPUS CNTSN AEJEA MYPKG
-NLRTM HKHKG BEANR CNXMN MYTPP USLAX MATNG CNTAC USLGB THLCH
-TWKHH VNSGN CNQZH USNYC INMUN IDTPP DEHAM LKCMB VNHPH VNCMT
-INNSA CNRZH CNLYG CNYIK USSAV PHMNL BRSSZ ESVLC AEAUH CNDLC
-PAONX CNYNT GRPIR ESALG JPTYO DEBRV IDSUB USHOU CNDGG PABLB
-""".split()
 
 
 @dataclass(frozen=True)

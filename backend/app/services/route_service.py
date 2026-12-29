@@ -59,7 +59,7 @@ class RouteError(ValueError):
 
 
 @cache
-def _get_network():
+def get_network():
     """The sea network, in which only the passages themselves can be closed."""
     network = searoute.setup_M()
 
@@ -80,7 +80,7 @@ def _get_network():
 
 @cache
 def get_ports() -> dict[str, dict]:
-    network = _get_network()
+    network = get_network()
 
     def is_near_network(point) -> bool:
         return distance(point, network.kdtree.query(point)) <= MAX_PORT_ACCESS_KM
@@ -94,12 +94,14 @@ def get_ports() -> dict[str, dict]:
 
 def list_ports() -> list[dict]:
     return sorted(
-        (
-            {"code": code, "name": port["name"], "country": _country_name(port["cty"])}
-            for code, port in get_ports().items()
-        ),
+        (describe_port(code) for code in get_ports()),
         key=lambda port: (port["name"], port["code"])
     )
+
+
+def describe_port(code: str) -> dict:
+    port = get_ports()[code]
+    return {"code": code, "name": port["name"], "country": _country_name(port["cty"])}
 
 
 def list_passages() -> list[dict]:
@@ -115,7 +117,7 @@ def find_passages_near(location: dict | None) -> list[str]:
     # An event in front of a passage can affect it too.
     return sorted({
         passage
-        for start, end, edge in _get_network().edges(data=True)
+        for start, end, edge in get_network().edges(data=True)
         if (passage := edge.get("passage") or edge.get("approach")) in PASSAGES
         and min(distance(point, start), distance(point, end)) <= NEAR_PASSAGE_KM
     })
@@ -136,7 +138,7 @@ def find_passage_at(position, next_point, passages: list[str]) -> str | None:
 def _passage_edges() -> list[tuple]:
     return [
         (start, end, edge["passage"])
-        for start, end, edge in _get_network().edges(data=True)
+        for start, end, edge in get_network().edges(data=True)
         if edge.get("passage") in PASSAGES
     ]
 
@@ -220,7 +222,7 @@ def find_route(start, end, closed: frozenset) -> dict | None:
             units="naut",
             restrictions=[*NEVER_USED, *closed],
             return_passages=True,
-            M=_get_network(),
+            M=get_network(),
         )
 
     coordinates = feature.geometry["coordinates"]

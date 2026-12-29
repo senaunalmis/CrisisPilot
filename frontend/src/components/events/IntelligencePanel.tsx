@@ -90,6 +90,12 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onDecide, onSha
           Find alternative routes
         </Link>
         <Link
+          to={`/analysis?event=${selectedEvent.id}`}
+          className="block text-center border border-primary text-primary py-2 rounded font-label-caps hover:bg-primary/10"
+        >
+          Assess the impact
+        </Link>
+        <Link
           to={`/events/${selectedEvent.id}/report`}
           className="block text-center border border-outline-variant text-on-surface py-2 rounded font-label-caps hover:bg-surface-variant"
         >

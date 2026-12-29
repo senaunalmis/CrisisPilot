@@ -153,19 +153,13 @@ This improves:
 
 ## Impact Analysis
 
-Visualizes how disruptions propagate through:
+Shows what happens if a person marks passages as closed. When opened from an event, the passages near it are preselected.
 
-* Supply chains
-* Industries
-* Regions
-* Economies
+* How many connections between the 50 busiest container ports lose their usual route, how many are left without any sea route, and the extra sailing time
+* Which passages and capes the routes move to, and which ports are affected most
+* Which tracked shipments still have a closed passage ahead
 
-Provides:
-
-* Dependency mapping
-* Logistics impact
-* Industry exposure
-* Scenario simulations
+The figures come from the shortest path algorithm of the Route Planner, not from an AI model, and match the case study below. Every port pair counts the same, so they show how far a closure reaches, not how much trade it affects. Ship size, canal capacity, port time and cost are not considered.
 
 ---
 
@@ -546,71 +540,6 @@ GET /analysis/ingest
 ```
 
 Triggers RSS ingestion pipeline.
-
----
-
-# Impact Analysis Module
-
-The Impact Analysis page visualizes:
-
-## Industry Impact
-
-* Manufacturing
-* Retail
-* Energy
-
----
-
-## Logistics Routing
-
-Alternative hubs:
-
-* Dubai
-* Singapore
-* Rotterdam
-* Others
-
----
-
-## Cascading Dependency Map
-
-```text
-Source Event
-      ↓
-Supply Chain
-      ↓
-Industries
-      ↓
-Regions
-      ↓
-Economic Impact
-```
-
----
-
-## AI Reasoning Log
-
-Displays:
-
-* Executive summary
-* Strategy reasoning
-* Risk explanations
-
----
-
-## What-if Simulations
-
-Future capability:
-
-```text
-Port Closure
-      ↓
-Delay Projection
-      ↓
-Cost Projection
-      ↓
-Mitigation Recommendation
-```
 
 ---
 

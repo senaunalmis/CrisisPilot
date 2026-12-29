@@ -11,6 +11,7 @@ from app.routes.analysis import router as analysis_router
 from app.routes.assistant import router as assistant_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.decisions import router as decisions_router
+from app.routes.impact import router as impact_router
 from app.routes.incident_reports import router as incident_reports_router
 from app.routes.routes import router as routes_router
 from app.routes.shipments import router as shipments_router
@@ -38,6 +39,10 @@ app.include_router(
 )
 app.include_router(
     decisions_router,
+    prefix="/api"
+)
+app.include_router(
+    impact_router,
     prefix="/api"
 )
 app.include_router(
