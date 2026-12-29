@@ -5,6 +5,7 @@ import { TrafficTable } from '@/components/routes/TrafficTable'
 import type { Event, Passage } from '@/entities/types'
 import { useImpact } from '@/hooks/useImpact'
 import { useRouteEvent, useRouteOptions } from '@/hooks/useRoutePlanning'
+import { useSettledValue } from '@/hooks/useSettledValue'
 import { ErrorState, LoadingState } from '@/shared/ui'
 
 /** What happens to the container network and to the tracked shipments when passages close. */
@@ -37,7 +38,9 @@ interface ImpactViewProps {
 
 const ImpactView = ({ passages, event, affectedPassages }: ImpactViewProps) => {
   const [closedPassages, setClosedPassages] = useState(affectedPassages)
-  const impact = useImpact(closedPassages)
+  const settledPassages = useSettledValue(closedPassages)
+  const impact = useImpact(settledPassages)
+  const isSettled = settledPassages === closedPassages
 
   const togglePassage = (id: string) =>
     setClosedPassages((current) =>
@@ -69,9 +72,9 @@ const ImpactView = ({ passages, event, affectedPassages }: ImpactViewProps) => {
       <div className="flex-1 min-w-0 overflow-y-auto p-gutter" aria-live="polite">
         {closedPassages.length === 0 ? (
           <p className="text-sm text-on-surface-variant">Mark at least one passage as closed.</p>
-        ) : impact.data ? (
+        ) : isSettled && impact.data ? (
           <ImpactResults impact={impact.data} />
-        ) : impact.error ? (
+        ) : isSettled && impact.error ? (
           <ErrorState message="The impact could not be calculated" onRetry={() => impact.refetch()} />
         ) : (
           <LoadingState />

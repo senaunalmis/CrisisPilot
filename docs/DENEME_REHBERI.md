@@ -86,6 +86,7 @@ Bu adımda resmî forma gitmeyin: uydurma bir olay gerçek bir kuruma gönderilm
 
 - [ ] Live Events'te `DEMO: Missile attack on a container ship` olayından **Assess the impact** düğmesine bas. **Beklenen:** Bab el-Mandeb işaretli gelir. Birkaç saniye sonra: 1225 liman çiftinin 319'u (%26) alışılmış rotasını kaybeder, rotasız kalan yoktur, tipik uzama 10,3 gündür. Ümit Burnu 33'ten 260'a çıkar.
 - [ ] Bab el-Mandeb işaretini kaldırıp Strait of Hormuz'u işaretle. **Beklenen:** 96 çift etkilenir ve 96'sı da rotasız kalır. En çok etkilenen limanlar Birleşik Arap Emirlikleri'ndedir.
+- [ ] Yalnızca Bosporus'u işaretle. **Beklenen:** %0 çıkar, ama üstte 50 limandan hiçbirinin buradan geçmediği ve Karadeniz limanlarının yine de kapanabileceği yazar.
 - [ ] B5'te takip ettiğin bir gönderi hâlâ listedeyse ve yolu kapalı geçitten geçiyorsa **Beklenen:** "Your shipments" altında adı görünür.
 
 ### B8. Bağlantı kesilirse

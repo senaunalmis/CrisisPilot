@@ -28,7 +28,7 @@ from itertools import combinations
 from pathlib import Path
 from statistics import median
 
-from app.services.impact_service import PORTS
+from app.services.container_network import PORTS
 from app.services.route_service import CAPES, PASSAGES, get_ports, plan_routes
 from app.services.traffic_service import CHOKEPOINTS, _query, _statistic
 

@@ -8,7 +8,7 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.services.impact_service import PORTS, find_all_routes
+from app.services.container_network import find_all_routes
 from app.services.route_service import CAPES, PASSAGES, find_route, get_ports
 
 NAMES = PASSAGES.keys() | CAPES.keys()
@@ -73,9 +73,11 @@ class ImpactTest(unittest.TestCase):
                     self.assertAlmostEqual(planned["distance_nm"], quick["distance_nm"], delta=1)
                     self.assertEqual(planned["passages"] & NAMES, quick["passages"] & NAMES)
 
-    def test_ports_are_known(self):
-        self.assertEqual(len(set(PORTS)), 50)
-        self.assertLessEqual(set(PORTS), get_ports().keys())
+    def test_a_passage_that_no_pair_uses(self):
+        impact = self.assess("bosporus")
+        self.assertEqual((impact["affected"], impact["ports"]), (0, []))
+        [bosporus] = [passage for passage in impact["passages"] if passage["id"] == "bosporus"]
+        self.assertEqual(bosporus["before"], 0)
 
 
 if __name__ == "__main__":
