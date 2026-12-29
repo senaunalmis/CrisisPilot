@@ -103,7 +103,10 @@ class AssistantTest(unittest.TestCase):
     def test_asks_for_missing_and_unclear_ports(self):
         self.assertEqual(
             self.ask(origin={"name": None, "country": "Germany"})["answer"],
-            {"type": "missingPorts", "missing": ["origin"]},
+            {
+                "type": "missingPorts", "missing": ["origin"],
+                "closedPassages": [], "otherClosures": [],
+            },
         )
         reply = self.ask(origin={"name": "Tripoli", "country": None})
         self.assertEqual(reply["answer"]["type"], "choosePort")
@@ -121,6 +124,14 @@ class AssistantTest(unittest.TestCase):
         self.assertEqual(later["answer"]["origin"]["code"], "LYTIP")
         other = self.ask(previous=previous, origin={"name": "Tripoli", "country": "Lebanon"})
         self.assertEqual(other["answer"]["origin"]["code"], "LBKYE")
+
+    def test_a_closure_without_ports_is_repeated_and_the_ports_are_asked(self):
+        answer = self.ask(
+            origin=None, destination=None, closed_passages=["suez"], other_closures=["Black Sea"]
+        )["answer"]
+        self.assertEqual(answer["missing"], ["origin", "destination"])
+        self.assertEqual(answer["closedPassages"], [{"id": "suez", "name": "Suez Canal"}])
+        self.assertEqual(answer["otherClosures"], ["Black Sea"])
 
     def test_impossible_values_are_explained(self):
         for changes in (

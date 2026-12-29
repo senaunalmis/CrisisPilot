@@ -63,9 +63,11 @@ def build_prompt(message: str, previous: AssistantQuery | None) -> str:
 
     intent:
     route: the person asks for a sea route, its distance, duration or alternatives,
-      or changes something about the previous route
+      or changes something about the previous route. Also when the person asks what
+      happens if a passage, sea or port is closed, even without naming any port
     shipments: the person asks about their own tracked ships, shipments or alerts
-    events: the person asks which crises, risks or disruptions there are
+    events: the person asks which crises, risks or disruptions there are now.
+      A place that the person only supposes to be closed is not an event
     other: anything else
 
     origin, destination: the seaports, each with the usual English name and the
@@ -142,7 +144,7 @@ def _answer_route(query: AssistantQuery) -> dict:
         field for field in ("origin", "destination") if getattr(query, field) is None
     ]
     if missing:
-        return {"type": "missingPorts", "missing": missing}
+        return {"type": "missingPorts", "missing": missing, **_describe_closures(query)}
 
     ports = {}
     for field in ("origin", "destination"):

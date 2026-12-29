@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import type { AssistantAnswer, EventsAnswer, Port, ShipmentsAnswer } from '@/entities/types'
+import type { AssistantAnswer, EventsAnswer, MissingPortsAnswer, Port, ShipmentsAnswer } from '@/entities/types'
 import { IgnoredClosures } from './IgnoredClosures'
 import { RouteReply } from './RouteReply'
 
@@ -42,15 +42,7 @@ export const ReplyView = ({ answer, onChoosePort }: ReplyViewProps) => {
         </div>
       )
     case 'missingPorts':
-      return (
-        <p>
-          {answer.missing.length === 2
-            ? 'From which port to which port?'
-            : answer.missing[0] === 'origin'
-              ? 'From which port does the ship leave?'
-              : 'Which port is the destination?'}
-        </p>
-      )
+      return <MissingPortsReply answer={answer} />
     case 'shipments':
       return <ShipmentsReply answer={answer} />
     case 'events':
@@ -65,6 +57,24 @@ export const ReplyView = ({ answer, onChoosePort }: ReplyViewProps) => {
         </p>
       )
   }
+}
+
+const MissingPortsReply = ({ answer }: { answer: MissingPortsAnswer }) => {
+  const closedNames = answer.closedPassages.map((passage) => passage.name).join(', ')
+
+  return (
+    <div className="space-y-2">
+      {closedNames && <p>Closed: {closedNames}. The effect depends on the route.</p>}
+      <IgnoredClosures places={answer.otherClosures} />
+      <p>
+        {answer.missing.length === 2
+          ? 'From which port to which port?'
+          : answer.missing[0] === 'origin'
+            ? 'From which port does the ship leave?'
+            : 'Which port is the destination?'}
+      </p>
+    </div>
+  )
 }
 
 const ShipmentsReply = ({ answer }: { answer: ShipmentsAnswer }) => {

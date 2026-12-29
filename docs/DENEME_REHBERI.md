@@ -104,7 +104,7 @@ Elasticsearch'ü sonradan açtıysan `scripts.demo` komutunu yeniden başlat. Ge
 - [ ] Live Events, **Incoming News**: `DEMO: Storm closes a port` haberinde **Analyze** düğmesine bas. **Beklenen:** iki dakika kadar sonra üç hareket tarzı, tam bir öneri ve kaynak etiketleri.
 - [ ] Assistant: "Mersin'den Singapur'a Süveyş kapalıyken nasıl gideriz?" yaz. **Beklenen:** anlaşılan limanlar ve kapalı geçit yazılır, rotalar hesaplanır.
 - [ ] Assistant: "Gemilerimde alarm var mı?" yaz. **Beklenen:** Shipments sayfasındaki alarmlarla aynı bilgi.
-- [ ] Assistant: "Karadeniz kapalıysa ne olur?" yaz. **Beklenen:** bu kapanmanın hesaba katılmadığı söylenir ya da eksik bilgi istenir; rakam uydurulmaz.
+- [ ] Assistant: "Karadeniz kapalıysa ne olur?" yaz. **Beklenen:** Karadeniz kapanmasının hesaba katılamadığı söylenir ve hangi limandan hangi limana gidileceği sorulur; rakam uydurulmaz.
 
 ## D. Otomatik testler
 
