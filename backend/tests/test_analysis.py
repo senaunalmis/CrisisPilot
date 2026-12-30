@@ -213,9 +213,10 @@ class AnalyzeEndpointTest(unittest.TestCase):
             patcher = patch.object(settings, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        sleep = patch.object(evren_client.time, "sleep")
-        self.sleep = sleep.start()
-        self.addCleanup(sleep.stop)
+        # Only the module of the client: the threads of MongoDB sleep too.
+        clock = patch.object(evren_client, "time")
+        self.sleep = clock.start().sleep
+        self.addCleanup(clock.stop)
         post = patch.object(evren_client.httpx, "post", side_effect=responses)
         self.post = post.start()
         self.addCleanup(post.stop)
