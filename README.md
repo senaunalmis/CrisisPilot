@@ -172,6 +172,8 @@ Generates operational recommendations including:
 * Resource prioritization
 * Risk reduction approaches
 
+They are shown with each event on the Live Events page, where the decision is also recorded.
+
 ---
 
 ## Route Planning
