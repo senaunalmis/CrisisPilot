@@ -66,7 +66,7 @@ def change_route(request: RerouteRequest, shipment: dict = Depends(open_shipment
 
 @router.post("/shipments/{shipment_id}/needs")
 def change_needs(request: DeliveryNeeds, shipment: dict = Depends(open_shipment)):
-    return update_needs(shipment, request)
+    return _answer(update_needs, shipment, request)
 
 
 @router.post("/shipments/{shipment_id}/close", status_code=204)

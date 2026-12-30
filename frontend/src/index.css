@@ -3,6 +3,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Without this the calendar icon is black on the dark fields. */
+input[type='date'],
+input[type='datetime-local'] {
+  color-scheme: dark;
+}
+
 .grid-bg {
   background-image: 
     linear-gradient(to right, rgba(48, 54, 61, 0.2) 1px, transparent 1px),

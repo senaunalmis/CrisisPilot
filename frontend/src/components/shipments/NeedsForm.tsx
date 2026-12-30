@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useChangeNeeds } from '@/hooks/useShipments'
 import type { DeliveryNeeds, Shipment } from '@/entities/types'
 import { fromDateInput, toDateInput } from '@/utils/dateInput'
-import { NeedFields } from './NeedFields'
+import { NeedFields, isNeedPossible } from './NeedFields'
 
 interface NeedsFormProps {
   shipment: Shipment
@@ -19,8 +19,12 @@ export const NeedsForm = ({ shipment, onClose }: NeedsFormProps) => {
   const [neededBy, setNeededBy] = useState(initial.neededBy)
   const [stockUntil, setStockUntil] = useState(initial.stockUntil)
 
+  const departureDay = toDateInput(shipment.departedAt)
+  const isPossible = isNeedPossible(neededBy, departureDay)
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
+    if (!isPossible) return
     // Only what the person changed is sent, so that it cannot undo the change of somebody else.
     const needs: Partial<DeliveryNeeds> = {}
     if (neededBy !== initial.neededBy) needs.needed_by = fromDateInput(neededBy)
@@ -31,6 +35,7 @@ export const NeedsForm = ({ shipment, onClose }: NeedsFormProps) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-2">
       <NeedFields
+        departureDay={departureDay}
         neededBy={neededBy}
         stockUntil={stockUntil}
         onNeededByChange={setNeededBy}
@@ -39,7 +44,7 @@ export const NeedsForm = ({ shipment, onClose }: NeedsFormProps) => {
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={change.isPending}
+          disabled={!isPossible || change.isPending}
           className="flex-1 border border-primary text-primary py-1 rounded text-xs font-bold disabled:opacity-50"
         >
           {change.isPending ? 'Saving...' : 'Save dates'}
@@ -50,7 +55,7 @@ export const NeedsForm = ({ shipment, onClose }: NeedsFormProps) => {
       </div>
       {change.isError && (
         <p role="alert" className="text-xs text-[#d29922]">
-          The dates could not be saved. They must be within two years of today.
+          The dates could not be saved. They must be within two years of today, and the delivery not before the departure.
         </p>
       )}
     </form>
