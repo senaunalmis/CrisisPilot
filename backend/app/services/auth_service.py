@@ -6,6 +6,7 @@ import secrets
 from datetime import datetime, timedelta
 from threading import Lock
 
+from app.models.auth import MAX_PASSWORD_LENGTH
 from app.repositories.user_repository import SessionRepository, UserRepository
 from app.utils.clock import utc_now
 
@@ -41,8 +42,10 @@ def save_account(username: str, name: str, password: str):
         raise AccountError("Use 2 to 50 of these for the username: a-z, 0-9, dot, hyphen, underscore.")
     if not 1 <= len(name) <= 100:
         raise AccountError("The name must have 1 to 100 characters.")
-    if len(password) < MIN_PASSWORD_LENGTH:
-        raise AccountError(f"The password must have at least {MIN_PASSWORD_LENGTH} characters.")
+    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
+        raise AccountError(
+            f"The password must have {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters."
+        )
 
     UserRepository.save({"_id": username, "name": name, "password": _hash_password(password)})
     SessionRepository.remove_of_user(username)

@@ -9,6 +9,7 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.models.auth import MAX_PASSWORD_LENGTH
 from app.services import auth_service
 from app.services.auth_service import MAX_ATTEMPTS, SESSION_LENGTH, AccountError, save_account
 from app.utils.clock import utc_now
@@ -138,9 +139,14 @@ class AuthTest(unittest.TestCase):
         self.assertEqual(self.sign_in().status_code, 401)
         self.assertEqual(self.sign_in(password="another long password").json()["user"]["name"], "Sena, planner")
 
+    def test_the_longest_password_can_sign_in(self):
+        save_account("sena", "Sena", "x" * MAX_PASSWORD_LENGTH)
+        self.assertEqual(self.sign_in(password="x" * MAX_PASSWORD_LENGTH).status_code, 200)
+
     def test_unusable_accounts_are_refused(self):
         for username, name, password in [
             ("s", "Sena", PASSWORD), ("şevval", "Şevval", PASSWORD), ("ok", " ", PASSWORD), ("ok", "Name", "short"),
+            ("ok", "Name", "x" * (MAX_PASSWORD_LENGTH + 1)),
         ]:
             with self.subTest(username=username, name=name), self.assertRaises(AccountError):
                 save_account(username, name, password)

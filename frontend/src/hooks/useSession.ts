@@ -3,6 +3,10 @@ import { authService } from '@/services/authService'
 
 export const SESSION_KEY = ['session']
 
+/** All tabs share one session, so the others must hear when the person changes. */
+export const sessionChannel = new BroadcastChannel('crisispilot.session')
+const tellOtherTabs = () => sessionChannel.postMessage('changed')
+
 /** The person who is signed in, or null */
 export const useSession = () => {
   return useQuery({
@@ -24,6 +28,7 @@ export const useSignIn = () => {
       // Nothing that an earlier person loaded stays on the screen.
       queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== SESSION_KEY[0] })
       queryClient.setQueryData(SESSION_KEY, user)
+      tellOtherTabs()
     },
   })
 }
@@ -33,6 +38,9 @@ export const useSignOut = () => {
 
   return useMutation({
     mutationFn: authService.signOut,
-    onSuccess: () => queryClient.setQueryData(SESSION_KEY, null),
+    onSuccess: () => {
+      queryClient.setQueryData(SESSION_KEY, null)
+      tellOtherTabs()
+    },
   })
 }

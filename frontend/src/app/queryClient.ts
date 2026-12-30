@@ -1,6 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { SESSION_KEY } from '@/hooks/useSession'
+import { SESSION_KEY, sessionChannel } from '@/hooks/useSession'
 
 const isSignedOut = (error: unknown) => isAxiosError(error) && error.response?.status === 401
 
@@ -20,3 +20,6 @@ export const queryClient: QueryClient = new QueryClient({
     },
   },
 })
+
+// Without this, a form would name one person while the backend records another.
+sessionChannel.onmessage = () => queryClient.invalidateQueries({ queryKey: SESSION_KEY })
