@@ -1,9 +1,8 @@
 import { useState, type KeyboardEvent } from 'react'
 import type { Port } from '@/entities/types'
+import { formatPort } from '@/utils/findPort'
 
 export const PORT_LIST_ID = 'ports'
-
-export const formatPort = (port: Port) => `${port.name}, ${port.country} (${port.code})`
 
 interface PortInputProps {
   label: string

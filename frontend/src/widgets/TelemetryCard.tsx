@@ -35,7 +35,7 @@ export const TelemetryCard = ({ metric }: TelemetryCardProps) => {
   }
 
   return (
-    <Card className="p-density-med flex flex-col justify-between relative overflow-hidden">
+    <Card className="p-density-med flex flex-col relative overflow-hidden">
       {metric.icon && (
         <div className="absolute top-0 right-0 p-2">
           <Icon name={metric.icon} className="text-outline text-[16px]" />

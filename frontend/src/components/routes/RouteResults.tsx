@@ -1,4 +1,5 @@
 import type { RoutePlan, SeaRoute } from '@/entities/types'
+import { Icon } from '@/shared/ui'
 
 export interface RouteOption {
   label: string
@@ -64,8 +65,9 @@ export const RouteResults = ({ options, selectedIndex, onSelect }: RouteResultsP
           <span className="block text-[11px] text-on-surface-variant mt-1">Via: {route.passages.join(', ')}</span>
         )}
         {typeof route.eventDistanceKm === 'number' && (
-          <span className="block text-[11px] text-[#F85149] font-bold mt-1">
-            Passes about {route.eventDistanceKm} km from the event
+          <span className="flex items-center gap-1 text-[11px] text-[#F85149] font-bold mt-1">
+            <Icon name="warning" className="text-[14px]" />
+            Warning: passes about {route.eventDistanceKm} km from the event
           </span>
         )}
       </button>

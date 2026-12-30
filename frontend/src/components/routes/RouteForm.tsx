@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { RouteOptions, RoutePlanRequest } from '@/entities/types'
-import { PortInput, PortList, formatPort } from './PortInput'
+import { findPort, formatPort } from '@/utils/findPort'
+import { PortInput, PortList } from './PortInput'
 import { TrafficTable } from './TrafficTable'
 
 const DEFAULT_SPEED_KNOTS = '14'
@@ -35,7 +36,7 @@ interface RouteFormProps {
   /** Port codes and values that replace the remembered supply line */
   prefill?: RoutePrefill
   isPlanning: boolean
-  /** Plan the remembered supply line at once, e.g. when opened from an event. */
+  /** Plan the supply line that the form starts with at once, e.g. when opened from an event. */
   planOnOpen: boolean
   onSubmit: (request: RoutePlanRequest) => void
 }
@@ -55,12 +56,8 @@ export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, plan
   const [speed, setSpeed] = useState(prefill?.speed || DEFAULT_SPEED_KNOTS)
   const [closedPassages, setClosedPassages] = useState(prefill?.closedPassages ?? affectedPassages)
 
-  const portCodes = useMemo(
-    () => new Map(options.ports.map((port) => [formatPort(port), port.code])),
-    [options.ports]
-  )
-  const originCode = portCodes.get(origin)
-  const destinationCode = portCodes.get(destination)
+  const originCode = useMemo(() => findPort(options.ports, origin)?.code, [options.ports, origin])
+  const destinationCode = useMemo(() => findPort(options.ports, destination)?.code, [options.ports, destination])
   const speedKnots = Number(speed)
   const isReady =
     originCode !== undefined &&
@@ -68,6 +65,13 @@ export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, plan
     originCode !== destinationCode &&
     speedKnots > 0 &&
     speedKnots <= MAX_SPEED_KNOTS
+
+  const getMissing = () => {
+    if (!originCode) return 'From: choose a port from the suggestions, or type its name or code.'
+    if (!destinationCode) return 'To: choose a port from the suggestions, or type its name or code.'
+    if (originCode === destinationCode) return 'Choose two different ports.'
+    return `Enter a speed of up to ${MAX_SPEED_KNOTS} knots.`
+  }
 
   const togglePassage = (id: string) =>
     setClosedPassages((current) =>
@@ -90,12 +94,16 @@ export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, plan
     submit()
   }
 
-  const hasPlannedOnOpen = useRef(false)
+  const shouldPlanNow = useRef(planOnOpen && isReady)
   useEffect(() => {
-    if (planOnOpen && isReady && !hasPlannedOnOpen.current) {
-      hasPlannedOnOpen.current = true
+    if (!shouldPlanNow.current) return
+    // Not at once: in development React mounts the page twice, and a request
+    // of the first time would leave the button on "Calculating..." for ever.
+    const start = setTimeout(() => {
+      shouldPlanNow.current = false
       submit()
-    }
+    })
+    return () => clearTimeout(start)
   })
 
   return (
@@ -129,9 +137,7 @@ export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, plan
       >
         {isPlanning ? 'Calculating...' : 'Calculate routes'}
       </button>
-      {!isReady && (
-        <p className="text-[11px] text-on-surface-variant">Choose two different ports from the suggestions.</p>
-      )}
+      {!isReady && <p className="text-[11px] text-on-surface-variant">{getMissing()}</p>}
     </form>
   )
 }
