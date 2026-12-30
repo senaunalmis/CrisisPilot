@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { RouteOption } from '@/components/routes/RouteResults'
 import { TrafficTable } from '@/components/routes/TrafficTable'
 import { useCloseShipment } from '@/hooks/useShipments'
+import { Button } from '@/shared/ui'
 import type { Passage, Shipment } from '@/entities/types'
 import { AlertItem } from './AlertItem'
 import { ImpactSection } from './ImpactSection'
@@ -67,12 +68,9 @@ export const ShipmentDetails = ({ shipment, passages, onStartReroute, onPreview 
         <ReroutePanel shipment={shipment} passages={passages} onPreview={onPreview} onClose={stopRerouting} />
       ) : (
         shipment.status !== 'arrived' && (
-          <button
-            onClick={startRerouting}
-            className="w-full bg-primary text-on-primary py-1.5 rounded text-xs font-bold hover:bg-primary/90"
-          >
+          <Button size="sm" onClick={startRerouting} className="w-full">
             Change the route
-          </button>
+          </Button>
         )
       )}
 
@@ -93,23 +91,29 @@ export const ShipmentDetails = ({ shipment, passages, onStartReroute, onPreview 
       )}
 
       {isClosing ? (
-        <p className="text-xs text-on-surface">
-          Stop tracking? The record is kept, but it leaves this list.{' '}
-          <button
-            onClick={() => close.mutate(shipment.id)}
-            disabled={close.isPending}
-            className="text-[#F85149] hover:underline"
-          >
-            Stop tracking
-          </button>{' '}
-          <button onClick={() => setIsClosing(false)} className="text-on-surface-variant hover:underline">
-            Cancel
-          </button>
-        </p>
+        <div className="rounded border border-[#DA3633] p-2 space-y-2">
+          <p className="text-xs text-on-surface">
+            <span className="font-bold">Stop tracking this shipment?</span> The record is kept, but it leaves this list.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => close.mutate(shipment.id)}
+              disabled={close.isPending}
+              className="flex-1"
+            >
+              {close.isPending ? 'Stopping...' : 'Stop tracking'}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setIsClosing(false)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
       ) : (
-        <button onClick={() => setIsClosing(true)} className="text-xs text-on-surface-variant hover:text-on-surface">
+        <Button variant="outline" size="sm" onClick={() => setIsClosing(true)} className="w-full">
           Stop tracking
-        </button>
+        </Button>
       )}
       {close.isError && (
         <p role="alert" className="text-xs text-[#d29922]">

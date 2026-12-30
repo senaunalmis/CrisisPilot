@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useChangeNeeds } from '@/hooks/useShipments'
+import { Button } from '@/shared/ui'
 import type { DeliveryNeeds, Shipment } from '@/entities/types'
 import { fromDateInput, toDateInput } from '@/utils/dateInput'
 import { NeedFields, isNeedPossible } from './NeedFields'
@@ -42,16 +43,12 @@ export const NeedsForm = ({ shipment, onClose }: NeedsFormProps) => {
         onStockUntilChange={setStockUntil}
       />
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={!isPossible || change.isPending}
-          className="flex-1 border border-primary text-primary py-1 rounded text-xs font-bold disabled:opacity-50"
-        >
+        <Button type="submit" size="sm" disabled={!isPossible || change.isPending} className="flex-1">
           {change.isPending ? 'Saving...' : 'Save dates'}
-        </button>
-        <button type="button" onClick={onClose} className="px-3 text-xs text-on-surface-variant hover:text-on-surface">
+        </Button>
+        <Button variant="outline" size="sm" onClick={onClose}>
           Cancel
-        </button>
+        </Button>
       </div>
       {change.isError && (
         <p role="alert" className="text-xs text-[#d29922]">

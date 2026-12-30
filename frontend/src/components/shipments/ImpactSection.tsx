@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button, Icon } from '@/shared/ui'
 import type { Passage, Shipment } from '@/entities/types'
 import { ImpactLines } from './ImpactLines'
 import { NeedsForm } from './NeedsForm'
@@ -37,9 +38,10 @@ export const ImpactSection = ({ shipment, passages }: ImpactSectionProps) => {
       {isEditing ? (
         <NeedsForm shipment={shipment} onClose={() => setIsEditing(false)} />
       ) : (
-        <button onClick={() => setIsEditing(true)} className="text-xs text-primary hover:underline">
-          {hasNeeds ? 'Change the required date or stock' : 'Add the required date or stock to see the effect'}
-        </button>
+        <Button variant="outline" size="sm" onClick={() => setIsEditing(true)} className="w-full">
+          <Icon name="edit_calendar" className="text-base leading-none" />
+          {hasNeeds ? 'Change the required date or stock' : 'Add the required date or stock'}
+        </Button>
       )}
       <p className="text-[10px] text-on-surface-variant">
         Estimated from the sailing time only. Port time and transport inland come on top.

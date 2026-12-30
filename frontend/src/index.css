@@ -9,6 +9,61 @@ input[type='datetime-local'] {
   color-scheme: dark;
 }
 
+/* What is printed instead of the page, if a page has such a part. */
+.print-page {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  body:has(> .print-page) {
+    background: white;
+  }
+
+  body:has(> .print-page) > #root {
+    display: none;
+  }
+
+  .print-page {
+    display: block;
+    color: black;
+    font: 10.5pt/1.45 Inter, sans-serif;
+  }
+
+  .print-page h1 {
+    font-size: 16pt;
+    font-weight: 700;
+  }
+
+  .print-page > p {
+    margin: 2pt 0 12pt;
+    color: #444;
+  }
+
+  .print-page table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-page th,
+  .print-page td {
+    padding: 5pt 6pt;
+    border: 0.5pt solid #999;
+    text-align: left;
+    vertical-align: top;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .print-page th {
+    width: 32%;
+    font-weight: 600;
+  }
+}
+
 .grid-bg {
   background-image: 
     linear-gradient(to right, rgba(48, 54, 61, 0.2) 1px, transparent 1px),
