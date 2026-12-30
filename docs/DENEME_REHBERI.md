@@ -51,7 +51,7 @@ Deneme modu ayrı bir veritabanı kullanır (`crisispilot_demo`). Her başlatı�
 Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 
 - [ ] Live Events sayfasında **Analyzed** sekmesine geç, `DEMO: Missile attack on a container ship` olayını seç. **Beklenen:** üç hareket tarzı ve "2 of 4 statements cite a source, 1 are assumptions, 1 cite a source the system did not give."
-- [ ] Hareket tarzlarındaki cümlelere bak. **Beklenen:** 1. seçenekte `EVT-001` kaynağı, 2. seçenekte "Assumption: no source", 3. seçenekte "Cites a source it was not given: EVT-999".
+- [ ] Hareket tarzlarındaki cümlelere bak. **Beklenen:** 1. seçenekte `EVT-001` kaynağı, 2. seçenekte "Assumption: no source", 3. seçenekte "Do not rely on this: the AI named a source that it was not given (EVT-999)". `EVT-999` diye bir kayıt yoktur; yapay zekânın kaynak uydurması durumunu göstermek için örneğe bilerek konmuştur.
 
 ### B3. İnsan kararı ve kayıt
 
@@ -61,8 +61,8 @@ Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 ### B4. Rota planlama
 
 - [ ] Aynı olaydan **Find alternative routes** düğmesine bas. **Beklenen:** Bab el-Mandeb işaretli gelir ve yanında geçitlerin günlük gemi sayıları görünür.
-- [ ] Singapore (SGSIN) → Rotterdam (NLRTM) yazıp **Calculate routes** düğmesine bas. **Beklenen:** alışılmış rota kapalı (8.386 nm, 25 gün) ve altında "Passes about 23 km from the event". En kısa alternatif Ümit Burnu'ndan geçer: 11.874 nm, 35,3 gün (+10,4 gün), uyarı yok.
-- [ ] Bab el-Mandeb işaretini kaldırıp yeniden hesapla. **Beklenen:** alışılmış rota açık olur, ama olaya yakınlık uyarısı kalır.
+- [ ] Singapore (SGSIN) → Rotterdam (NLRTM) yazıp **Calculate routes** düğmesine bas. **Beklenen:** alışılmış rota kapalı (8.386 nm, 25 gün) ve altında kırmızı "Warning: passes about 23 km from the event" yazısı. En kısa alternatif Ümit Burnu'ndan geçer: 11.874 nm, 35,3 gün (+10,4 gün); bu kırmızı yazı onda yoktur, çünkü olaydan uzaktan geçer.
+- [ ] Bab el-Mandeb işaretini kaldırıp yeniden hesapla. **Beklenen:** alışılmış rota açık olur, ama altındaki kırmızı "Warning: passes about 23 km from the event" yazısı kalır. Geçidi açık saymak tehlikeyi ortadan kaldırmaz.
 - [ ] `DEMO: Attack on a tanker` olayından Singapore → Ain Sokhna (EGSOK) planla. **Beklenen:** Suez Canal işaretli olduğu hâlde rota açıktır, çünkü bu liman kanaldan önce gelir. Yine de olayın yakınından geçtiği yazar.
 
 ### B5. Gönderi takibi, alarm ve etki hesabı

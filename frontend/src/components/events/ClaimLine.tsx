@@ -30,7 +30,7 @@ export const ClaimLine = ({ claim, precedents, reportUrl }: ClaimLineProps) => (
     )}
     {claim.status === 'invalid' && (
       <span className="inline-block px-1.5 rounded bg-error/15 text-[10px] text-error">
-        Cites a source it was not given: {claim.invalid_sources.join(', ')}
+        Do not rely on this: the AI named a source that it was not given ({claim.invalid_sources.join(', ')})
       </span>
     )}
     <span className="block">

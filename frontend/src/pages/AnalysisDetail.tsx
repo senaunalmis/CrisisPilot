@@ -14,12 +14,13 @@ export const AnalysisDetail = () => {
   if (error || !event) return <ErrorState message="Failed to load analysis" />
 
   const { analysis } = event
+  // A figure without evidence is left out.
   const metrics = [
-    { label: 'Risk Score', value: formatMetric(event.riskScore) },
-    { label: "Model's own confidence", value: formatMetric(analysis?.confidence_score, { suffix: '%' }) },
-    { label: 'Delay', value: formatMetric(analysis?.supply_chain_impact?.delay_days, { suffix: ' days' }) },
-    { label: 'Cost Increase', value: formatMetric(analysis?.supply_chain_impact?.cost_increase_percent, { suffix: '%' }) },
-  ]
+    { label: 'Risk Score', value: event.riskScore, suffix: '' },
+    { label: "Model's own confidence", value: analysis?.confidence_score, suffix: '%' },
+    { label: 'Delay', value: analysis?.supply_chain_impact?.delay_days, suffix: ' days' },
+    { label: 'Cost Increase', value: analysis?.supply_chain_impact?.cost_increase_percent, suffix: '%' },
+  ].filter(({ value }) => typeof value === 'number')
 
   return (
     <main className="flex-1 p-gutter overflow-y-auto">
@@ -36,12 +37,12 @@ export const AnalysisDetail = () => {
       </Card>
 
       <div className="grid grid-cols-4 gap-gutter mb-6">
-        {metrics.map(({ label, value }) => (
+        {metrics.map(({ label, value, suffix }) => (
           <Card key={label} className="p-density-med">
             <div className="text-label-caps font-label-caps text-on-surface-variant uppercase tracking-widest mb-2">
               {label}
             </div>
-            <div className="text-2xl font-bold text-on-surface">{value}</div>
+            <div className="text-2xl font-bold text-on-surface">{formatMetric(value, { suffix })}</div>
           </Card>
         ))}
       </div>
