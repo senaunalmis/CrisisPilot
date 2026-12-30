@@ -8,14 +8,6 @@ export interface TelemetryMetric {
   icon?: string
 }
 
-/** A step on the unfinished Simulation Detail page. */
-export interface AgentStep {
-  step: string
-  status: 'pending' | 'processing' | 'complete' | 'failed'
-  confidence?: number
-  timestamp?: string
-}
-
 /** Plain counts and averages of the stored analyses. */
 export interface DashboardMetrics {
   /** Average risk score of the analyzed events; null when none has a score */

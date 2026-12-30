@@ -88,6 +88,8 @@ Bu adımda resmî forma gitmeyin: uydurma bir olay gerçek bir kuruma gönderilm
 - [ ] Bab el-Mandeb işaretini kaldırıp Strait of Hormuz'u işaretle. **Beklenen:** 96 çift etkilenir ve 96'sı da rotasız kalır. En çok etkilenen limanlar Birleşik Arap Emirlikleri'ndedir.
 - [ ] Yalnızca Bosporus'u işaretle. **Beklenen:** %0 çıkar, ama üstte 50 limandan hiçbirinin buradan geçmediği ve Karadeniz limanlarının yine de kapanabileceği yazar.
 - [ ] B5'te takip ettiğin bir gönderi hâlâ listedeyse ve yolu kapalı geçitten geçiyorsa **Beklenen:** "Your shipments" altında adı görünür.
+- [ ] Yalnızca Strait of Hormuz işaretliyken soldaki **Save this scenario** bölümüne bir ad ve kendi adını yazıp **Save**'e bas. Sonra Suez Canal ile bir tane daha kaydet. **Beklenen:** ikisi de "Saved scenarios" tablosunda alt alta görünür, yüzdeleri ve ek süreleri karşılaştırılabilir.
+- [ ] Tablodan bir senaryoyu aç. **Beklenen:** kaydedildiği andaki sonuçlar, kim ve ne zaman kaydettiği görünür. **Calculate again with today's shipments** aynı geçitleri kapalı olarak Impact Analysis sayfasında açar.
 
 ### B8. Bağlantı kesilirse
 

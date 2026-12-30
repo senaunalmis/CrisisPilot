@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ImpactResults } from '@/components/impact/ImpactResults'
+import { SavedScenarios } from '@/components/impact/SavedScenarios'
+import { SaveScenarioForm } from '@/components/impact/SaveScenarioForm'
 import { TrafficTable } from '@/components/routes/TrafficTable'
 import type { Event, Passage } from '@/entities/types'
 import { useImpact } from '@/hooks/useImpact'
@@ -12,6 +14,8 @@ import { ErrorState, LoadingState } from '@/shared/ui'
 export const ImpactAnalysis = () => {
   const [searchParams] = useSearchParams()
   const eventId = searchParams.get('event')
+  // Given when a saved scenario is calculated again
+  const givenPassages = searchParams.getAll('closed')
   const options = useRouteOptions()
   const routeEvent = useRouteEvent(eventId)
 
@@ -21,23 +25,32 @@ export const ImpactAnalysis = () => {
 
   return (
     <ImpactView
-      key={eventId}
+      key={searchParams.toString()}
       passages={options.data.passages}
       event={routeEvent.data?.event}
       affectedPassages={routeEvent.data?.affectedPassages ?? []}
+      givenPassages={options.data.passages.map(({ id }) => id).filter((id) => givenPassages.includes(id))}
     />
   )
 }
+
+const describeStart = (affectedPassages: string[]) =>
+  affectedPassages.length > 0
+    ? 'The passages within 300 km of the event start as closed; you decide.'
+    : 'No sea passage lies within 300 km of the event, so none is marked as closed.'
 
 interface ImpactViewProps {
   passages: Passage[]
   event?: Event
   /** Passages near the event. They start as closed, and the user can change them. */
   affectedPassages: string[]
+  /** Passages of a saved scenario. If there are any, they start as closed instead. */
+  givenPassages: string[]
 }
 
-const ImpactView = ({ passages, event, affectedPassages }: ImpactViewProps) => {
-  const [closedPassages, setClosedPassages] = useState(affectedPassages)
+const ImpactView = ({ passages, event, affectedPassages, givenPassages }: ImpactViewProps) => {
+  const isGiven = givenPassages.length > 0
+  const [closedPassages, setClosedPassages] = useState(isGiven ? givenPassages : affectedPassages)
   const settledPassages = useSettledValue(closedPassages)
   const impact = useImpact(settledPassages)
   const isSettled = settledPassages === closedPassages
@@ -58,9 +71,7 @@ const ImpactView = ({ passages, event, affectedPassages }: ImpactViewProps) => {
           {event && (
             <p className="text-xs text-on-surface mt-2">
               {event.zoneName} ({event.region}).{' '}
-              {affectedPassages.length > 0
-                ? 'The passages within 300 km of the event start as closed; you decide.'
-                : 'No sea passage lies within 300 km of the event, so none is marked as closed.'}
+              {isGiven ? 'The passages of the saved scenario start as closed; you decide.' : describeStart(affectedPassages)}
             </p>
           )}
         </div>
@@ -68,17 +79,21 @@ const ImpactView = ({ passages, event, affectedPassages }: ImpactViewProps) => {
           <legend className="sr-only">Closed passages</legend>
           <TrafficTable passages={passages} closedPassages={closedPassages} onToggle={togglePassage} />
         </fieldset>
+        <SaveScenarioForm closedPassages={closedPassages} eventId={event?.id} />
       </div>
-      <div className="flex-1 min-w-0 overflow-y-auto p-gutter" aria-live="polite">
-        {closedPassages.length === 0 ? (
-          <p className="text-sm text-on-surface-variant">Mark at least one passage as closed.</p>
-        ) : isSettled && impact.data ? (
-          <ImpactResults impact={impact.data} />
-        ) : isSettled && impact.error ? (
-          <ErrorState message="The impact could not be calculated" onRetry={() => impact.refetch()} />
-        ) : (
-          <LoadingState />
-        )}
+      <div className="flex-1 min-w-0 overflow-y-auto p-gutter space-y-gutter">
+        <div aria-live="polite">
+          {closedPassages.length === 0 ? (
+            <p className="text-sm text-on-surface-variant">Mark at least one passage as closed.</p>
+          ) : isSettled && impact.data ? (
+            <ImpactResults impact={impact.data} />
+          ) : isSettled && impact.error ? (
+            <ErrorState message="The impact could not be calculated" onRetry={() => impact.refetch()} />
+          ) : (
+            <LoadingState />
+          )}
+        </div>
+        <SavedScenarios />
       </div>
     </main>
   )

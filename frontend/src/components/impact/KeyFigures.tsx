@@ -1,6 +1,7 @@
 import type { NetworkImpact } from '@/entities/types'
 import { Card } from '@/shared/ui'
 import { formatExtraDays } from './formatExtraDays'
+import { formatShare } from './formatShare'
 
 const describeExtraTime = ({ affected, medianExtraDays, maxExtraDays, speedKnots }: NetworkImpact) => {
   if (affected === 0) return 'no usual route is closed'
@@ -12,7 +13,7 @@ export const KeyFigures = ({ impact }: { impact: NetworkImpact }) => {
   const figures = [
     {
       label: 'Connections that lose their usual route',
-      value: `${Math.round((impact.affected / impact.pairs) * 100)}%`,
+      value: formatShare(impact),
       note: `${impact.affected} of ${impact.pairs} port pairs`,
     },
     { label: 'Left without any sea route', value: impact.withoutRoute, note: 'port pairs' },

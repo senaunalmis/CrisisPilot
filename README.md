@@ -159,6 +159,8 @@ Shows what happens if a person marks passages as closed. When opened from an eve
 * Which passages and capes the routes move to, and which ports are affected most
 * Which tracked shipments still have a closed passage ahead
 
+A closure can be saved as a scenario, with a name, a note and the figures of that moment. Saved scenarios are listed next to each other to compare them, and an opened one can be calculated again with the shipments of today. They are not changed or deleted by the application.
+
 The figures come from the shortest path algorithm of the Route Planner, not from an AI model, and match the case study below. Every port pair counts the same, so they show how far a closure reaches, not how much trade it affects. Ship size, canal capacity, port time and cost are not considered.
 
 ---

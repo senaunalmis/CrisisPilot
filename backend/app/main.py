@@ -14,6 +14,7 @@ from app.routes.decisions import router as decisions_router
 from app.routes.impact import router as impact_router
 from app.routes.incident_reports import router as incident_reports_router
 from app.routes.routes import router as routes_router
+from app.routes.scenarios import router as scenarios_router
 from app.routes.shipments import router as shipments_router
 from app.routes.signals import router as signals_router
 
@@ -47,6 +48,10 @@ app.include_router(
 )
 app.include_router(
     incident_reports_router,
+    prefix="/api"
+)
+app.include_router(
+    scenarios_router,
     prefix="/api"
 )
 app.include_router(

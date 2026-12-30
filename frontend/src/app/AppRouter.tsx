@@ -5,7 +5,7 @@ import { Events } from '@/pages/Events'
 import { ImpactAnalysis } from '@/pages/ImpactAnalysis'
 import { IncidentReport } from '@/pages/IncidentReport'
 import { AnalysisDetail } from '@/pages/AnalysisDetail'
-import { SimulationDetail } from '@/pages/SimulationDetail'
+import { ScenarioDetail } from '@/pages/ScenarioDetail'
 import { RoutePlanner } from '@/pages/RoutePlanner'
 import { Shipments } from '@/pages/Shipments'
 import { DecisionLog } from '@/pages/DecisionLog'
@@ -23,7 +23,7 @@ export const AppRouter = () => {
           <Route path="/events/:id/report" element={<IncidentReport />} />
           <Route path="/analysis" element={<ImpactAnalysis />} />
           <Route path="/analysis/:id" element={<AnalysisDetail />} />
-          <Route path="/simulation/:id" element={<SimulationDetail />} />
+          <Route path="/scenarios/:id" element={<ScenarioDetail />} />
           <Route path="/routes" element={<RoutePlanner />} />
           <Route path="/shipments" element={<Shipments />} />
           <Route path="/assistant" element={<Assistant />} />
