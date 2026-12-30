@@ -7,6 +7,7 @@ from app.models.shipment import (
     RerouteRequest,
     ShipmentRequest,
 )
+from app.routes.current_user import CurrentUser
 from app.services.route_service import RouteError
 from app.services.shipment_service import (
     ShipmentError,
@@ -50,8 +51,10 @@ def create_shipment(request: ShipmentRequest):
 
 
 @router.post("/shipments/{shipment_id}/reviews", status_code=201)
-def create_review(request: AlertReviewRequest, shipment: dict = Depends(open_shipment)):
-    return _answer(review_alert, shipment, request)
+def create_review(
+    request: AlertReviewRequest, user: CurrentUser, shipment: dict = Depends(open_shipment)
+):
+    return _answer(review_alert, shipment, request, user["name"])
 
 
 @router.post("/shipments/{shipment_id}/reroute-options")
@@ -60,8 +63,10 @@ def get_reroute_options(request: RerouteOptionsRequest, shipment: dict = Depends
 
 
 @router.post("/shipments/{shipment_id}/reroute")
-def change_route(request: RerouteRequest, shipment: dict = Depends(open_shipment)):
-    return _answer(reroute, shipment, request)
+def change_route(
+    request: RerouteRequest, user: CurrentUser, shipment: dict = Depends(open_shipment)
+):
+    return _answer(reroute, shipment, request, user["name"])
 
 
 @router.post("/shipments/{shipment_id}/needs")

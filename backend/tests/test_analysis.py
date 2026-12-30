@@ -12,15 +12,14 @@ from unittest.mock import patch
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
 import httpx
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.config.settings import settings
-from app.main import app
 from app.models.analysis import ResponseAnalysis
 from app.services import evren_client, gemini_service
 from app.services.dashboard_service import build_dashboard_metrics
 from app.services.grounding_service import ground_analysis
+from tests.signed_in import signed_in_client
 
 
 def course(name, *claims) -> dict:
@@ -164,7 +163,7 @@ class AnalyzeEndpointTest(unittest.TestCase):
             patcher = patch.object(settings, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.api = TestClient(app)
+        self.api = signed_in_client()
 
     def analyze(self):
         return self.api.post("/api/analyze", json={"event": "Canal blocked"})

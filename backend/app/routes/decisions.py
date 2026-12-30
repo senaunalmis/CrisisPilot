@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.models.decision import DecisionRequest
 from app.repositories.decision_repository import DecisionRepository
+from app.routes.current_user import CurrentUser
 from app.routes.event_lookup import find_event_or_404
 from app.services.decision_service import DecisionError, record_decision
 
@@ -13,9 +14,9 @@ def _with_string_id(decision: dict) -> dict:
 
 
 @router.post("/events/{event_id}/decisions", status_code=201)
-def decide(event_id: str, request: DecisionRequest):
+def decide(event_id: str, request: DecisionRequest, user: CurrentUser):
     try:
-        return record_decision(find_event_or_404(event_id), request)
+        return record_decision(find_event_or_404(event_id), request, user["name"])
     except DecisionError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 

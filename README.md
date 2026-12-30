@@ -63,9 +63,20 @@ uvicorn app.main:app --reload --port 8000
 
 Elasticsearch must be reachable for the backend to start. `GEMINI_API_KEY` is required for analysis and simulation requests. If you use MongoDB Atlas, replace `MONGODB_URI` with your Atlas connection string.
 
-### 3. Set up and start the frontend
+### 3. Create your account
 
-In a second PowerShell terminal:
+Nobody can use the system without signing in, and there is no page to register on. In a third PowerShell terminal, create an account and choose its password:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m scripts.add_user
+```
+
+The same command gives an existing account a new password. Decisions, reviews, route changes and saved scenarios are recorded with the name of the account. Only a hash of the password is stored (scrypt). A session ends after seven days or when the person signs out.
+
+### 4. Set up and start the frontend
+
+In another PowerShell terminal:
 
 ```powershell
 cd frontend
@@ -79,7 +90,7 @@ The frontend does not require a `.env.local` file. Do not put secrets in the fro
 
 ### Try it with invented events
 
-`scripts/demo.py` starts the backend with example events in a database of its own, so that the real data stays untouched. Run it from `backend` in place of the normal backend:
+`scripts/demo.py` starts the backend with example events in a database of its own, so that the real data stays untouched. It has an account of its own, which it prints when it starts. Run it from `backend` in place of the normal backend:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.demo
@@ -228,7 +239,7 @@ The comparison shows whether the direction is right, not the amount: every pair 
 
 ## Decision Log
 
-A person chooses one of the three courses of action, or describes another action, and gives a reason and their name. Each decision is added to a log that is never changed: a new decision becomes the current one and the earlier one stays. The log keeps whether the AI recommendation was followed, the model and the grounding rate of the analysis. There are no user accounts yet, so names are not verified.
+A person chooses one of the three courses of action, or describes another action, and gives a reason. The name comes from the account that is signed in. Each decision is added to a log that is never changed: a new decision becomes the current one and the earlier one stays. The log keeps whether the AI recommendation was followed, the model and the grounding rate of the analysis. Entries from before the accounts keep the name that was typed then.
 
 ## Incident Report Draft
 

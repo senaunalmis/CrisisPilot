@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useRecordDecision } from '@/hooks/useDecisions'
 import type { CourseOfAction } from '@/entities/types'
-import { readDecidedBy, saveDecidedBy } from '@/utils/decidedBy'
+import { useUserName } from '@/hooks/useSession'
 
 const OTHER = 'other'
 
@@ -17,22 +17,20 @@ export const DecisionForm = ({ eventId, courses, recommendedCourse }: DecisionFo
   const [choice, setChoice] = useState('')
   const [otherAction, setOtherAction] = useState('')
   const [reason, setReason] = useState('')
-  const [name, setName] = useState(readDecidedBy)
+  const userName = useUserName()
 
   const isOther = choice === OTHER
   const isReady =
-    choice !== '' && reason.trim() !== '' && name.trim() !== '' && (!isOther || otherAction.trim() !== '')
+    choice !== '' && reason.trim() !== '' && (!isOther || otherAction.trim() !== '')
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!isReady) return
-    saveDecidedBy(name.trim())
     record.mutate(
       {
         course: isOther ? null : Number(choice),
         ...(isOther && { other_action: otherAction.trim() }),
         reason: reason.trim(),
-        decided_by: name.trim(),
       },
       {
         onSuccess: () => {
@@ -88,13 +86,6 @@ export const DecisionForm = ({ eventId, courses, recommendedCourse }: DecisionFo
         maxLength={2000}
         className={inputClass}
       />
-      <input
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        placeholder="Your name and role"
-        maxLength={100}
-        className={inputClass}
-      />
       <button
         type="submit"
         disabled={!isReady || record.isPending}
@@ -103,7 +94,7 @@ export const DecisionForm = ({ eventId, courses, recommendedCourse }: DecisionFo
         {record.isPending ? 'Recording...' : 'Record decision'}
       </button>
       <p className="text-[11px] text-on-surface-variant">
-        Decisions are added to the log and cannot be changed. A new decision replaces the current one, and the earlier
+        Recorded as {userName}. Decisions are added to the log and cannot be changed. A new decision replaces the current one, and the earlier
         one stays in the log.
       </p>
       {record.isError && (

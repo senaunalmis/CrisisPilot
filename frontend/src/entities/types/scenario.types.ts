@@ -23,5 +23,4 @@ export interface ScenarioRequest {
   note: string
   closed_passages: string[]
   event_id?: string
-  saved_by: string
 }

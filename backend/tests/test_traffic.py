@@ -12,13 +12,12 @@ import httpx
 
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.services import traffic_service, traffic_store
 from app.services.route_service import PASSAGES
 from app.services.traffic_service import CHOKEPOINTS
 from app.utils.clock import utc_now
+from tests.signed_in import signed_in_client
 
 LATEST = date(2026, 12, 20)
 SUEZ = CHOKEPOINTS["suez"]
@@ -63,7 +62,7 @@ class TrafficTest(unittest.TestCase):
         self.addCleanup(patcher.stop)
         self.restart()
         self.addCleanup(self.restart)
-        self.client = TestClient(app)
+        self.client = signed_in_client()
 
     def restart(self):
         """Only what is in the file is left."""

@@ -2,11 +2,11 @@ import type { SeaRoute } from './route.types'
 
 export interface PersonalDecision {
   reason: string
-  decided_by: string
 }
 
 export interface RecordedDecision extends PersonalDecision {
   decided_at: string
+  decided_by: string
 }
 
 /** An analyzed event near the rest of the route. */

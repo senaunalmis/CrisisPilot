@@ -6,9 +6,9 @@ from unittest.mock import MagicMock, patch
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
 from bson import ObjectId
-from fastapi.testclient import TestClient
 
-from app.main import app
+from tests.signed_in import signed_in_client
+
 
 EVENT = {"_id": ObjectId(), "title": "Canal blocked"}
 
@@ -27,7 +27,7 @@ class ScenarioTest(unittest.TestCase):
         self.events.get_by_id.return_value = EVENT
         shipments = self.replace("app.services.impact_service.list_shipments")
         shipments.side_effect = lambda: {"shipments": self.shipments}
-        self.api = TestClient(app)
+        self.api = signed_in_client()
 
     def replace(self, target):
         patcher = patch(target)
@@ -40,7 +40,7 @@ class ScenarioTest(unittest.TestCase):
         return MagicMock(inserted_id=key)
 
     def save(self, **changes):
-        scenario = {"name": "Hormuz closed", "closed_passages": ["ormuz"], "saved_by": "Sena"}
+        scenario = {"name": "Hormuz closed", "closed_passages": ["ormuz"]}
         return self.api.post("/api/scenarios", json={**scenario, **changes})
 
     def test_a_saved_scenario_is_listed_with_its_key_figures(self):
@@ -49,6 +49,7 @@ class ScenarioTest(unittest.TestCase):
         [listed] = self.api.get("/api/scenarios").json()["scenarios"]
         self.assertEqual(listed, response.json())
         self.assertEqual((listed["name"], listed["note"]), ("Hormuz closed", "Worst case"))
+        self.assertEqual(listed["savedBy"], "Sena")
         self.assertEqual(listed["closedPassages"], [{"id": "ormuz", "name": "Strait of Hormuz"}])
         self.assertEqual((listed["pairs"], listed["affected"], listed["withoutRoute"]), (1225, 96, 96))
         self.assertIsNone(listed["medianExtraDays"])
@@ -80,7 +81,6 @@ class ScenarioTest(unittest.TestCase):
     def test_invalid_scenarios_are_refused(self):
         for changes, status in [
             ({"name": "  "}, 422),
-            ({"saved_by": ""}, 422),
             ({"closed_passages": []}, 422),
             ({"closed_passages": ["kiel"]}, 400),
             ({"event_id": "bad"}, 404),

@@ -1,9 +1,12 @@
 import { Icon } from '@/shared/ui'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSearch } from '@/context/SearchContext'
+import { useSignOut, useUserName } from '@/hooks/useSession'
 
 export const TopAppBar = () => {
   const { search, setSearch } = useSearch()
+  const userName = useUserName()
+  const signOut = useSignOut()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -14,7 +17,7 @@ export const TopAppBar = () => {
   }
   return (
     <nav className="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-gutter h-14 z-50 shrink-0">
-      <div className="flex items-center gap-gutter">
+      <div className="flex-1 flex items-center">
         <span className="text-headline-md font-headline-md font-bold tracking-tighter text-primary">
           CrisisPilot
         </span>
@@ -31,8 +34,18 @@ export const TopAppBar = () => {
           />
         </div>
       </div>
-      {/* Keeps the search box centred. */}
-      <div className="w-32" />
+      <div className="flex-1 min-w-0 flex items-center justify-end gap-3 text-xs">
+        <span className="truncate text-on-surface-variant" title={userName}>
+          {userName}
+        </span>
+        <button
+          onClick={() => signOut.mutate()}
+          disabled={signOut.isPending}
+          className="shrink-0 text-primary hover:underline disabled:opacity-50"
+        >
+          {signOut.isError ? 'Try to sign out again' : 'Sign out'}
+        </button>
+      </div>
     </nav>
   )
 }

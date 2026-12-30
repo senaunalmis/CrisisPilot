@@ -14,7 +14,7 @@ class DecisionError(Exception):
     """The decision does not fit the analysis of the event."""
 
 
-def record_decision(event: dict, request: DecisionRequest) -> dict:
+def record_decision(event: dict, request: DecisionRequest, decided_by: str) -> dict:
     analysis = event.get("response") or {}
     courses = analysis.get("courses_of_action") or []
     recommended = analysis.get("recommended_course")
@@ -26,7 +26,7 @@ def record_decision(event: dict, request: DecisionRequest) -> dict:
         "event_id": str(event["_id"]),
         "event_title": event.get("title") or event.get("event_text", "")[:200],
         "decided_at": datetime.now(timezone.utc),
-        "decided_by": request.decided_by.strip(),
+        "decided_by": decided_by,
         "course": request.course,
         "course_name": courses[request.course - 1]["name"] if request.course else None,
         "other_action": request.other_action,

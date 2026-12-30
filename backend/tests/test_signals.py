@@ -8,12 +8,11 @@ from unittest.mock import patch
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
 import httpx
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.models.signal import SignalTriage
 from app.services import news_service, signal_service
 from app.services.gemini_service import AnalysisError
+from tests.signed_in import signed_in_client
 
 NOW = datetime.now(timezone.utc)
 
@@ -120,7 +119,7 @@ class SignalServiceTest(unittest.TestCase):
         run.assert_not_called()
 
     def test_endpoint_errors(self):
-        api = TestClient(app)
+        api = signed_in_client()
         self.repository.get_by_id.return_value = None
         self.assertEqual(api.post("/api/signals/x/analyze").status_code, 404)
         self.repository.get_by_id.return_value = signal(1)

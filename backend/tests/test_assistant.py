@@ -7,14 +7,13 @@ from unittest.mock import patch
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
 from bson import ObjectId
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.models.assistant import AssistantQuery, ChosenPort, Understanding
 from app.services import evren_client
 from app.services.assistant_service import build_prompt
 from app.services.gemini_service import AnalysisError
 from app.services.port_search import find_port
+from tests.signed_in import signed_in_client
 
 MERSIN = {"name": "Mersin", "country": "Turkey"}
 SINGAPORE = {"name": "Singapore", "country": None}
@@ -64,7 +63,7 @@ class AssistantTest(unittest.TestCase):
             setattr(self, target.rsplit(".", 1)[1], patcher.start())
             self.addCleanup(patcher.stop)
         self.EventRepository.created_since.return_value = []
-        self.api = TestClient(app)
+        self.api = signed_in_client()
 
     def ask(self, message="question", previous=None, **changes):
         self.generate_validated.return_value = Understanding(**understood(**changes))

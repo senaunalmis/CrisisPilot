@@ -3,9 +3,9 @@ import unittest
 from unittest.mock import patch
 
 from bson import ObjectId
-from fastapi.testclient import TestClient
 
-from app.main import app
+from tests.signed_in import signed_in_client
+
 
 EVENT = {
     "_id": ObjectId(),
@@ -30,7 +30,7 @@ class IncidentReportTest(unittest.TestCase):
     def draft(self, event):
         with patch("app.routes.event_lookup.EventRepository") as repository:
             repository.get_by_id.return_value = event
-            return TestClient(app).get(f"/api/events/{EVENT['_id']}/incident-report")
+            return signed_in_client().get(f"/api/events/{EVENT['_id']}/incident-report")
 
     def fields(self, event=EVENT):
         response = self.draft(event)

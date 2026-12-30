@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { PersonalDecision } from '@/entities/types'
-import { readDecidedBy, saveDecidedBy } from '@/utils/decidedBy'
+import { useUserName } from '@/hooks/useSession'
 
 interface ReasonFormProps {
   submitLabel: string
@@ -9,17 +9,16 @@ interface ReasonFormProps {
   onCancel: () => void
 }
 
-/** Every decision on a shipment is recorded with a reason and a name. */
+/** Every decision on a shipment is recorded with a reason and the name of the account. */
 export const ReasonForm = ({ submitLabel, isPending, onSubmit, onCancel }: ReasonFormProps) => {
   const [reason, setReason] = useState('')
-  const [name, setName] = useState(readDecidedBy)
-  const isReady = reason.trim() !== '' && name.trim() !== ''
+  const userName = useUserName()
+  const isReady = reason.trim() !== ''
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!isReady) return
-    saveDecidedBy(name.trim())
-    onSubmit({ reason: reason.trim(), decided_by: name.trim() })
+    onSubmit({ reason: reason.trim() })
   }
 
   const inputClass =
@@ -36,14 +35,7 @@ export const ReasonForm = ({ submitLabel, isPending, onSubmit, onCancel }: Reaso
         maxLength={2000}
         className={inputClass}
       />
-      <input
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        aria-label="Your name and role"
-        placeholder="Your name and role"
-        maxLength={100}
-        className={inputClass}
-      />
+      <p className="text-[11px] text-on-surface-variant">Recorded as {userName}.</p>
       <div className="flex gap-2">
         <button
           type="submit"

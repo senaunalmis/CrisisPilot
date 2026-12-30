@@ -14,5 +14,3 @@ class ScenarioRequest(BaseModel):
     closed_passages: Annotated[list[str], Field(min_length=1, max_length=20)]
     # The event that led to the scenario, if there is one.
     event_id: str | None = None
-    # There are no user accounts yet, so the name is given by the person.
-    saved_by: Name

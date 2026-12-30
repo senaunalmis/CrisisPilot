@@ -3,7 +3,6 @@ export interface DecisionRequest {
   course: number | null
   other_action?: string
   reason: string
-  decided_by: string
 }
 
 /** One entry of the decision log. Entries are never changed or deleted. */

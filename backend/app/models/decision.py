@@ -17,8 +17,6 @@ class DecisionRequest(BaseModel):
     course: Annotated[int, Field(ge=1, le=COURSE_COUNT)] | None
     other_action: Text | None = None
     reason: Text
-    # There are no user accounts yet, so the name is given by the person.
-    decided_by: Annotated[str, Field(min_length=1, max_length=100)]
 
     @model_validator(mode="after")
     def describe_other_action(self) -> Self:

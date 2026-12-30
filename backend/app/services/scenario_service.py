@@ -16,11 +16,11 @@ MAX_LISTED = 100
 KEY_FIGURES = ("pairs", "affected", "withoutRoute", "medianExtraDays")
 
 
-def save_scenario(request: ScenarioRequest, event: dict | None) -> dict:
+def save_scenario(request: ScenarioRequest, event: dict | None, saved_by: str) -> dict:
     scenario = {
         "name": request.name,
         "note": request.note,
-        "saved_by": request.saved_by,
+        "saved_by": saved_by,
         "saved_at": utc_now(),
         "event": event and {
             "id": str(event["_id"]),
