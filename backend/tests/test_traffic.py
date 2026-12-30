@@ -1,8 +1,10 @@
 """Answers of PortWatch are faked. No service is needed."""
 import os
+import tempfile
 import time
 import unittest
 from datetime import date, timedelta
+from pathlib import Path
 from threading import Event
 from unittest.mock import Mock, patch
 
@@ -13,7 +15,7 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.services import traffic_service
+from app.services import traffic_service, traffic_store
 from app.services.route_service import PASSAGES
 from app.services.traffic_service import CHOKEPOINTS
 from app.utils.clock import utc_now
@@ -53,12 +55,20 @@ OFFLINE = httpx.ConnectError("offline")
 
 class TrafficTest(unittest.TestCase):
     def setUp(self):
-        self.forget()
-        self.addCleanup(self.forget)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.store_file = Path(folder.name) / "cache" / "portwatch.json"
+        patcher = patch.object(traffic_store, "STORE_FILE", self.store_file)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.restart()
+        self.addCleanup(self.restart)
         self.client = TestClient(app)
 
-    def forget(self):
+    def restart(self):
+        """Only what is in the file is left."""
         self.finish_refresh()
+        traffic_service._is_restored = False
         traffic_service._traffic = None
         traffic_service._next_request_at = None
 
@@ -75,6 +85,11 @@ class TrafficTest(unittest.TestCase):
             response = self.client.get("/api/routes/traffic")
             self.finish_refresh()
         return response
+
+    def load_days_later(self, days, get):
+        later = utc_now() + timedelta(days=days)
+        with patch.object(traffic_service, "utc_now", return_value=later):
+            return self.load(get).json()
 
     def wait_until_next_request(self):
         return traffic_service._next_request_at - utc_now()
@@ -112,6 +127,39 @@ class TrafficTest(unittest.TestCase):
         self.make_due()
         self.assertEqual(self.load(Mock(side_effect=OFFLINE)).json(), first)
         self.assertEqual(self.load(get).json(), first)
+
+    def test_answer_survives_a_restart(self):
+        first = self.load(fake_portwatch()).json()
+        self.restart()
+        failing = Mock(side_effect=OFFLINE)
+        self.assertEqual(self.load(failing).json(), first)
+        # It was received a moment ago, so PortWatch is not asked again.
+        failing.assert_not_called()
+
+    def test_old_answer_is_marked_until_a_new_one_arrives(self):
+        first = self.load(fake_portwatch()).json()
+        self.assertFalse(first["isOutdated"])
+        self.restart()
+        old = self.load_days_later(3, Mock(side_effect=OFFLINE))
+        self.assertEqual(old, {**first, "isOutdated": True})
+
+        self.restart()
+        renewed = self.load_days_later(3, fake_portwatch(recent=60))
+        self.assertFalse(renewed["isOutdated"])
+        self.assertEqual(renewed["passages"]["suez"]["shipsPerDay"], 60)
+
+    def test_unreadable_file_is_ignored(self):
+        self.store_file.parent.mkdir()
+        for content in ("", "[]", "{}", '{"from": "2026"}'):
+            with self.subTest(content=content):
+                self.store_file.write_text(content)
+                self.restart()
+                traffic_service._next_request_at = None
+                self.assertEqual(self.load(fake_portwatch()).status_code, 200)
+
+    def test_answer_is_shown_even_if_it_cannot_be_saved(self):
+        with patch.object(traffic_store.os, "replace", side_effect=PermissionError):
+            self.assertEqual(self.load(fake_portwatch()).status_code, 200)
 
     def test_earlier_answer_does_not_wait_for_a_slow_refresh(self):
         first = self.load(fake_portwatch()).json()

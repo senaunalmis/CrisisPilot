@@ -91,7 +91,7 @@ Bu adımda resmî forma gitmeyin: uydurma bir olay gerçek bir kuruma gönderilm
 
 ### B8. Bağlantı kesilirse
 
-- [ ] İnterneti kapatıp backend'i yeniden başlat ve Route Planner'da rota hesapla. **Beklenen:** gemi trafiği yerine bir uyarı çıkar, rota yine hesaplanır. Harita boş kalabilir.
+- [ ] İnterneti kapatıp backend'i yeniden başlat ve Route Planner'da rota hesapla. **Beklenen:** rota yine hesaplanır. Gemi trafiği daha önce bir kez yüklendiyse son veri görünür (bir günden eskiyse alındığı tarih de yazar), hiç yüklenmediyse yerine bir uyarı çıkar. Harita boş kalabilir.
 
 ## C. Yapay zekâ gerektiren adımlar
 

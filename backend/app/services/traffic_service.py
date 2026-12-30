@@ -12,6 +12,7 @@ from threading import Lock
 
 import httpx
 
+from app.services.traffic_store import load_report, save_report
 from app.utils.clock import utc_now
 
 API_URL = (
@@ -42,6 +43,8 @@ LOW_TRAFFIC_PERCENT = -30
 
 REFRESH_AFTER = timedelta(hours=12)
 RETRY_AFTER = timedelta(minutes=5)
+# Later than that, the interface says when the figures were received.
+OUTDATED_AFTER = timedelta(days=1)
 REQUEST_TIMEOUT_SECONDS = 8
 # The browser gives up after 10 seconds.
 FIRST_ANSWER_WAIT_SECONDS = 8
@@ -50,6 +53,7 @@ _lock = Lock()
 _refresher = ThreadPoolExecutor(max_workers=1, thread_name_prefix="portwatch")
 _refresh: Future | None = None
 _traffic: dict | None = None
+_is_restored = False
 _next_request_at: datetime | None = None
 
 
@@ -60,22 +64,39 @@ class TrafficError(RuntimeError):
 def get_traffic() -> dict:
     """The last answer of PortWatch, which is dated. It is renewed in the background.
 
-    Only the very first answer is waited for, and not for long.
+    Only a first or an outdated answer is waited for, and not for long.
     """
     global _refresh
 
     with _lock:
+        _restore_traffic()
         is_due = _next_request_at is None or utc_now() >= _next_request_at
         if _refresh is None and is_due:
             _refresh = _refresher.submit(_refresh_traffic)
         traffic, refresh = _traffic, _refresh
 
-    if traffic is None and refresh is not None:
+    if refresh is not None and (traffic is None or _is_outdated(traffic)):
         wait([refresh], timeout=FIRST_ANSWER_WAIT_SECONDS)
         traffic = _traffic
     if traffic is None:
         raise TrafficError("Ship traffic data is not available at the moment.")
-    return traffic
+    return {**traffic, "isOutdated": _is_outdated(traffic)}
+
+
+def _is_outdated(traffic: dict) -> bool:
+    return utc_now() - traffic["receivedAt"] > OUTDATED_AFTER
+
+
+def _restore_traffic():
+    """Continues with the report that was saved before the last restart."""
+    global _is_restored, _traffic, _next_request_at
+
+    if _is_restored:
+        return
+    _is_restored = True
+    _traffic = load_report()
+    if _traffic and _is_complete(_traffic):
+        _next_request_at = min(_traffic["receivedAt"], utc_now()) + REFRESH_AFTER
 
 
 def _refresh_traffic():
@@ -86,15 +107,20 @@ def _refresh_traffic():
         loaded = _load_traffic()
     # Whatever goes wrong, the next request has to be able to try again.
     except Exception as error:
-        print(f"PortWatch request failed: {type(error).__name__}")
+        print(f"PortWatch request failed: {type(error).__name__}: {error}")
 
     with _lock:
         if loaded and not _is_poorer(loaded, _traffic):
             _traffic = loaded
-            if loaded["passages"].keys() == CHOKEPOINTS.keys():
+            save_report(loaded)
+            if _is_complete(loaded):
                 retry_after = REFRESH_AFTER
         _next_request_at = utc_now() + retry_after
         _refresh = None
+
+
+def _is_complete(traffic: dict) -> bool:
+    return traffic["passages"].keys() == CHOKEPOINTS.keys()
 
 
 def _is_poorer(loaded: dict, earlier: dict | None) -> bool:
@@ -121,6 +147,7 @@ def _load_traffic() -> dict:
     if not passages:
         raise ValueError("PortWatch returned no complete week.")
     return {
+        "receivedAt": utc_now(),
         "from": start,
         "to": end,
         "referenceFrom": REFERENCE[0],
@@ -201,5 +228,8 @@ def _query(**params) -> list[dict]:
         timeout=REQUEST_TIMEOUT_SECONDS,
     )
     response.raise_for_status()
-    # ArcGIS reports errors with status 200, and then without "features".
-    return [feature["attributes"] for feature in response.json()["features"]]
+    body = response.json()
+    # ArcGIS reports errors with status 200, for example 429 for too many requests.
+    if "error" in body:
+        raise TrafficError(f"PortWatch answered with error {body['error'].get('code')}.")
+    return [feature["attributes"] for feature in body["features"]]
