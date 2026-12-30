@@ -15,13 +15,18 @@ export const ImpactAnalysis = () => {
   const [searchParams] = useSearchParams()
   const eventId = searchParams.get('event')
   // Given when a saved scenario is calculated again
-  const givenPassages = searchParams.getAll('closed')
+  const givenIds = searchParams.getAll('closed')
   const options = useRouteOptions()
   const routeEvent = useRouteEvent(eventId)
 
   if (options.isLoading || routeEvent.isLoading) return <LoadingState />
   if (!options.data) return <ErrorState message="Failed to load the passages" onRetry={() => options.refetch()} />
-  if (routeEvent.error) return <ErrorState message="Failed to load the event" onRetry={() => routeEvent.refetch()} />
+
+  const givenPassages = options.data.passages.map(({ id }) => id).filter((id) => givenIds.includes(id))
+  // A saved scenario can be calculated without its event, which may have been deleted.
+  if (routeEvent.error && givenPassages.length === 0) {
+    return <ErrorState message="Failed to load the event" onRetry={() => routeEvent.refetch()} />
+  }
 
   return (
     <ImpactView
@@ -29,7 +34,8 @@ export const ImpactAnalysis = () => {
       passages={options.data.passages}
       event={routeEvent.data?.event}
       affectedPassages={routeEvent.data?.affectedPassages ?? []}
-      givenPassages={options.data.passages.map(({ id }) => id).filter((id) => givenPassages.includes(id))}
+      givenPassages={givenPassages}
+      isEventMissing={routeEvent.isError}
     />
   )
 }
@@ -46,9 +52,10 @@ interface ImpactViewProps {
   affectedPassages: string[]
   /** Passages of a saved scenario. If there are any, they start as closed instead. */
   givenPassages: string[]
+  isEventMissing: boolean
 }
 
-const ImpactView = ({ passages, event, affectedPassages, givenPassages }: ImpactViewProps) => {
+const ImpactView = ({ passages, event, affectedPassages, givenPassages, isEventMissing }: ImpactViewProps) => {
   const isGiven = givenPassages.length > 0
   const [closedPassages, setClosedPassages] = useState(isGiven ? givenPassages : affectedPassages)
   const settledPassages = useSettledValue(closedPassages)
@@ -72,6 +79,11 @@ const ImpactView = ({ passages, event, affectedPassages, givenPassages }: Impact
             <p className="text-xs text-on-surface mt-2">
               {event.zoneName} ({event.region}).{' '}
               {isGiven ? 'The passages of the saved scenario start as closed; you decide.' : describeStart(affectedPassages)}
+            </p>
+          )}
+          {isEventMissing && (
+            <p role="note" className="text-xs text-[#d29922] mt-2">
+              The event of this scenario could not be loaded. The impact is calculated without it.
             </p>
           )}
         </div>
