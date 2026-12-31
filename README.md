@@ -72,6 +72,8 @@ cd backend
 .\.venv\Scripts\python.exe -m scripts.add_user
 ```
 
+The account is saved in the MongoDB database that `backend/.env` points to. Each person who runs CrisisPilot with a database on their own computer runs the command there. This account does not work in the demo below, which has a database and an account of its own: there the sign-in page says that the username or the password is wrong.
+
 The same command gives an existing account a new password. Decisions, reviews, route changes and saved scenarios are recorded with the name of the account. Only a hash of the password is stored (scrypt). A session ends after seven days or when the person signs out.
 
 ### 4. Set up and start the frontend
