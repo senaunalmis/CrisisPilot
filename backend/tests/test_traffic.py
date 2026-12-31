@@ -15,7 +15,7 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
 from app.services import traffic_service, traffic_store
 from app.services.route_service import PASSAGES
-from app.services.traffic_service import CHOKEPOINTS
+from app.services.portwatch_client import CHOKEPOINTS
 from app.utils.clock import utc_now
 from tests.signed_in import signed_in_client
 
@@ -80,7 +80,7 @@ class TrafficTest(unittest.TestCase):
         traffic_service._next_request_at = utc_now() - timedelta(minutes=1)
 
     def load(self, get):
-        with patch.object(traffic_service.httpx, "get", get):
+        with patch.object(httpx, "get", get):
             response = self.client.get("/api/routes/traffic")
             self.finish_refresh()
         return response
@@ -170,7 +170,7 @@ class TrafficTest(unittest.TestCase):
             return newer(url, params=params, timeout=timeout)
 
         slow = Mock(side_effect=slow_get)
-        with patch.object(traffic_service.httpx, "get", slow):
+        with patch.object(httpx, "get", slow):
             started = time.monotonic()
             for _ in range(3):
                 self.assertEqual(self.client.get("/api/routes/traffic").json(), first)
@@ -191,7 +191,7 @@ class TrafficTest(unittest.TestCase):
 
         with (
             patch.object(traffic_service, "FIRST_ANSWER_WAIT_SECONDS", 0.05),
-            patch.object(traffic_service.httpx, "get", Mock(side_effect=slow_get)),
+            patch.object(httpx, "get", Mock(side_effect=slow_get)),
         ):
             self.assertEqual(self.client.get("/api/routes/traffic").status_code, 503)
             release.set()

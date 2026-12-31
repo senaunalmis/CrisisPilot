@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { eventService } from '@/services/eventService'
-import type { EventFilters } from '@/entities/types'
 
-export const useEvents = (filters?: EventFilters) => {
+export const useEvents = () => {
   return useQuery({
-    queryKey: ['events', filters],
-    queryFn: () => eventService.getEvents(filters),
+    queryKey: ['events'],
+    queryFn: () => eventService.getEvents(),
   })
 }
 

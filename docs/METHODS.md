@@ -1,0 +1,130 @@
+# How CrisisPilot works
+
+What each part calculates, where its data comes from, and what it does not know. The [README](../README.md) covers the installation. Commands on this page run from the `backend` directory.
+
+- [Analysis of an event](#analysis-of-an-event)
+- [Route planning](#route-planning)
+- [Observed ship traffic](#observed-ship-traffic)
+- [Impact analysis and scenarios](#impact-analysis-and-scenarios)
+- [Shipments and alerts](#shipments-and-alerts)
+- [Assistant](#assistant)
+- [Decision log](#decision-log)
+- [Incident report draft](#incident-report-draft)
+- [AI models](#ai-models)
+- [Evaluation](#evaluation)
+- [Case study](#case-study-planner-against-real-crises)
+
+## Analysis of an event
+
+News items are collected from RSS feeds, and an AI filter marks the ones that may disrupt supply chains. Nothing else happens until a person sends an item to analysis.
+
+The system then searches for similar past events in a curated dataset and gives them to the model together with the report. The model answers in a fixed structure: severity, key facts, three courses of action and their risks. Each statement cites its sources, and code checks that every cited source was really given to the model. The share of statements that pass is shown as the grounding rate. A value without evidence stays empty and is never shown as zero.
+
+## Route planning
+
+Calculates alternative sea routes when a passage such as the Suez Canal is closed. Passages near an event are preselected, and the user decides which ones are closed. When the plan starts from an event, each route that comes within 300 km of it says so, also if no closed passage lies on it.
+
+Routes come from a shortest path algorithm, not from an AI model. The network and ports are from the [searoute](https://github.com/genthalili/searoute-py) package (Oak Ridge National Laboratory and Eurostat shipping lanes, UN/LOCODE ports). Results cover distance and sailing time only and are not for navigation.
+
+A person can mark the ship as too large for the Panama Canal: longer than 370.33 m or wider than 51.25 m ([Panama Canal Authority, OP Notice to Shipping N-1-2025](https://pancanal.com/wp-content/uploads/2021/08/N01-2025-Vessel-Requirements.pdf)). Then no route uses the canal, neither the usual one nor an alternative, also when the route of the tracked shipment is changed later. The option is off by default. The draft limit is not checked, because the canal changes it with the water level of Gatun Lake. The Assistant, the Impact Analysis and the case study below do not consider the size of ships.
+
+## Observed ship traffic
+
+The Route Planner and the Shipments page show how many ships a day really pass through each passage, compared with a normal year and with the same week a year ago. A headline says that something happened; the traffic shows whether ships stopped coming. It only informs: no passage is marked as closed because of it.
+
+- **Source:** daily transit estimates from [IMF PortWatch](https://portwatch.imf.org) ("Sources: Kpler; UN Global Platform; IMF PortWatch"), requested through its public API and kept for 12 hours. Later requests renew it in the background. The last answer is also saved in `backend/.cache`, so that it is still there after a restart. If it is more than a day old, the page says when it was received. No key is needed. The data is updated weekly. For commercial redistribution, PortWatch asks to be contacted.
+- **Normal:** the average from November 2022 to October 2023, the last twelve full months before the Red Sea attacks. A drop of 30% or more is highlighted. No week at Gibraltar, Malacca or Sunda reached that from November 2023 to December 2026.
+- **Limits:** the counts come from ship signals (AIS). Ships that switch them off are missing, and PortWatch reports jamming and dark ships in the Strait of Hormuz in 2026. There is no data for the Dardanelles. If PortWatch cannot be reached, routes still work.
+
+## Impact analysis and scenarios
+
+Shows what happens if a person marks passages as closed. When opened from an event, the passages near it are preselected.
+
+* How many connections between the 50 busiest container ports lose their usual route, how many are left without any sea route, and the extra sailing time
+* Which passages and capes the routes move to, and which ports are affected most
+* Which tracked shipments still have a closed passage ahead
+
+A closure can be saved as a scenario, with a name, a note and the figures of that moment. Saved scenarios are listed next to each other to compare them, and an opened one can be calculated again with the shipments of today. They are not changed or deleted by the application.
+
+The figures come from the shortest path algorithm of the Route Planner, not from an AI model, and match the [case study](#case-study-planner-against-real-crises). Every port pair counts the same, so they show how far a closure reaches, not how much trade it affects. Ship size, canal capacity, port time and cost are not considered.
+
+## Shipments and alerts
+
+A route from the Route Planner can be tracked as a shipment. Its position is estimated from the departure time and the speed. It is not a report from the ship, because no live ship data is connected.
+
+An alert appears when an event analyzed in the last 30 days lies within 300 km of the rest of the route. This is a distance calculation, not an AI decision, but the location of an event comes from the AI analysis and is approximate. A person either keeps the route or chooses a new one that starts at the estimated position. Both are recorded with a reason and a name. Do not enter confidential shipment details.
+
+### Effect on the destination
+
+A shipment can have two optional dates: when the delivery is needed, and how long the stock at the destination lasts. Both can be changed later, for example after a new stock count. The Shipments page then shows whether the ship arrives in time and for how many days the stock is used up: on the current route, for the shortest way around if the passages near the alerts were closed, and for each route that a person compares. The delay always refers to the first plan.
+
+These are date comparisons, not AI estimates. The arrival is sailing time only, so port time and transport inland come on top. Do not enter real stock levels of an organization that are not public.
+
+## Assistant
+
+Answers questions in plain language, also in Turkish: "From Mersin to Singapore with the Suez Canal closed", "Do my shipments have alerts?", "Which events are most critical?". The AI model only reads the message and fills in a query: origin, destination, closed passages and speed. Code looks up the ports and calculates every figure, and the answer shows what was understood. A closure that the route network does not know, such as the Black Sea, is named as not taken into account. Events are not filtered by place, and the answer says so. When several ports have the same name, the person chooses.
+
+The assistant changes nothing. The model receives the message and the previous query, but no shipments and no stored events. Messages go to the AI service, so do not write confidential information.
+
+## Decision log
+
+A person chooses one of the three courses of action, or describes another action, and gives a reason. The name comes from the account that is signed in. Each decision is added to a log that is never changed: a new decision becomes the current one and the earlier one stays. The log keeps whether the AI recommendation was followed, the model and the grounding rate of the analysis. Entries from before the accounts keep the name that was typed then.
+
+## Incident report draft
+
+From an analyzed event, a person can open a draft with the fields of the [incident reporting form](https://shipping.nato.int/nsc/incident-reporting.aspx) of the NATO Shipping Centre. Only the description is filled in, with the text and the source of the news report. The other fields ask for first-hand facts about a ship, so they stay empty and are marked instead of being guessed. Assessments of the AI model are left out.
+
+CrisisPilot does not send the report and does not store what is typed. The person copies it, checks it and sends it, only for a real incident. How reports are sent has to be decided when the system goes live.
+
+## AI models
+
+### Gemini
+
+The model is `gemini-3.8-flash` (stable, no shutdown date announced in December 2026). Set `GEMINI_MODEL` in `backend/.env` to use another one. Google routes a retired model to its replacement without an error: `gemini-2.5-flash` has been answered by `gemini-3.5-flash-lite` since 1 December 2026. Check the [deprecations page](https://ai.google.dev/gemini-api/docs/deprecations) before changing the model or reporting results.
+
+### EVREN (optional)
+
+Analyses can instead be written by an open-weight model on [EVREN](https://evren.ssyz.org.tr), the AI platform of the Presidency of Defence Industries (SSB). Sign in with e-Devlet, create an API key of class "LLM Çıkarım", and add to `backend/.env`:
+
+```dotenv
+LLM_PROVIDER=evren
+EVREN_API_KEY=your_evren_key
+EVREN_MODEL=gemma-4-31b
+```
+
+`EVREN_BASE_URL` defaults to `https://evren-llmapi.ssyz.org.tr/v1`. Thinking mode is requested explicitly with each call (`EVREN_THINKING`, default `true`), so the switch on the key page does not change results; the recorded model name then reads `gemma-4-31b (thinking)`. Busy-queue errors (429, 5xx) and failed connections are retried twice, after 15 and 60 seconds. An answer that times out (after 5 minutes) is not requested again, because the platform may still be writing it and would charge twice. Name a model rather than `auto`, so that results can be reproduced. Each analysis records the model that wrote it. Usage is paid in platform credits, which cost twice as much on weekdays between 09:00 and 18:00 (Turkish time), so run long evaluations outside those hours. Prompts are logged by the platform, and its terms let it use what is created on it, so send only public information. Embeddings still come from Gemini.
+
+### Embeddings
+
+Embeddings use `gemini-embedding-001` (shutdown date 14 May 2028). Changing the embedding model means indexing all events again, because vectors from different models cannot be compared.
+
+## Evaluation
+
+`backend/scripts/run_evaluation.py` analyzes each historical event from its first-day description under three conditions: no past events (`llm_only`), past events found by keyword search (`keyword`), and by semantic search (`semantic`). The tested event is never given as a past event (leave-one-out). Results go to `backend/eval_results/`: one row per analysis, the full analyses for scoring by people, and averages per condition.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_evaluation --repeats 3 --checked-only
+```
+
+Only report results on events that a person has compared with their sources (`checked_by`, see [backend/data/README.md](../backend/data/README.md)). A full run needs events × 3 conditions × repeats analyses. With EVREN (`LLM_PROVIDER=evren`) one analysis takes about two minutes, so start long runs in the evening, when credits also cost half. The Gemini free tier (20 requests a day per model) is too small for a full run. The script stops after 3 failures in a row.
+
+### Rating the proposed courses of action
+
+Two people score how well the proposed courses of action match what was actually done (0, 1 or 2), without knowing which condition produced them. `scripts/rate_plans.py` writes the sheets from a finished run and, once both are filled in, computes the mean score per condition and the agreement between the raters (Cohen's kappa):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.rate_plans export eval_results\<time>
+.\.venv\Scripts\python.exe -m scripts.rate_plans score eval_results\<time>
+```
+
+`export` rates repeat 1 by default and writes `eval_results/<time>/rating/`: one sheet per rater (`sheet_rater_A.csv`, `sheet_rater_B.csv`, the same items in a random order), `RUBRIC.txt`, and `key.csv`, which links each item to its condition and must not be given to the raters. Identifiers of past events are replaced by `[past event]` in the sheets. The sheets open in Excel; save them as CSV with the same name. `score` writes `rating/summary.csv`.
+
+## Case study: planner against real crises
+
+`backend/scripts/case_study.py` closes a passage for all pairs of the 50 busiest container ports and puts the proposed routes next to the ship traffic that PortWatch observed: the Red Sea attacks (January and February 2024) and the closure of the Strait of Hormuz (March to May 2026), each against the same months a year earlier.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.case_study
+```
+
+The comparison shows whether the direction is right, not the amount: every pair of ports counts the same, and the traffic has other causes too, such as the drought at the Panama Canal in 2023 and 2024. The planner does not know such limits, and the case study leaves the option for large ships off. For part of the routes between East Asia and Europe it therefore proposes the Panama Canal first, unless a person marks it as closed.

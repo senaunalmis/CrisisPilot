@@ -3,9 +3,12 @@
 It is a file and not a database record, because the demo empties its database.
 """
 import json
+import logging
 import os
 from datetime import date, datetime
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 STORE_FILE = Path(__file__).resolve().parents[2] / ".cache" / "portwatch.json"
 DAYS = ("from", "to", "referenceFrom", "referenceTo")
@@ -20,7 +23,7 @@ def save_report(report: dict):
         # In one step, so that a stop half way cannot leave a broken file.
         os.replace(unfinished, STORE_FILE)
     except OSError as error:
-        print(f"The ship traffic could not be saved: {type(error).__name__}")
+        logger.warning("The ship traffic could not be saved: %s", type(error).__name__)
 
 
 def load_report() -> dict | None:
@@ -36,5 +39,5 @@ def load_report() -> dict | None:
     except FileNotFoundError:
         return None
     except (OSError, ValueError, KeyError, TypeError) as error:
-        print(f"The saved ship traffic could not be read: {type(error).__name__}")
+        logger.warning("The saved ship traffic could not be read: %s", type(error).__name__)
         return None

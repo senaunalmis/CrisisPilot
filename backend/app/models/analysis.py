@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, Field, StringConstraints, computed_field
 
 Score = Annotated[int, Field(ge=0, le=100)]
 NonEmptyText = Annotated[str, Field(min_length=1)]
@@ -111,5 +111,5 @@ class ResponseAnalysis(BaseModel):
         return "Low"
 
 
-class SimulationRequest(BaseModel):
-    event: str
+class AnalysisRequest(BaseModel):
+    event: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000)]

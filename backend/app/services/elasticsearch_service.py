@@ -2,8 +2,7 @@ from elasticsearch import Elasticsearch
 
 from app.config.settings import settings
 
-es = Elasticsearch("http://localhost:9200")
-
+es = Elasticsearch(settings.elasticsearch_url)
 
 INDEX_NAME = settings.events_index
 

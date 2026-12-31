@@ -47,12 +47,12 @@ class PlannerTest(unittest.TestCase):
 
 class ObservedTest(unittest.TestCase):
     def test_averages_by_passage(self):
-        with patch.object(case_study, "_query", return_value=fake_rows()):
+        with patch.object(case_study, "query", return_value=fake_rows()):
             self.assertEqual(load_averages(START, END)["south_africa"]["n_total"], 5)
 
     def test_missing_days_are_refused(self):
         for rows in (fake_rows(days=9), fake_rows()[1:]):
-            with patch.object(case_study, "_query", return_value=rows), self.assertRaises(ValueError):
+            with patch.object(case_study, "query", return_value=rows), self.assertRaises(ValueError):
                 load_averages(START, END)
 
 

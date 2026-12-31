@@ -1,7 +1,8 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, StringConstraints, field_validator
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
+from app.models.passages import PortCode
 from app.services.route_service import PASSAGES
 
 Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
@@ -12,13 +13,13 @@ PlaceName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 class PortMention(BaseModel):
     """A port as the person wrote it, in its usual English name."""
 
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-    country: str | None = None
+    name: PlaceName
+    country: Annotated[str, Field(max_length=100)] | None = None
 
 
 class ChosenPort(PortMention):
     # Set when the person picked one of several ports with this name.
-    code: str | None = None
+    code: PortCode | None = None
 
 
 class Speed(BaseModel):
@@ -32,9 +33,9 @@ class _Question(BaseModel):
     intent: Literal["route", "shipments", "events", "other"]
     origin: PortMention | None
     destination: PortMention | None
-    closed_passages: list[PassageId]
+    closed_passages: Annotated[list[PassageId], Field(max_length=20)]
     # Closed places that the route network cannot close, e.g. the Black Sea.
-    other_closures: list[PlaceName]
+    other_closures: Annotated[list[PlaceName], Field(max_length=20)]
     # The area that a question about events is limited to.
     place: PlaceName | None
 

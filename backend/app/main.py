@@ -1,70 +1,87 @@
+from contextlib import asynccontextmanager
 from threading import Event, Thread
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
+
 from app.config.settings import settings
+from app.routes import (
+    analysis,
+    assistant,
+    auth,
+    dashboard,
+    decisions,
+    impact,
+    incident_reports,
+    routes,
+    scenarios,
+    shipments,
+    signals,
+)
+from app.routes.current_user import require_user
+from app.security import protect
 from app.services.elasticsearch_service import create_index
 from app.services.gemini_service import AnalysisError
 from app.services.historical_event_service import create_historical_index
+from app.services.rate_limiter import TooManyRequests
 from app.services.signal_service import poll_signals
-from app.routes.analysis import router as analysis_router
-from app.routes.assistant import router as assistant_router
-from app.routes.auth import router as auth_router
-from app.routes.current_user import require_user
-from app.routes.dashboard import router as dashboard_router
-from app.routes.decisions import router as decisions_router
-from app.routes.impact import router as impact_router
-from app.routes.incident_reports import router as incident_reports_router
-from app.routes.routes import router as routes_router
-from app.routes.scenarios import router as scenarios_router
-from app.routes.shipments import router as shipments_router
-from app.routes.signals import router as signals_router
 
-app = FastAPI(
-    title="CrisisPilot"
+ROUTES_FOR_SIGNED_IN_USERS = (
+    analysis,
+    assistant,
+    dashboard,
+    decisions,
+    impact,
+    incident_reports,
+    routes,
+    scenarios,
+    shipments,
+    signals,
 )
 
-app.include_router(auth_router, prefix="/api")
-# Everything else needs a person who is signed in.
-for router in (
-    analysis_router,
-    dashboard_router,
-    signals_router,
-    routes_router,
-    decisions_router,
-    impact_router,
-    incident_reports_router,
-    scenarios_router,
-    shipments_router,
-    assistant_router,
-):
-    app.include_router(router, prefix="/api", dependencies=[Depends(require_user)])
 
-stop_polling = Event()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_index()
+    create_historical_index()
+
+    stop_polling = Event()
+    if settings.news_poll_minutes > 0:
+        Thread(
+            target=poll_signals, args=(settings.news_poll_minutes, stop_polling), daemon=True
+        ).start()
+    yield
+    stop_polling.set()
+
+
+app = FastAPI(
+    title="CrisisPilot",
+    lifespan=lifespan,
+    # The description of the API helps developers, but also somebody who looks for a weak point.
+    openapi_url="/openapi.json" if settings.api_docs else None,
+)
+app.middleware("http")(protect)
+
+app.include_router(auth.router, prefix="/api")
+for module in ROUTES_FOR_SIGNED_IN_USERS:
+    app.include_router(module.router, prefix="/api", dependencies=[Depends(require_user)])
+
 
 @app.exception_handler(AnalysisError)
 def report_analysis_error(request: Request, error: AnalysisError):
     return JSONResponse(status_code=502, content={"detail": str(error)})
 
+
+@app.exception_handler(TooManyRequests)
+def report_too_many_requests(request: Request, error: TooManyRequests):
+    seconds = int(error.retry_after.total_seconds())
+    return JSONResponse(
+        status_code=429,
+        content={"detail": f"Too many requests. Try again in {seconds // 60} min."},
+        headers={"Retry-After": str(seconds)},
+    )
+
+
 @app.get("/")
 def root():
-    return {
-        "status": "online"
-    }
-
-@app.on_event("startup")
-def startup():
-    create_index()
-    create_historical_index()
-
-    if settings.news_poll_minutes > 0:
-        stop_polling.clear()
-        Thread(
-            target=poll_signals,
-            args=(settings.news_poll_minutes, stop_polling),
-            daemon=True
-        ).start()
-
-@app.on_event("shutdown")
-def shutdown():
-    stop_polling.set()
+    return {"status": "online"}

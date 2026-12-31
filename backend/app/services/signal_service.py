@@ -3,7 +3,6 @@
 The AI model only filters. A person decides which signal is analyzed.
 """
 import logging
-from datetime import datetime, timezone
 from threading import Event, Lock
 
 from app.models.signal import SignalTriage
@@ -11,6 +10,7 @@ from app.repositories.signal_repository import SignalRepository
 from app.services.analysis_service import analyze_and_store
 from app.services.gemini_service import AnalysisError, generate_validated
 from app.services.news_service import fetch_news
+from app.utils.clock import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ def refresh_signals() -> dict:
             filter_failed = True
 
         _last_check.update(
-            checkedAt=datetime.now(timezone.utc),
+            checkedAt=utc_now(),
             failedSources=failed_sources,
             filterFailed=filter_failed
         )

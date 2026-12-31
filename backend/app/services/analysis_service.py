@@ -1,14 +1,13 @@
-from datetime import datetime, timezone
-
 from app.repositories.event_repository import EventRepository
 from app.services.elasticsearch_service import index_event
 from app.services.simulation_service import simulate_response
+from app.utils.clock import utc_now
 
 
 def analyze_and_store(event_text: str, **details) -> dict:
     """Analyze an event and store it. details are extra fields such as title."""
     analysis = simulate_response(event_text)
-    now = datetime.now(timezone.utc)
+    now = utc_now()
 
     event = {
         "event_text": event_text,

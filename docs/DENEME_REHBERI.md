@@ -132,7 +132,7 @@ Geliştirirken her değişiklikten sonra bunları çalıştırdık. Veritabanı,
 .\.venv\Scripts\python.exe -m unittest discover -s tests -t .
 ```
 
-**Beklenen:** en sonda `OK`. Komutu kısaltma: `-s tests` olmazsa klasördeki `test_mongodb.py` de çalışır ve veritabanına bir deneme kaydı yazar.
+**Beklenen:** en sonda `OK`.
 
 `frontend` klasöründe:
 

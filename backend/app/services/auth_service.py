@@ -3,11 +3,11 @@ import hashlib
 import hmac
 import re
 import secrets
-from datetime import datetime, timedelta
-from threading import Lock
+from datetime import timedelta
 
 from app.models.auth import MAX_PASSWORD_LENGTH
 from app.repositories.user_repository import SessionRepository, UserRepository
+from app.services.rate_limiter import RateLimiter
 from app.utils.clock import utc_now
 
 SESSION_LENGTH = timedelta(days=7)
@@ -16,19 +16,15 @@ USERNAME_PATTERN = re.compile(r"[a-z0-9._-]{2,50}")
 # Recommended by OWASP for scrypt. Stored with each hash, so that they can be raised later.
 SCRYPT = {"n": 2**14, "r": 8, "p": 5}
 
-MAX_ATTEMPTS = 5
 ATTEMPT_WINDOW = timedelta(minutes=1)
-
-_attempts: dict[str, list[datetime]] = {}
-_attempts_lock = Lock()
+# Counted together with the address, so that a stranger cannot lock somebody else out.
+account_attempts = RateLimiter(limit=5, window=ATTEMPT_WINDOW)
+# Hashing a password is slow on purpose, so one address must not ask for it without end.
+address_attempts = RateLimiter(limit=30, window=ATTEMPT_WINDOW)
 
 
 class AccountError(ValueError):
     """The account cannot be saved like this."""
-
-
-class TooManyAttempts(Exception):
-    """Somebody may be guessing the password."""
 
 
 def normalize_username(username: str) -> str:
@@ -51,18 +47,22 @@ def save_account(username: str, name: str, password: str):
     SessionRepository.remove_of_user(username)
 
 
-def sign_in(username: str, password: str) -> tuple[str, dict] | None:
-    """The token of a new session and its user. None when the username or password is wrong."""
+def sign_in(username: str, password: str, address: str) -> tuple[str, dict] | None:
+    """The token of a new session and its user. None when the username or password is wrong.
+
+    Raises TooManyRequests when somebody may be guessing the password.
+    """
     username = normalize_username(username)
-    _count_attempt(username)
+    attempt = f"{address} {username}"
+    address_attempts.use(address)
+    account_attempts.use(attempt)
     user = UserRepository.get(username)
     # An unknown username takes as long as a wrong password, so the time does not give it away.
     stored = user["password"] if user else _UNKNOWN_USER
     if not _matches(password, stored) or user is None:
         return None
 
-    with _attempts_lock:
-        _attempts.pop(username, None)
+    account_attempts.forget(attempt)
     now, token = utc_now(), secrets.token_urlsafe(32)
     SessionRepository.remove_expired(now)
     SessionRepository.add({
@@ -86,20 +86,6 @@ def sign_out(token: str | None):
 
 def present_user(user: dict) -> dict:
     return {"username": user["_id"], "name": user["name"]}
-
-
-def _count_attempt(username: str):
-    now = utc_now()
-    with _attempts_lock:
-        for key, moments in list(_attempts.items()):
-            recent = [moment for moment in moments if now - moment < ATTEMPT_WINDOW]
-            if recent:
-                _attempts[key] = recent
-            else:
-                del _attempts[key]
-        if len(_attempts.get(username, [])) >= MAX_ATTEMPTS:
-            raise TooManyAttempts
-        _attempts.setdefault(username, []).append(now)
 
 
 def _hash_password(password: str) -> dict:

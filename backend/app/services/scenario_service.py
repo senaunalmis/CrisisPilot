@@ -9,6 +9,7 @@ from bson.errors import InvalidId
 
 from app.models.scenario import ScenarioRequest
 from app.repositories.scenario_repository import ScenarioRepository
+from app.services.event_view import get_title
 from app.services.impact_service import assess_closure
 from app.utils.clock import utc_now
 
@@ -24,7 +25,7 @@ def save_scenario(request: ScenarioRequest, event: dict | None, saved_by: str) -
         "saved_at": utc_now(),
         "event": event and {
             "id": str(event["_id"]),
-            "title": event.get("title") or event.get("event_text", "")[:200],
+            "title": get_title(event),
         },
         "impact": assess_closure(request.closed_passages),
     }

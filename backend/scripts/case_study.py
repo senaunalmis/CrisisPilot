@@ -30,7 +30,7 @@ from statistics import median
 
 from app.services.container_network import PORTS
 from app.services.route_service import CAPES, PASSAGES, get_ports, plan_routes
-from app.services.traffic_service import CHOKEPOINTS, _query, _statistic
+from app.services.portwatch_client import CHOKEPOINTS, query, statistic
 
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "eval_results" / "case_study"
 SPEED_KNOTS = 14
@@ -132,11 +132,11 @@ def count_usage(rows: list[dict]) -> dict[str, tuple[int, int]]:
 def load_averages(start: date, end: date) -> dict[str, dict[str, float]]:
     """Daily averages by passage. Missing days would make them wrong."""
     port_ids = ", ".join(f"'{port_id}'" for port_id in OBSERVED.values())
-    rows = _query(
+    rows = query(
         where=f"portid IN ({port_ids}) AND date >= DATE '{start}' AND date <= DATE '{end}'",
         outStatistics=json.dumps([
-            *(_statistic("avg", field, field) for field in MEASURES),
-            _statistic("count", "n_total", "days"),
+            *(statistic("avg", field, field) for field in MEASURES),
+            statistic("count", "n_total", "days"),
         ]),
         groupByFieldsForStatistics="portid",
     )

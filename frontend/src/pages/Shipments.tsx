@@ -61,7 +61,7 @@ export const Shipments = () => {
     [shipments]
   )
   const alertEvents = useMemo(
-    () => (events.data?.events ?? []).filter((event) => alertEventIds.has(event.id)),
+    () => (events.data ?? []).filter((event) => alertEventIds.has(event.id)),
     [events.data, alertEventIds]
   )
 
