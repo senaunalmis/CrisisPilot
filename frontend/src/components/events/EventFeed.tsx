@@ -3,6 +3,8 @@ import { getStatusLabel } from '@/utils/eventLabels'
 
 interface EventFeedProps {
   events: Event[]
+  /** What to say when there are no events */
+  emptyMessage: string
   selectedEvent: Event | null
   onEventSelect: (event: Event) => void
 }
@@ -16,11 +18,11 @@ const getStatusColor = (status: Event['status']) => {
   }
 }
 
-export const EventFeed = ({ events, selectedEvent, onEventSelect }: EventFeedProps) => {
+export const EventFeed = ({ events, emptyMessage, selectedEvent, onEventSelect }: EventFeedProps) => {
   return (
     <div className="flex-1 overflow-y-auto p-density-high space-y-2">
         {events.length === 0 && (
-          <p className="text-on-surface-variant text-sm p-2">No analyzed events.</p>
+          <p className="text-on-surface-variant text-sm p-2 break-words">{emptyMessage}</p>
         )}
         {events.map((event) => (
           <div

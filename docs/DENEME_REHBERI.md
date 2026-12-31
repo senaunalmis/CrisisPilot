@@ -109,7 +109,7 @@ Elasticsearch'ü sonradan açtıysan `scripts.demo` komutunu yeniden başlat. Ge
 .\.venv\Scripts\python.exe -m scripts.load_historical_events
 ```
 
-- [ ] Yukarıdaki arama kutusuna `missile` yaz. **Beklenen:** yalnızca `DEMO: Missile attack on a container ship` listelenir. (Bu adım yapay zekâ kullanmaz, yalnızca Elasticsearch gerektirir.)
+- [ ] Live Events sayfasında yukarıdaki arama kutusuna `mis` yaz. **Beklenen:** yalnızca `DEMO: Missile attack on a container ship` olayı kalır; kelimeyi bitirmek gerekmez. Sonra Dashboard'a geç. **Beklenen:** arama kutusu boşalır, yazmaya başlayınca sayfa değişmez, **Enter**'a basınca Live Events açılır. (Bu adım yapay zekâ kullanmaz, yalnızca Elasticsearch gerektirir.)
 - [ ] Live Events, **Incoming News**: `DEMO: Storm closes a port` haberinde **Analyze** düğmesine bas. **Beklenen:** iki dakika kadar sonra üç hareket tarzı, tam bir öneri ve kaynak etiketleri.
 - [ ] Assistant: "Mersin'den Singapur'a Süveyş kapalıyken nasıl gideriz?" yaz. **Beklenen:** anlaşılan limanlar ve kapalı geçit yazılır, rotalar hesaplanır.
 - [ ] Assistant: "Gemilerimde alarm var mı?" yaz. **Beklenen:** Shipments sayfasındaki alarmlarla aynı bilgi.

@@ -27,12 +27,15 @@ def index_event(event: dict):
     return es.index(index=INDEX_NAME, document=event)
 
 
-def search_events(query: str, size: int = 10) -> list[dict]:
+def search_events(query: str, size: int = 200) -> list[dict]:
+    """The events with every word of the query. The last word may still be unfinished."""
     result = es.search(
         index=INDEX_NAME,
         query={
             "multi_match": {
                 "query": query,
+                "type": "bool_prefix",
+                "operator": "and",
                 "fields": ["event_text", "crisis_level"]
             }
         },
