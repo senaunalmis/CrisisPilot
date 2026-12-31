@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { PersonalDecision } from '@/entities/types'
+import { Button } from '@/shared/ui'
 import { readDecidedBy, saveDecidedBy } from '@/utils/decidedBy'
 
 interface ReasonFormProps {
@@ -31,7 +32,7 @@ export const ReasonForm = ({ submitLabel, isPending, onSubmit, onCancel }: Reaso
         value={reason}
         onChange={(event) => setReason(event.target.value)}
         aria-label="Reason"
-        placeholder="Reason"
+        placeholder="Reason (required)"
         rows={2}
         maxLength={2000}
         className={inputClass}
@@ -45,17 +46,18 @@ export const ReasonForm = ({ submitLabel, isPending, onSubmit, onCancel }: Reaso
         className={inputClass}
       />
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={!isReady || isPending}
-          className="flex-1 bg-primary text-on-primary py-1.5 rounded text-xs font-bold hover:bg-primary/90 disabled:opacity-50"
-        >
+        <Button type="submit" size="sm" disabled={!isReady || isPending} className="flex-1">
           {isPending ? 'Saving...' : submitLabel}
-        </button>
-        <button type="button" onClick={onCancel} className="px-3 text-xs text-on-surface-variant hover:text-on-surface">
+        </Button>
+        <Button variant="outline" size="sm" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
+      {!isReady && (
+        <p className="text-[11px] text-[#d29922]">
+          {reason.trim() === '' ? 'Write a reason to continue.' : 'Write your name to continue.'}
+        </p>
+      )}
     </form>
   )
 }

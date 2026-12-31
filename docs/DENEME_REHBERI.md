@@ -67,18 +67,18 @@ Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 
 ### B5. Gönderi takibi, alarm ve etki hesabı
 
-- [ ] B4'ün üçüncü adımındaki gibi Bab el-Mandeb işaretsizken Singapore → Rotterdam hesapla ve alışılmış rotayı seç. Alttaki formda bir ad yaz, kalkışı olduğu gibi bırak, **Needed by** için 28 gün sonrasını, **Stock lasts until** için 26 gün sonrasını seç. **Track shipment** düğmesine bas, sonra Shipments sayfasını aç. **Beklenen:** iki alarm (Bab el-Mandeb ve Gulf of Suez). `DEMO: Old attack` rotanın üstünde olsa da alarm vermez, çünkü 30 günden eskidir.
+- [ ] B4'ün üçüncü adımındaki gibi Bab el-Mandeb işaretsizken Singapore → Rotterdam hesapla ve alışılmış rotayı seç. Alttaki formda bir ad yaz, kalkışı olduğu gibi bırak, **Needed by** için 28 gün sonrasını, **Stock lasts until** için 26 gün sonrasını seç (yıl değişiyorsa yılına dikkat et; kalkıştan önceki bir **Needed by** günü kabul edilmez). **Track shipment** düğmesine bas, sonra Shipments sayfasını aç. **Beklenen:** iki alarm (Bab el-Mandeb ve Gulf of Suez). `DEMO: Old attack` rotanın üstünde olsa da alarm vermez, çünkü 30 günden eskidir.
 - [ ] "Effect on the destination" bölümüne bak. **Beklenen:** şu anki rotada zamanında varır. "If closed" altında yaklaşık 10 gün gecikir, geç kalır ve stok birkaç gün biter.
 - [ ] Bir alarmda **Reviewed, keep the route** ile gerekçe ve ad gir. **Beklenen:** alarm sayısı 1'e iner, gerekçen altında görünür.
 - [ ] **Change the route** düğmesine basıp seçenekleri hesapla. Panel açıkken yukarıdan **Needed by** tarihini 60 gün sonrasına al. **Beklenen:** seçeneğin "too late" yazısı kendiliğinden "In time" olur.
-- [ ] Ümit Burnu rotasını gerekçeyle seç. **Beklenen:** rota haritada değişir, alarm kalmaz, değişiklik "Route changes" altında gerekçesiyle durur.
+- [ ] Ümit Burnu rotasını seç, **Reason** kutusuna bir gerekçe yaz ve **Change to the selected route** düğmesine bas. Gerekçe yazılmadan düğme açılmaz. **Beklenen:** rota haritada değişir, alarm kalmaz, değişiklik "Route changes" altında gerekçesiyle durur.
 - [ ] **Stop tracking** düğmesine bas ve sorulunca onayla. **Beklenen:** gönderi listeden kalkar.
 
 ### B6. Olay raporu taslağı
 
 - [ ] Live Events, **Analyzed** sekmesinde `DEMO: Missile attack on a container ship` olayını seç ve **Draft incident report** düğmesine bas. **Beklenen:** NATO Shipping Centre formunun 19 alanı. Yalnızca olay açıklaması dolu gelir ve kaynağı yazar; risk puanı gibi yapay zekâ değerlendirmeleri yer almaz.
 - [ ] Enlem alanının altına bak. **Beklenen:** olayın yaklaşık konumu yalnızca ipucu olarak yazar, alan boştur, çünkü form geminin konumunu ister.
-- [ ] Bir iki alanı uydurma bilgiyle doldurup **Copy report** düğmesine bas ve bir metin dosyasına yapıştır. **Beklenen:** doldurmadığın zorunlu alanlarda `[TO BE COMPLETED]` yazar.
+- [ ] Bir iki alanı uydurma bilgiyle doldur. Tarih ve saatte yalnızca rakamları yaz. **Beklenen:** ayraçlar kendiliğinden gelir (`2026-12-30`, `14:30`). Sonra **Save as PDF** düğmesine bas ve açılan pencerede yazıcı olarak PDF'i seç. **Beklenen:** doldurmadığın zorunlu alanlarda `[TO BE COMPLETED]` yazar. **Copy as text** aynı raporu düz metin olarak kopyalar.
 
 Bu adımda resmî forma gitmeyin: uydurma bir olay gerçek bir kuruma gönderilmemeli. Sistem kendisi hiçbir şey göndermez.
 

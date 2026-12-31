@@ -192,6 +192,28 @@ class ImpactTest(ShipmentTest):
         for refused in ("2027-01-20T00:00:00", "2040-01-01T00:00:00Z"):
             self.assertEqual(self.post(shipment, "needs", stock_until=refused).status_code, 422)
 
+    def test_need_before_the_departure_is_refused(self):
+        early, departure = (NOW - timedelta(days=days) for days in (6, 5))
+        self.assertEqual(self.create(days_ago=5, needed_by=early.isoformat()).status_code, 409)
+        self.ShipmentRepository.add.assert_not_called()
+
+        shipment = self.stored(days_ago=5)
+        # After a change on the way, the departure is still that of the first route.
+        change = {
+            "decided_at": NOW, "decided_by": "A", "reason": "x", "previous_route": shipment["route"],
+        }
+        shipment = {**shipment, "route": {**shipment["route"], "started_at": NOW}, "route_changes": [change]}
+        self.ShipmentRepository.get_open_by_id.return_value = shipment
+        response = self.post(shipment, "needs", needed_by=early.isoformat())
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("Check the year", response.json()["detail"])
+        self.ShipmentRepository.set_needs.assert_not_called()
+        self.assertEqual(self.post(shipment, "needs", needed_by=departure.isoformat()).status_code, 200)
+
+    def test_stock_can_be_used_up_before_the_departure(self):
+        shipment = self.stored(stock_until=(NOW - timedelta(days=3)).isoformat())
+        self.assertGreater(self.view(shipment)["impact"]["daysAfterStock"], 20)
+
     def test_changing_one_date_keeps_the_other(self):
         shipment = self.stored()
         shipment["needed_by"] = self.view(shipment)["arrivesAt"] + timedelta(days=7)

@@ -1,3 +1,8 @@
+import type { MouseEvent } from 'react'
+
+/** Opens the calendar on a click anywhere in the field, not only on its small icon. */
+export const openPicker = (event: MouseEvent<HTMLInputElement>) => event.currentTarget.showPicker()
+
 /** The value of a date field for a stored moment, in the time zone of the user. */
 export const toDateInput = (moment: string | null) => {
   if (!moment) return ''

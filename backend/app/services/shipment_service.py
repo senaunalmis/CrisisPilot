@@ -41,6 +41,7 @@ ALERT_DISTANCE_KM = 300
 ALERT_MAX_AGE = timedelta(days=30)
 # Distance between the points of the route that are compared with an event.
 SAMPLE_STEP_NM = 25
+NEEDED_BEFORE_DEPARTURE = "The delivery cannot be needed before the departure. Check the year."
 ROUTE_CHANGED = "Somebody changed the route in the meantime. Check the new route first."
 
 
@@ -49,6 +50,7 @@ class ShipmentError(ValueError):
 
 
 def track_shipment(request: ShipmentRequest) -> dict:
+    _check_needed_by(request.needed_by, request.departed_at)
     plan = plan_routes(
         request.origin, request.destination, request.closed_passages, request.speed_knots
     )
@@ -109,6 +111,7 @@ def update_needs(shipment: dict, needs: DeliveryNeeds) -> dict:
     changed it in the meantime.
     """
     changes = needs.model_dump(exclude_unset=True)
+    _check_needed_by(changes.get("needed_by"), _departure_of(shipment))
     if changes:
         ShipmentRepository.set_needs(shipment["_id"], changes)
     return present({**shipment, **changes}, _recent_events(), utc_now())
@@ -158,15 +161,12 @@ def assess_impact(shipment: dict, arrives_at: datetime) -> dict:
 
     The arrival is sailing time only: port time and the way inland come on top.
     """
-    changes = shipment["route_changes"]
-    first_route = changes[0]["previous_route"] if changes else shipment["route"]
-
     def days_after(moment: datetime | None) -> float | None:
         return round((arrives_at - moment).total_seconds() / 86400, 1) if moment else None
 
     return {
         "arrivesAt": arrives_at,
-        "delayDays": days_after(_arrival_of(first_route, shipment["speed_knots"])),
+        "delayDays": days_after(_arrival_of(_first_route(shipment), shipment["speed_knots"])),
         # Below zero: the ship arrives this many days before.
         "daysAfterNeed": days_after(shipment.get("needed_by")),
         "daysAfterStock": days_after(shipment.get("stock_until")),
@@ -349,6 +349,7 @@ def present(shipment: dict, events: list[dict], now: datetime) -> dict:
         "status": status,
         "routeVersion": len(shipment["route_changes"]),
         "position": progress["position"],
+        "departedAt": _departure_of(shipment),
         "startedAt": route["started_at"],
         "arrivesAt": arrives_at,
         "neededBy": shipment.get("needed_by"),
@@ -375,6 +376,22 @@ def find_open_shipment(shipment_id: str) -> dict | None:
 
 def _recent_events() -> list[dict]:
     return EventRepository.created_since(utc_now() - ALERT_MAX_AGE)
+
+
+def _check_needed_by(needed_by: datetime | None, departed_at: datetime):
+    """The stock may be used up before the departure, but a need before it is a typing error."""
+    if needed_by and needed_by < departed_at:
+        raise ShipmentError(NEEDED_BEFORE_DEPARTURE)
+
+
+def _first_route(shipment: dict) -> dict:
+    """The route of the departure, also after changes on the way."""
+    changes = shipment["route_changes"]
+    return changes[0]["previous_route"] if changes else shipment["route"]
+
+
+def _departure_of(shipment: dict) -> datetime:
+    return _first_route(shipment)["started_at"]
 
 
 def _check_route_version(shipment: dict, seen_version: int):
