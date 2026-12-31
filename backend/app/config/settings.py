@@ -32,6 +32,8 @@ class Settings:
         if self.llm_provider == "gemini":
             return self.gemini_model
         return f"{self.evren_model} (thinking)" if self.evren_thinking else self.evren_model
+    # Sends the session cookie only over https. Turn it on when the system is not used on localhost.
+    secure_cookies = os.getenv("SECURE_COOKIES", "false").lower() == "true"
     # Minutes between automatic news checks. 0 turns them off.
     news_poll_minutes = int(os.getenv("NEWS_POLL_MINUTES", "15"))
 

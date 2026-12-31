@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTrackShipment } from '@/hooks/useShipments'
-import { getRefusal } from '@/services/shipmentService'
+import { getRefusal } from '@/services/getRefusal'
 import type { RoutePlanRequest, SeaRoute } from '@/entities/types'
 import { fromDateInput, openPicker } from '@/utils/dateInput'
 import { NeedFields, isNeedPossible } from './NeedFields'

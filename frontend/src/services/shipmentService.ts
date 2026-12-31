@@ -1,4 +1,3 @@
-import { isAxiosError } from 'axios'
 import apiClient from './apiClient'
 import type {
   AlertReviewRequest,
@@ -47,10 +46,4 @@ export const shipmentService = {
   async close(id: string): Promise<void> {
     await apiClient.post(`/shipments/${id}/close`)
   },
-}
-
-/** The reason that the server gives for refusing a request, or the fallback. */
-export const getRefusal = (error: unknown, fallback: string) => {
-  const detail: unknown = isAxiosError(error) ? error.response?.data?.detail : undefined
-  return typeof detail === 'string' ? detail : fallback
 }

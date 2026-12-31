@@ -1,6 +1,6 @@
 from threading import Event, Thread
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from app.config.settings import settings
 from app.services.elasticsearch_service import create_index
@@ -9,6 +9,8 @@ from app.services.historical_event_service import create_historical_index
 from app.services.signal_service import poll_signals
 from app.routes.analysis import router as analysis_router
 from app.routes.assistant import router as assistant_router
+from app.routes.auth import router as auth_router
+from app.routes.current_user import require_user
 from app.routes.dashboard import router as dashboard_router
 from app.routes.decisions import router as decisions_router
 from app.routes.impact import router as impact_router
@@ -22,46 +24,21 @@ app = FastAPI(
     title="CrisisPilot"
 )
 
-app.include_router(
+app.include_router(auth_router, prefix="/api")
+# Everything else needs a person who is signed in.
+for router in (
     analysis_router,
-    prefix="/api"
-)
-app.include_router(
     dashboard_router,
-    prefix="/api"
-)
-app.include_router(
     signals_router,
-    prefix="/api"
-)
-app.include_router(
     routes_router,
-    prefix="/api"
-)
-app.include_router(
     decisions_router,
-    prefix="/api"
-)
-app.include_router(
     impact_router,
-    prefix="/api"
-)
-app.include_router(
     incident_reports_router,
-    prefix="/api"
-)
-app.include_router(
     scenarios_router,
-    prefix="/api"
-)
-app.include_router(
     shipments_router,
-    prefix="/api"
-)
-app.include_router(
     assistant_router,
-    prefix="/api"
-)
+):
+    app.include_router(router, prefix="/api", dependencies=[Depends(require_user)])
 
 stop_polling = Event()
 

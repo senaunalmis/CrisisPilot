@@ -59,8 +59,6 @@ class PersonalDecision(BaseModel):
     # The route that the person saw. The decision is refused if it has changed.
     route_version: int
     reason: Reason
-    # There are no user accounts yet, so the name is given by the person.
-    decided_by: ShortText
 
 
 class RerouteRequest(RouteChoice, PersonalDecision):

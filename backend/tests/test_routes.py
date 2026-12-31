@@ -6,10 +6,9 @@ from unittest.mock import patch
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
 from bson import ObjectId
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.services.route_service import _country_name, find_passages_near, get_ports, plan_routes
+from tests.signed_in import signed_in_client
 
 
 def plan(origin, destination, *closed, speed=14):
@@ -108,7 +107,7 @@ class AffectedPassagesTest(unittest.TestCase):
 
 class RouteEndpointTest(unittest.TestCase):
     def setUp(self):
-        self.api = TestClient(app)
+        self.api = signed_in_client()
 
     def post(self, **changes):
         body = {"origin": "SGSIN", "destination": "NLRTM", "speed_knots": 14}

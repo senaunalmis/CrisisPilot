@@ -7,11 +7,10 @@ from unittest.mock import MagicMock, patch
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
 from bson import ObjectId
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.services.route_service import PASSAGES
 from app.services.shipment_service import locate, present
+from tests.signed_in import signed_in_client
 
 NOW = datetime(2027, 1, 10, 12, tzinfo=timezone.utc)
 BAB_EL_MANDEB = {"name": "Bab el-Mandeb", "latitude": 12.6, "longitude": 43.3}
@@ -43,7 +42,7 @@ class ShipmentTest(unittest.TestCase):
         self.EventRepository.created_since.return_value = []
         self.ShipmentRepository.add.return_value = MagicMock(inserted_id=ObjectId())
         self.ShipmentRepository.replace_route.return_value = True
-        self.api = TestClient(app)
+        self.api = signed_in_client()
 
     def create(self, days_ago=0, **changes):
         departed_at = (NOW - timedelta(days=days_ago)).isoformat()
@@ -151,7 +150,7 @@ class ImpactTest(ShipmentTest):
         self.assertEqual(option["impact"]["delayDays"], closure["impact"]["delayDays"])
         changed = self.post(
             shipment, "reroute", closed_passages=["babalmandab"], passages=option["passages"],
-            route_version=0, reason="Attack", decided_by="Sena",
+            route_version=0, reason="Attack",
         ).json()
         # The delay still refers to the first plan.
         self.assertAlmostEqual(changed["impact"]["delayDays"], option["impact"]["delayDays"], delta=0.11)
@@ -273,7 +272,7 @@ class AlertTest(ShipmentTest):
         shipment = self.stored(days_ago=5)
         attack = event(BAB_EL_MANDEB)
         self.EventRepository.created_since.return_value = [attack]
-        body = {"event_id": str(attack["_id"]), "reason": "Convoy arranged", "decided_by": "Sena", "route_version": 0}
+        body = {"event_id": str(attack["_id"]), "reason": "Convoy arranged", "route_version": 0}
         response = self.post(shipment, "reviews", **body)
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()["alerts"][0]["review"]["decided_by"], "Sena")
@@ -307,7 +306,7 @@ class RerouteTest(ShipmentTest):
 
         response = self.post(
             shipment, "reroute", closed_passages=self.CLOSED, passages=best["passages"],
-            reason="Attacks", decided_by="Sena", route_version=0,
+            reason="Attacks", route_version=0,
         )
         self.assertEqual(response.status_code, 200)
         self.EventRepository.created_since.return_value = []
@@ -316,6 +315,7 @@ class RerouteTest(ShipmentTest):
         self.assertEqual(view["routeChanges"][0]["reason"], "Attacks")
         change = self.ShipmentRepository.replace_route.call_args.args[2]
         self.assertEqual(change["previous_route"], shipment["route"])
+        self.assertEqual(change["decided_by"], "Sena")
 
     def test_open_route_ahead_is_the_current_one(self):
         shipment = self.stored(days_ago=5)
@@ -343,7 +343,7 @@ class RerouteTest(ShipmentTest):
         self.EventRepository.created_since.return_value = [attack]
         change = {"decided_at": NOW - timedelta(hours=1), "decided_by": "B", "reason": "x"}
         self.ShipmentRepository.get_open_by_id.return_value = {**shipment, "route_changes": [change]}
-        person = {"reason": "x", "decided_by": "A", "route_version": 0}
+        person = {"reason": "x", "route_version": 0}
         review = self.post(shipment, "reviews", event_id=str(attack["_id"]), **person)
         move = self.post(shipment, "reroute", passages=SINGAPORE_ROTTERDAM["passages"], **person)
         self.assertEqual((review.status_code, move.status_code), (409, 409))
@@ -356,7 +356,7 @@ class RerouteTest(ShipmentTest):
             shipment, "reroute-options", closed_passages=self.CLOSED
         ).json()["options"]
         self.post(shipment, "reroute", closed_passages=self.CLOSED, passages=best["passages"],
-                  reason="Attacks", decided_by="Sena", route_version=0)
+                  reason="Attacks", route_version=0)
         route = self.ShipmentRepository.replace_route.call_args.args[1]
         self.assertEqual(route["started_at"], NOW + timedelta(days=2))
 
@@ -379,7 +379,7 @@ class RerouteTest(ShipmentTest):
         self.ShipmentRepository.replace_route.return_value = False
         response = self.post(
             shipment, "reroute", passages=SINGAPORE_ROTTERDAM["passages"],
-            reason="x", decided_by="Sena", route_version=0,
+            reason="x", route_version=0,
         )
         self.assertEqual(response.status_code, 409)
 

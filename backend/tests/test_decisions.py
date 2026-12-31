@@ -2,9 +2,9 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from bson import ObjectId
-from fastapi.testclient import TestClient
 
-from app.main import app
+from tests.signed_in import signed_in_client
+
 
 EVENT_ID = ObjectId()
 EVENT = {
@@ -28,10 +28,10 @@ class DecisionEndpointTest(unittest.TestCase):
             self.addCleanup(patcher.stop)
         self.EventRepository.get_by_id.return_value = EVENT
         self.DecisionRepository.add.return_value = MagicMock(inserted_id=ObjectId())
-        self.api = TestClient(app)
+        self.api = signed_in_client()
 
     def decide(self, **body):
-        decision = {"course": 2, "reason": "Salvage is close.", "decided_by": "Sena", **body}
+        decision = {"course": 2, "reason": "Salvage is close.", **body}
         return self.api.post(f"/api/events/{EVENT_ID}/decisions", json=decision)
 
     def test_records_what_the_person_saw(self):
@@ -39,6 +39,7 @@ class DecisionEndpointTest(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         stored = self.DecisionRepository.add.call_args.args[0]
         self.assertEqual(stored["event_id"], str(EVENT_ID))
+        self.assertEqual(stored["decided_by"], "Sena")
         self.assertEqual(stored["course_name"], "Wait")
         self.assertFalse(stored["followed_recommendation"])
         self.assertEqual(stored["analysis_model"], "gemini-3.8-flash")
@@ -61,7 +62,6 @@ class DecisionEndpointTest(unittest.TestCase):
             {"course": None},
             {"course": 1, "other_action": "Both"},
             {"reason": ""},
-            {"decided_by": ""},
             {"course": 4},
         ]:
             with self.subTest(body=body):

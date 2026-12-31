@@ -38,9 +38,15 @@ Deneme modu ayrı bir veritabanı kullanır (`crisispilot_demo`). Her başlatı�
    npm run dev
    ```
 
-4. `http://localhost:3000` adresini aç. Denemen bitince iki terminalde de Ctrl+C'ye bas. Normal kullanıma dönmek için backend'i README'deki gibi başlat.
+4. `http://localhost:3000` adresini aç. Kullanıcı adı `demo`, şifre `crisispilot-demo`. Bu hesap yalnızca deneme veritabanında vardır; gerçek hesaplar burada, bu hesap da gerçek sistemde çalışmaz. Denemen bitince iki terminalde de Ctrl+C'ye bas. Normal kullanıma dönmek için backend'i README'deki gibi başlat.
 
 ## B. Ekranları dene
+
+### B0. Giriş
+
+- [ ] Yanlış bir şifreyle girmeyi dene. **Beklenen:** "The username or the password is wrong." yazar; hangisinin yanlış olduğunu söylemez. Art arda beş yanlış denemeden sonra bir dakika beklemen istenir.
+- [ ] Doğru şifreyle gir. **Beklenen:** sağ üstte `Demo user` ve **Sign out** görünür. Sayfayı yenilersen girişin kalır.
+- [ ] **Sign out** düğmesine bas, sonra `http://localhost:3000/decisions` adresini aç. **Beklenen:** kayıtlar yerine giriş ekranı gelir.
 
 ### B1. Ana sayfa
 
@@ -55,8 +61,8 @@ Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 
 ### B3. İnsan kararı ve kayıt
 
-- [ ] Aynı olayda **Decide** düğmesine bas. **Beklenen:** seçenek, gerekçe ve ad girilmeden **Record decision** düğmesi çalışmaz.
-- [ ] 1. seçeneği gerekçe ve adınla kaydet, ardından 2. seçeneği kaydet. Decision Log sayfasını aç. **Beklenen:** iki kayıt da durur; üstteki "Not followed", alttaki "Followed" yazar. Kayıtları değiştirecek ya da silecek bir düğme yoktur.
+- [ ] Aynı olayda **Decide** düğmesine bas. **Beklenen:** seçenek ve gerekçe girilmeden **Record decision** düğmesi çalışmaz. Ad sorulmaz, altta "Recorded as Demo user" yazar.
+- [ ] 1. seçeneği gerekçeyle kaydet, ardından 2. seçeneği kaydet. Decision Log sayfasını aç. **Beklenen:** iki kayıt da durur; üstteki "Not followed", alttaki "Followed" yazar. Kayıtları değiştirecek ya da silecek bir düğme yoktur.
 
 ### B4. Rota planlama
 
@@ -69,7 +75,7 @@ Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 
 - [ ] B4'ün üçüncü adımındaki gibi Bab el-Mandeb işaretsizken Singapore → Rotterdam hesapla ve alışılmış rotayı seç. Alttaki formda bir ad yaz, kalkışı olduğu gibi bırak, **Needed by** için 28 gün sonrasını, **Stock lasts until** için 26 gün sonrasını seç (yıl değişiyorsa yılına dikkat et; kalkıştan önceki bir **Needed by** günü kabul edilmez). **Track shipment** düğmesine bas, sonra Shipments sayfasını aç. **Beklenen:** iki alarm (Bab el-Mandeb ve Gulf of Suez). `DEMO: Old attack` rotanın üstünde olsa da alarm vermez, çünkü 30 günden eskidir.
 - [ ] "Effect on the destination" bölümüne bak. **Beklenen:** şu anki rotada zamanında varır. "If closed" altında yaklaşık 10 gün gecikir, geç kalır ve stok birkaç gün biter.
-- [ ] Bir alarmda **Reviewed, keep the route** ile gerekçe ve ad gir. **Beklenen:** alarm sayısı 1'e iner, gerekçen altında görünür.
+- [ ] Bir alarmda **Reviewed, keep the route** ile gerekçe gir. **Beklenen:** alarm sayısı 1'e iner, gerekçen altında görünür.
 - [ ] **Change the route** düğmesine basıp seçenekleri hesapla. Panel açıkken yukarıdan **Needed by** tarihini 60 gün sonrasına al. **Beklenen:** seçeneğin "too late" yazısı kendiliğinden "In time" olur.
 - [ ] Ümit Burnu rotasını seç, **Reason** kutusuna bir gerekçe yaz ve **Change to the selected route** düğmesine bas. Gerekçe yazılmadan düğme açılmaz. **Beklenen:** rota haritada değişir, alarm kalmaz, değişiklik "Route changes" altında gerekçesiyle durur.
 - [ ] **Stop tracking** düğmesine bas ve sorulunca onayla. **Beklenen:** gönderi listeden kalkar.
@@ -88,7 +94,7 @@ Bu adımda resmî forma gitmeyin: uydurma bir olay gerçek bir kuruma gönderilm
 - [ ] Bab el-Mandeb işaretini kaldırıp Strait of Hormuz'u işaretle. **Beklenen:** 96 çift etkilenir ve 96'sı da rotasız kalır. En çok etkilenen limanlar Birleşik Arap Emirlikleri'ndedir.
 - [ ] Yalnızca Bosporus'u işaretle. **Beklenen:** %0 çıkar, ama üstte 50 limandan hiçbirinin buradan geçmediği ve Karadeniz limanlarının yine de kapanabileceği yazar.
 - [ ] B5'te takip ettiğin bir gönderi hâlâ listedeyse ve yolu kapalı geçitten geçiyorsa **Beklenen:** "Your shipments" altında adı görünür.
-- [ ] Yalnızca Strait of Hormuz işaretliyken soldaki **Save this scenario** bölümüne bir ad ve kendi adını yazıp **Save**'e bas. Sonra Suez Canal ile bir tane daha kaydet. **Beklenen:** ikisi de "Saved scenarios" tablosunda alt alta görünür, yüzdeleri ve ek süreleri karşılaştırılabilir.
+- [ ] Yalnızca Strait of Hormuz işaretliyken soldaki **Save this scenario** bölümüne senaryo için bir ad yazıp **Save**'e bas. Sonra Suez Canal ile bir tane daha kaydet. **Beklenen:** ikisi de "Saved scenarios" tablosunda alt alta görünür, yüzdeleri ve ek süreleri karşılaştırılabilir.
 - [ ] Tablodan bir senaryoyu aç. **Beklenen:** kaydedildiği andaki sonuçlar, kim ve ne zaman kaydettiği görünür. **Calculate again with today's shipments** aynı geçitleri kapalı olarak Impact Analysis sayfasında açar.
 
 ### B8. Bağlantı kesilirse
@@ -109,7 +115,7 @@ Elasticsearch'ü sonradan açtıysan `scripts.demo` komutunu yeniden başlat. Ge
 .\.venv\Scripts\python.exe -m scripts.load_historical_events
 ```
 
-- [ ] Live Events sayfasında yukarıdaki arama kutusuna `mis` yaz. **Beklenen:** yalnızca `DEMO: Missile attack on a container ship` olayı kalır; kelimeyi bitirmek gerekmez. Sonra Dashboard'a geç. **Beklenen:** arama kutusu boşalır, yazmaya başlayınca sayfa değişmez, **Enter**'a basınca Live Events açılır. (Bu adım yapay zekâ kullanmaz, yalnızca Elasticsearch gerektirir.)
+- [ ] Live Events sayfasında yukarıdaki arama kutusuna `mis` yaz. **Beklenen:** yalnızca `DEMO: Missile attack on a container ship` olayı kalır; kelimeyi bitirmek gerekmez. Sonra Dashboard'a geçip geri dön. **Beklenen:** arama kutusu yalnızca Live Events'te görünür ve geri dönünce boştur. (Bu adım yapay zekâ kullanmaz, yalnızca Elasticsearch gerektirir.)
 - [ ] Live Events, **Incoming News**: `DEMO: Storm closes a port` haberinde **Analyze** düğmesine bas. **Beklenen:** iki dakika kadar sonra üç hareket tarzı, tam bir öneri ve kaynak etiketleri.
 - [ ] Assistant: "Mersin'den Singapur'a Süveyş kapalıyken nasıl gideriz?" yaz. **Beklenen:** anlaşılan limanlar ve kapalı geçit yazılır, rotalar hesaplanır.
 - [ ] Assistant: "Gemilerimde alarm var mı?" yaz. **Beklenen:** Shipments sayfasındaki alarmlarla aynı bilgi.
@@ -152,6 +158,8 @@ npm run build
 | `test_shipments.py` | Konum tahmini, alarm, rota değişikliği, gecikme ve stok hesabı |
 | `test_assistant.py` | Mesajın anlaşılması, bilinmeyen liman ve geçit |
 | `test_evaluation.py`, `test_rating.py` | Değerlendirme ve puanlama hesabı |
+| `test_impact.py`, `test_scenarios.py` | Etki hesabı ve kaydedilen senaryolar |
+| `test_auth.py` | Giriş yapmadan hiçbir veriye ulaşılamaması, şifre ve oturum |
 | `test_case_study.py` | Kriz karşılaştırmasının sayımı |
 | `test_incident_reports.py` | Rapor taslağında tahmin ve yapay zekâ değerlendirmesi olmaması |
 | `test_demo.py` | Deneme modunun gerçek veritabanına dokunmaması |

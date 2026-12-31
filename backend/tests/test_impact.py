@@ -5,11 +5,10 @@ from unittest.mock import patch
 
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.services.container_network import find_all_routes
 from app.services.route_service import CAPES, PASSAGES, find_route, get_ports
+from tests.signed_in import signed_in_client
 
 NAMES = PASSAGES.keys() | CAPES.keys()
 
@@ -28,7 +27,7 @@ class ImpactTest(unittest.TestCase):
         })
         patcher.start()
         self.addCleanup(patcher.stop)
-        self.api = TestClient(app)
+        self.api = signed_in_client()
 
     def assess(self, *closed):
         response = self.api.get("/api/impact", params={"closed": closed})

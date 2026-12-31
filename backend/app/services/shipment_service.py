@@ -88,7 +88,7 @@ def list_shipments() -> dict:
     }
 
 
-def review_alert(shipment: dict, request: AlertReviewRequest) -> dict:
+def review_alert(shipment: dict, request: AlertReviewRequest, decided_by: str) -> dict:
     """Records that a person saw the alert and keeps the route."""
     _check_route_version(shipment, request.route_version)
     events, now = _recent_events(), utc_now()
@@ -96,7 +96,7 @@ def review_alert(shipment: dict, request: AlertReviewRequest) -> dict:
     if request.event_id not in {alert["eventId"] for alert in alerts}:
         raise ShipmentError("This event is no longer near the rest of the route.")
 
-    review = {**request.model_dump(), "decided_at": now}
+    review = {**request.model_dump(), "decided_by": decided_by, "decided_at": now}
     if not ShipmentRepository.add_review(shipment, review):
         raise ShipmentError(ROUTE_CHANGED)
     return present(
@@ -201,7 +201,7 @@ def assess_closure(
     }
 
 
-def reroute(shipment: dict, request: RerouteRequest) -> dict:
+def reroute(shipment: dict, request: RerouteRequest, decided_by: str) -> dict:
     """Puts the shipment on the chosen route, from its estimated position on."""
     _check_route_version(shipment, request.route_version)
     route = _choose(
@@ -213,7 +213,7 @@ def reroute(shipment: dict, request: RerouteRequest) -> dict:
     new_route = _stored_route(route, max(now, previous["started_at"]))
     change = {
         "decided_at": now,
-        "decided_by": request.decided_by,
+        "decided_by": decided_by,
         "reason": request.reason,
         "closed_passages": request.closed_passages,
         "previous_route": previous,

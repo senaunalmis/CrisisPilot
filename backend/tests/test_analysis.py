@@ -12,16 +12,15 @@ from unittest.mock import patch
 os.environ.setdefault("GEMINI_API_KEY", "test-key")
 
 import httpx
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.config.settings import settings
-from app.main import app
 from app.models.analysis import ResponseAnalysis
 from app.services import evren_client, gemini_service
 from app.services.dashboard_service import build_dashboard_metrics
 from app.services.elasticsearch_service import search_events
 from app.services.grounding_service import ground_analysis
+from tests.signed_in import signed_in_client
 
 
 def course(name, *claims) -> dict:
@@ -165,7 +164,7 @@ class AnalyzeEndpointTest(unittest.TestCase):
             patcher = patch.object(settings, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.api = TestClient(app)
+        self.api = signed_in_client()
 
     def analyze(self):
         return self.api.post("/api/analyze", json={"event": "Canal blocked"})
@@ -215,9 +214,10 @@ class AnalyzeEndpointTest(unittest.TestCase):
             patcher = patch.object(settings, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        sleep = patch.object(evren_client.time, "sleep")
-        self.sleep = sleep.start()
-        self.addCleanup(sleep.stop)
+        # Only the module of the client: the threads of MongoDB sleep too.
+        clock = patch.object(evren_client, "time")
+        self.sleep = clock.start().sleep
+        self.addCleanup(clock.stop)
         post = patch.object(evren_client.httpx, "post", side_effect=responses)
         self.post = post.start()
         self.addCleanup(post.stop)

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useReviewAlert } from '@/hooks/useShipments'
-import { getRefusal } from '@/services/shipmentService'
+import { getRefusal } from '@/services/getRefusal'
 import { Button } from '@/shared/ui'
 import type { ShipmentAlert } from '@/entities/types'
 import { ReasonForm } from './ReasonForm'

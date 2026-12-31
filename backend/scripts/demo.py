@@ -31,6 +31,7 @@ from pymongo.errors import PyMongoError
 from app import main as backend
 from app.database.mongodb import client, db
 from app.models.analysis import ResponseAnalysis
+from app.services.auth_service import save_account
 from app.services.elasticsearch_service import INDEX_NAME, create_index, es, index_event
 from app.services.grounding_service import ground_analysis
 from app.utils.clock import utc_now
@@ -38,6 +39,8 @@ from scripts.load_historical_events import DATASET, read_dataset
 
 PORT = 8000
 MODEL = "demo, written by hand"
+# Only for the demo database, which has nothing but invented data.
+DEMO_USER = {"username": "demo", "name": "Demo user", "password": "crisispilot-demo"}
 
 
 def build_analysis(location: dict, risk_score: int, summary: str, courses: list[dict]) -> dict:
@@ -157,6 +160,7 @@ def fill_database(now: datetime):
     client.drop_database(DEMO_DATABASE)
     db.events.insert_many(build_events(now))
     db.signals.insert_many(build_signals(now))
+    save_account(**DEMO_USER)
 
 
 def fill_index():
@@ -202,6 +206,7 @@ def main():
         backend.create_index = backend.create_historical_index = lambda: None
         print("Elasticsearch is not running. Everything works except new analyses and the search.")
     print(f"DEMO with invented events, database {DEMO_DATABASE}. Real data is not touched.")
+    print(f"Sign in as {DEMO_USER['username']} with the password {DEMO_USER['password']}")
     uvicorn.run(backend.app, port=PORT)
 
 
