@@ -7,18 +7,24 @@ previous query, but no shipments and no stored events.
 """
 import json
 
-from app.models.assistant import AssistantQuery, ChosenPort, PortMention, Speed, Understanding
-from app.repositories.event_repository import EventRepository
-from app.services.dashboard_service import get_analysis
+from app.models.assistant import (
+    AssistantQuery,
+    ChosenPort,
+    PortMention,
+    Speed,
+    Understanding,
+)
+from app.services.event_view import get_analysis, get_title
 from app.services.gemini_service import generate_validated
 from app.services.port_search import find_port
 from app.services.route_service import PASSAGES, RouteError, plan_routes
-from app.services.shipment_service import (
+from app.services.shipment_alerts import (
     ALERT_DISTANCE_KM,
     ALERT_MAX_AGE,
     find_events_near_route,
-    list_shipments,
+    get_recent_events,
 )
+from app.services.shipment_service import list_shipments
 from app.utils.clock import utc_now
 
 DEFAULT_SPEED_KNOTS = 14
@@ -168,8 +174,7 @@ def _answer_route(query: AssistantQuery) -> dict:
     except RouteError as error:
         return _problem(str(error))
 
-    now = utc_now()
-    events = EventRepository.created_since(now - ALERT_MAX_AGE)
+    now, events = utc_now(), get_recent_events()
 
     def summarize(route: dict) -> dict:
         nearby = find_events_near_route(route, speed, events, now)
@@ -217,7 +222,7 @@ def _answer_shipments(query: AssistantQuery) -> dict:
 
 
 def _answer_events(query: AssistantQuery) -> dict:
-    events = EventRepository.created_since(utc_now() - ALERT_MAX_AGE)
+    events = get_recent_events()
     events.sort(key=lambda event: get_analysis(event).get("risk_score") or 0, reverse=True)
     return {
         "type": "events",
@@ -228,7 +233,7 @@ def _answer_events(query: AssistantQuery) -> dict:
         "events": [
             {
                 "id": str(event["_id"]),
-                "title": event.get("title") or event.get("event_text", "")[:200],
+                "title": get_title(event),
                 "locationName": (get_analysis(event).get("location") or {}).get("name"),
                 "crisisLevel": get_analysis(event).get("crisis_level"),
                 "riskScore": get_analysis(event).get("risk_score"),

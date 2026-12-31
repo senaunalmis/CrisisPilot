@@ -8,13 +8,15 @@ first-hand facts about a ship, such as its position, and an analyzed event does
 not contain them. They stay empty for a person instead of being guessed, and no
 assessment of the AI model is used. Nothing is sent or stored.
 """
+from app.services.event_view import get_analysis, get_title
+
 FORM_URL = "https://shipping.nato.int/nsc/incident-reporting.aspx"
 
 
 def draft_incident_report(event: dict) -> dict:
-    position = _position_hint((event.get("response") or {}).get("location"))
+    position = _position_hint(get_analysis(event).get("location"))
     return {
-        "event_title": event.get("title") or event.get("event_text", "")[:200],
+        "event_title": get_title(event),
         "form_url": FORM_URL,
         # In the order of the form.
         "fields": [

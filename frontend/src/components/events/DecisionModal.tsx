@@ -8,13 +8,13 @@ import { DecisionHistory } from '@/components/decisions/DecisionHistory'
 import { useEventDecisions } from '@/hooks/useDecisions'
 import type { Event } from '@/entities/types'
 
-interface GenerateResponseModalProps {
+interface DecisionModalProps {
   isOpen: boolean
   onClose: () => void
   selectedEvent: Event | null
 }
 
-export const GenerateResponseModal = ({ isOpen, onClose, selectedEvent }: GenerateResponseModalProps) => {
+export const DecisionModal = ({ isOpen, onClose, selectedEvent }: DecisionModalProps) => {
   const decisions = useEventDecisions(selectedEvent?.id)
   if (!selectedEvent) return null
   const courses = selectedEvent.analysis?.courses_of_action ?? []

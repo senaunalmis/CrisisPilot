@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.models.route import RouteRequest
 from app.routes.event_lookup import find_event_or_404
-from app.services.dashboard_service import get_analysis
+from app.services.event_view import get_analysis
 from app.services.route_service import (
     RouteError,
     find_passages_near,
@@ -10,7 +10,7 @@ from app.services.route_service import (
     list_ports,
     plan_routes,
 )
-from app.services.shipment_service import find_events_near_route
+from app.services.shipment_alerts import find_events_near_route
 from app.services.traffic_service import TrafficError, get_traffic
 from app.utils.clock import utc_now
 

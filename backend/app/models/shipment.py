@@ -3,6 +3,7 @@ from typing import Annotated
 
 from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, field_validator
 
+from app.models.passages import PassageList, PortCode
 from app.utils.clock import utc_now
 
 MAX_DEPARTURE_DISTANCE = timedelta(days=365)
@@ -15,8 +16,8 @@ Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, m
 class RouteChoice(BaseModel):
     """One of the calculated routes, named by the passages it goes through."""
 
-    closed_passages: list[str] = []
-    passages: list[str]
+    closed_passages: PassageList = []
+    passages: PassageList
 
 
 class DeliveryNeeds(BaseModel):
@@ -37,8 +38,8 @@ class DeliveryNeeds(BaseModel):
 
 class ShipmentRequest(RouteChoice, DeliveryNeeds):
     name: ShortText
-    origin: str
-    destination: str
+    origin: PortCode
+    destination: PortCode
     # Close to zero, the arrival date would be too far away to calculate.
     speed_knots: Annotated[float, Field(ge=1, le=50)]
     too_large_for_panama: bool = False
@@ -53,7 +54,7 @@ class ShipmentRequest(RouteChoice, DeliveryNeeds):
 
 
 class RerouteOptionsRequest(BaseModel):
-    closed_passages: list[str] = []
+    closed_passages: PassageList = []
 
 
 class PersonalDecision(BaseModel):
@@ -67,4 +68,4 @@ class RerouteRequest(RouteChoice, PersonalDecision):
 
 
 class AlertReviewRequest(PersonalDecision):
-    event_id: str
+    event_id: Annotated[str, Field(max_length=50)]

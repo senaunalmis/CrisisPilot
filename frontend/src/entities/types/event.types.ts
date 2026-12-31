@@ -51,17 +51,3 @@ export interface Event {
     precedents?: Precedent[]
   }
 }
-
-export interface EventFilters {
-  status?: Event['status']
-  region?: string
-  minRiskScore?: number
-  maxRiskScore?: number
-}
-
-export interface EventListResponse {
-  events: Event[]
-  total: number
-  page: number
-  pageSize: number
-}

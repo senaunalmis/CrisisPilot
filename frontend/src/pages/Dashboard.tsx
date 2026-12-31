@@ -4,28 +4,30 @@ import { useEvents } from '@/hooks/useEvents'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import type { TelemetryMetric } from '@/entities/types'
 
+const getRiskStatus = (score: number | null): TelemetryMetric['status'] => {
+  if (score === null) return undefined
+  if (score >= 80) return 'critical'
+  return score >= 60 ? 'warning' : 'stable'
+}
+
 export const Dashboard = () => {
   const { data: metrics, isLoading, error, refetch } = useDashboardMetrics()
-  const { data: eventData } = useEvents()
-  const events = eventData?.events ?? []
+  const { data: events = [] } = useEvents()
 
   if (isLoading) {
     return (
       <main className="flex-1 p-gutter overflow-y-auto overflow-x-hidden flex flex-col gap-gutter">
-        {/* Top Telemetry Row Skeleton */}
         <div className="grid grid-cols-4 gap-gutter shrink-0">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="bg-surface-container-low border border-outline-variant rounded h-24 animate-pulse" />
           ))}
         </div>
 
-        {/* Main Workspace Skeleton */}
         <div className="grid grid-cols-12 grid-rows-2 gap-gutter flex-1 min-h-[500px]">
           <div className="col-span-8 row-span-2 bg-surface-container-low border border-outline-variant rounded animate-pulse" />
           <div className="col-span-4 row-span-2 bg-surface-container-low border border-outline-variant rounded animate-pulse" />
         </div>
 
-        {/* Table Skeleton */}
         <div className="bg-surface-container-low border border-outline-variant rounded h-64 animate-pulse" />
       </main>
     )
@@ -44,7 +46,7 @@ export const Dashboard = () => {
       label: 'Average Risk',
       value: metrics.averageRiskScore,
       maxValue: 100,
-      status: metrics.averageRiskScore === null ? undefined : metrics.averageRiskScore >= 80 ? 'critical' : metrics.averageRiskScore >= 60 ? 'warning' : 'stable',
+      status: getRiskStatus(metrics.averageRiskScore),
       icon: 'monitoring',
     },
     {
@@ -71,22 +73,18 @@ export const Dashboard = () => {
 
   return (
     <main className="flex-1 p-gutter overflow-y-auto overflow-x-hidden flex flex-col gap-gutter">
-      {/* Top Telemetry Row */}
       <div className="grid grid-cols-4 gap-gutter shrink-0">
-        {telemetry.map((metric, index) => (
-          <TelemetryCard key={index} metric={metric} />
+        {telemetry.map((metric) => (
+          <TelemetryCard key={metric.label} metric={metric} />
         ))}
       </div>
 
-      {/* Main Workspace: Bento Layout */}
       <div className="grid grid-cols-12 grid-rows-2 gap-gutter flex-1 min-h-[500px]">
-        {/* Center Map Area (Spans 8 cols, 2 rows) */}
         <RiskHeatmap events={events} />
 
         <RecentAnalyses events={newestFirst.slice(0, 8)} />
       </div>
 
-      {/* Bottom Data Table */}
       <HighRiskRegionsTable regions={byRisk} />
     </main>
   )

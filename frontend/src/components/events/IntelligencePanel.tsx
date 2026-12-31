@@ -52,13 +52,12 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onDecide, onSha
             </a>
           )}
         </div>
-        <button onClick={onEventClose} className="text-on-surface-variant hover:text-on-surface">
+        <button onClick={onEventClose} aria-label="Close" className="text-on-surface-variant hover:text-on-surface">
           <Icon name="close" />
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-density-med space-y-6">
-        {/* AI Summary */}
         <div className="space-y-2">
           <h3 className="text-label-caps font-label-caps text-on-surface-variant flex items-center gap-2">
             <Icon name="smart_toy" className="text-[14px]" />
@@ -102,7 +101,6 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onDecide, onSha
           Draft incident report
         </Link>
 
-        {/* Action Buttons */}
         <div className="flex gap-2 pt-4 border-t border-outline-variant">
           <button
             onClick={onDecide}
@@ -112,6 +110,8 @@ export const IntelligencePanel = ({ selectedEvent, onEventClose, onDecide, onSha
           </button>
           <button
             onClick={onShare}
+            aria-label="Copy a short briefing"
+            title="Copy a short briefing"
             className="w-10 bg-transparent border border-outline-variant rounded flex items-center justify-center hover:bg-surface-variant transition-colors"
           >
             <Icon name="share" className="text-on-surface" />

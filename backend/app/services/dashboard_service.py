@@ -1,5 +1,4 @@
-def get_analysis(event: dict) -> dict:
-    return event.get("analysis") or event.get("response") or {}
+from app.services.event_view import get_analysis
 
 
 def build_dashboard_metrics(events: list[dict], decided_event_ids: set[str]) -> dict:

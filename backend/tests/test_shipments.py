@@ -9,7 +9,8 @@ os.environ.setdefault("GEMINI_API_KEY", "test-key")
 from bson import ObjectId
 
 from app.services.route_service import PASSAGES
-from app.services.shipment_service import locate, present
+from app.services.shipment_service import present
+from app.services.voyage import locate
 from tests.signed_in import signed_in_client
 
 NOW = datetime(2027, 1, 10, 12, tzinfo=timezone.utc)
@@ -30,13 +31,18 @@ def event(location, **changes):
 
 class ShipmentTest(unittest.TestCase):
     def setUp(self):
-        for name in ("ShipmentRepository", "EventRepository", "utc_now"):
-            patcher = patch(f"app.services.shipment_service.{name}")
-            setattr(self, name, patcher.start())
+        for target in (
+            "app.services.shipment_service.ShipmentRepository",
+            "app.services.shipment_alerts.EventRepository",
+            "app.services.shipment_service.utc_now",
+        ):
+            patcher = patch(target)
+            setattr(self, target.rsplit(".", 1)[1], patcher.start())
             self.addCleanup(patcher.stop)
-        clock = patch("app.models.shipment.utc_now", return_value=NOW)
-        clock.start()
-        self.addCleanup(clock.stop)
+        for module in ("models.shipment", "services.shipment_alerts"):
+            clock = patch(f"app.{module}.utc_now", return_value=NOW)
+            clock.start()
+            self.addCleanup(clock.stop)
 
         self.utc_now.return_value = NOW
         self.EventRepository.created_since.return_value = []

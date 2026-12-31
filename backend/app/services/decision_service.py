@@ -4,10 +4,10 @@ The record keeps what the person saw: the course they chose, what the AI
 recommended, the model and how many statements cited a source. This allows
 later questions such as how often the recommendation was followed.
 """
-from datetime import datetime, timezone
-
 from app.models.decision import DecisionRequest
 from app.repositories.decision_repository import DecisionRepository
+from app.services.event_view import get_analysis, get_title
+from app.utils.clock import utc_now
 
 
 class DecisionError(Exception):
@@ -15,7 +15,7 @@ class DecisionError(Exception):
 
 
 def record_decision(event: dict, request: DecisionRequest, decided_by: str) -> dict:
-    analysis = event.get("response") or {}
+    analysis = get_analysis(event)
     courses = analysis.get("courses_of_action") or []
     recommended = analysis.get("recommended_course")
 
@@ -24,8 +24,8 @@ def record_decision(event: dict, request: DecisionRequest, decided_by: str) -> d
 
     decision = {
         "event_id": str(event["_id"]),
-        "event_title": event.get("title") or event.get("event_text", "")[:200],
-        "decided_at": datetime.now(timezone.utc),
+        "event_title": get_title(event),
+        "decided_at": utc_now(),
         "decided_by": decided_by,
         "course": request.course,
         "course_name": courses[request.course - 1]["name"] if request.course else None,

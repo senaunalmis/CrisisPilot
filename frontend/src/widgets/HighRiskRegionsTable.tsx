@@ -3,22 +3,16 @@ import { Card, Badge } from '@/shared/ui'
 import type { Event } from '@/entities/types'
 import { formatMetric } from '@/utils/formatMetric'
 
+const BADGE_VARIANTS: Partial<Record<Event['status'], 'critical' | 'elevated'>> = {
+  critical: 'critical',
+  elevated: 'elevated',
+}
+
 interface HighRiskRegionsTableProps {
   regions: Event[]
 }
 
 export const HighRiskRegionsTable = ({ regions }: HighRiskRegionsTableProps) => {
-  const getStatusBadge = (status: Event['status']) => {
-    switch (status) {
-      case 'critical':
-        return 'critical'
-      case 'elevated':
-        return 'elevated'
-      default:
-        return 'normal'
-    }
-  }
-
   const getRiskScoreColor = (score: number | null) => {
     if (score === null) return 'text-on-surface-variant'
     if (score >= 90) return 'text-[#F85149]'
@@ -60,7 +54,7 @@ export const HighRiskRegionsTable = ({ regions }: HighRiskRegionsTableProps) => 
                 </td>
                 <td className="py-2 px-density-med text-on-surface-variant">{region.primaryThreatVector}</td>
                 <td className="py-2 px-density-med text-right">
-                  <Badge variant={getStatusBadge(region.status)}>{region.status}</Badge>
+                  <Badge variant={BADGE_VARIANTS[region.status] ?? 'normal'}>{region.status}</Badge>
                 </td>
               </tr>
             ))}

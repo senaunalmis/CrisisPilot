@@ -1,36 +1,19 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 
-interface SearchContextType {
+interface SearchContextValue {
   search: string
   setSearch: (value: string) => void
 }
 
-const SearchContext = createContext<SearchContextType | null>(null)
+const SearchContext = createContext<SearchContextValue | null>(null)
 
-export const SearchProvider = ({
-  children,
-}: {
-  children: React.ReactNode
-}) => {
+export const SearchProvider = ({ children }: { children: ReactNode }) => {
   const [search, setSearch] = useState('')
-
-  return (
-    <SearchContext.Provider
-      value={{
-        search,
-        setSearch,
-      }}
-    >
-      {children}
-    </SearchContext.Provider>
-  )
+  return <SearchContext.Provider value={{ search, setSearch }}>{children}</SearchContext.Provider>
 }
 
 export const useSearch = () => {
-  const ctx = useContext(SearchContext)
-
-  if (!ctx)
-    throw new Error('useSearch must be inside SearchProvider')
-
-  return ctx
+  const context = useContext(SearchContext)
+  if (!context) throw new Error('useSearch must be used inside SearchProvider')
+  return context
 }

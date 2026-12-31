@@ -1,12 +1,6 @@
 import json
 
+
 def parse_json_response(text: str):
-
-    cleaned = (
-        text
-        .replace("```json", "")
-        .replace("```", "")
-        .strip()
-    )
-
-    return json.loads(cleaned)
+    """Models sometimes put their JSON inside a Markdown code block."""
+    return json.loads(text.replace("```json", "").replace("```", ""))

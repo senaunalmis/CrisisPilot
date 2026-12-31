@@ -1,16 +1,9 @@
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 
 from app.config.settings import settings
 from app.models.auth import SignInRequest
 from app.routes.current_user import SESSION_COOKIE, SessionToken
-from app.services.auth_service import (
-    ATTEMPT_WINDOW,
-    SESSION_LENGTH,
-    TooManyAttempts,
-    find_user,
-    sign_in,
-    sign_out,
-)
+from app.services.auth_service import SESSION_LENGTH, find_user, sign_in, sign_out
 
 router = APIRouter()
 
@@ -25,15 +18,9 @@ def get_session(token: SessionToken = None):
 
 
 @router.post("/auth/session")
-def create_session(request: SignInRequest, response: Response):
-    try:
-        signed_in = sign_in(request.username, request.password)
-    except TooManyAttempts as error:
-        raise HTTPException(
-            status_code=429,
-            detail="Too many attempts. Wait a minute and try again.",
-            headers={"Retry-After": str(int(ATTEMPT_WINDOW.total_seconds()))},
-        ) from error
+def create_session(credentials: SignInRequest, request: Request, response: Response):
+    address = request.client.host if request.client else "unknown"
+    signed_in = sign_in(credentials.username, credentials.password, address)
     if signed_in is None:
         raise HTTPException(status_code=401, detail="The username or the password is wrong.")
 

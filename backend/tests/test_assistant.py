@@ -56,7 +56,7 @@ class AssistantTest(unittest.TestCase):
     def setUp(self):
         for target in (
             "app.services.assistant_service.generate_validated",
-            "app.services.assistant_service.EventRepository",
+            "app.services.shipment_alerts.EventRepository",
             "app.services.assistant_service.list_shipments",
         ):
             patcher = patch(target)

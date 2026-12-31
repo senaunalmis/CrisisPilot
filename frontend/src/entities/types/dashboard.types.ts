@@ -2,10 +2,8 @@ export interface TelemetryMetric {
   label: string
   value: number | null
   maxValue?: number
-  unit?: string
-  trend?: number
   status?: 'warning' | 'stable' | 'critical' | 'normal'
-  icon?: string
+  icon: string
 }
 
 /** Plain counts and averages of the stored analyses. */

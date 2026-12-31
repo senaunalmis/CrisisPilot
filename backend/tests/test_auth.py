@@ -11,7 +11,13 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.models.auth import MAX_PASSWORD_LENGTH
 from app.services import auth_service
-from app.services.auth_service import MAX_ATTEMPTS, SESSION_LENGTH, AccountError, save_account
+from app.services.auth_service import (
+    SESSION_LENGTH,
+    AccountError,
+    account_attempts,
+    address_attempts,
+    save_account,
+)
 from app.utils.clock import utc_now
 
 PASSWORD = "correct horse battery"
@@ -54,12 +60,13 @@ class AuthTest(unittest.TestCase):
         for patcher in (
             patch.object(auth_service, "UserRepository", self.users),
             patch.object(auth_service, "SessionRepository", self.sessions),
-            patch.dict(auth_service._attempts, clear=True),
             # Other tests leave a signed in person behind.
             patch.dict(app.dependency_overrides, clear=True),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
+        account_attempts.reset()
+        address_attempts.reset()
         save_account("Sena", "Sena, analyst", PASSWORD)
         self.api = TestClient(app)
 
@@ -115,15 +122,28 @@ class AuthTest(unittest.TestCase):
         self.assertIsNone(self.session_user())
 
     def test_guessing_is_slowed_down(self):
-        for _ in range(MAX_ATTEMPTS):
+        for _ in range(account_attempts.limit):
             self.assertEqual(self.sign_in(password="wrong password").status_code, 401)
         self.assertEqual(self.sign_in().status_code, 429)
+        # Somebody at another address is not locked out by it.
+        elsewhere = TestClient(app, client=("192.0.2.7", 50000))
+        credentials = {"username": "sena", "password": PASSWORD}
+        self.assertEqual(elsewhere.post("/api/auth/session", json=credentials).status_code, 200)
+
         later = utc_now() + timedelta(minutes=2)
-        with patch.object(auth_service, "utc_now", return_value=later):
+        with patch("app.services.rate_limiter.utc_now", return_value=later):
             self.assertEqual(self.sign_in().status_code, 200)
 
+    def test_one_address_cannot_try_many_accounts(self):
+        with patch.object(auth_service, "_matches", return_value=False):
+            answers = [
+                self.sign_in(username=f"user{number}").status_code
+                for number in range(address_attempts.limit + 1)
+            ]
+        self.assertEqual(answers[-2:], [401, 429])
+
     def test_signing_in_often_is_no_guessing(self):
-        for _ in range(MAX_ATTEMPTS + 1):
+        for _ in range(account_attempts.limit + 1):
             self.assertEqual(self.sign_in().status_code, 200)
 
     def test_a_session_ends_by_itself(self):
