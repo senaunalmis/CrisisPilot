@@ -53,9 +53,6 @@ export const SignIn = () => {
             {getRefusal(signIn.error, 'Signing in did not work. Is the backend running?')}
           </p>
         )}
-        <p className="text-[11px] text-on-surface-variant">
-          Accounts are created on the computer that runs CrisisPilot, with scripts/add_user.py.
-        </p>
       </form>
     </Card>
   )

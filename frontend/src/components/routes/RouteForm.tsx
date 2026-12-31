@@ -54,6 +54,7 @@ export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, plan
     prefill ? findPortText(options, prefill.destination) : readLastLine().destination
   )
   const [speed, setSpeed] = useState(prefill?.speed || DEFAULT_SPEED_KNOTS)
+  const [isTooLargeForPanama, setIsTooLargeForPanama] = useState(false)
   const [closedPassages, setClosedPassages] = useState(prefill?.closedPassages ?? affectedPassages)
 
   const originCode = useMemo(() => findPort(options.ports, origin)?.code, [options.ports, origin])
@@ -86,6 +87,7 @@ export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, plan
       destination: destinationCode,
       closed_passages: closedPassages,
       speed_knots: speedKnots,
+      too_large_for_panama: isTooLargeForPanama,
     })
   }
 
@@ -128,6 +130,19 @@ export const RouteForm = ({ options, affectedPassages, prefill, isPlanning, plan
           onChange={(event) => setSpeed(event.target.value)}
           className="w-20 bg-surface-container-lowest border border-outline-variant rounded px-2 py-1 text-sm text-on-surface"
         />
+      </label>
+
+      <label className="flex items-start gap-2 text-[11px] text-on-surface-variant">
+        <input
+          type="checkbox"
+          checked={isTooLargeForPanama}
+          onChange={(event) => setIsTooLargeForPanama(event.target.checked)}
+          className="mt-0.5"
+        />
+        <span>
+          <span className="block text-on-surface">The ship is too large for the Panama Canal</span>
+          Longer than 370.33 m or wider than 51.25 m. The draft limit changes with the water level; ask the canal.
+        </span>
       </label>
 
       <button

@@ -197,6 +197,8 @@ Calculates alternative sea routes when a passage such as the Suez Canal is close
 
 Routes come from a shortest path algorithm, not from an AI model. The network and ports are from the [searoute](https://github.com/genthalili/searoute-py) package (Oak Ridge National Laboratory and Eurostat shipping lanes, UN/LOCODE ports). Results cover distance and sailing time only and are not for navigation.
 
+A person can mark the ship as too large for the Panama Canal: longer than 370.33 m or wider than 51.25 m ([Panama Canal Authority, OP Notice to Shipping N-1-2025](https://pancanal.com/wp-content/uploads/2021/08/N01-2025-Vessel-Requirements.pdf)). Then no route uses the canal, neither the usual one nor an alternative, also when the route of the tracked shipment is changed later. The option is off by default. The draft limit is not checked, because the canal changes it with the water level of Gatun Lake. The Assistant, the Impact Analysis and the case study below do not consider the size of ships.
+
 ### Observed ship traffic
 
 The Route Planner and the Shipments page show how many ships a day really pass through each passage, compared with a normal year and with the same week a year ago. A headline says that something happened; the traffic shows whether ships stopped coming. It only informs: no passage is marked as closed because of it.
@@ -235,7 +237,7 @@ The assistant changes nothing. The model receives the message and the previous q
 .\.venv\Scripts\python.exe -m scripts.case_study
 ```
 
-The comparison shows whether the direction is right, not the amount: every pair of ports counts the same, and the traffic has other causes too, such as the drought at the Panama Canal in 2023 and 2024. The planner does not know such limits or the size of ships. For part of the routes between East Asia and Europe it therefore proposes the Panama Canal first, unless a person marks it as closed.
+The comparison shows whether the direction is right, not the amount: every pair of ports counts the same, and the traffic has other causes too, such as the drought at the Panama Canal in 2023 and 2024. The planner does not know such limits, and the case study leaves the option for large ships off. For part of the routes between East Asia and Europe it therefore proposes the Panama Canal first, unless a person marks it as closed.
 
 ---
 

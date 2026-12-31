@@ -118,6 +118,7 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
           <RouteResults
             options={options}
             selectedIndex={selectedIndex}
+            isTooLargeForPanama={shipment.tooLargeForPanama}
             onSelect={(index) => show(options, index)}
           />
           {plan.data && (

@@ -28,10 +28,11 @@ export const getRouteOptions = ({ usual, isUsualOpen, alternatives }: RoutePlan)
 interface RouteResultsProps {
   options: RouteOption[]
   selectedIndex: number
+  isTooLargeForPanama: boolean
   onSelect: (index: number) => void
 }
 
-export const RouteResults = ({ options, selectedIndex, onSelect }: RouteResultsProps) => (
+export const RouteResults = ({ options, selectedIndex, isTooLargeForPanama, onSelect }: RouteResultsProps) => (
   <div className="p-density-med space-y-2">
     {options.length === 1 && options[0].isClosed && (
       <p role="alert" className="text-sm text-[#d29922]">
@@ -73,8 +74,11 @@ export const RouteResults = ({ options, selectedIndex, onSelect }: RouteResultsP
       </button>
     ))}
     <p className="text-[11px] text-on-surface-variant">
-      Sailing time only. Port time, canal queues, ship size limits, weather, and security are not included. For
-      planning, not for navigation.
+      {isTooLargeForPanama
+        ? 'No route uses the Panama Canal, because the ship is too large for it. '
+        : 'The size of the ship is not checked. '}
+      Sailing time only. Port time, canal queues, weather, and security are not included. For planning, not for
+      navigation.
     </p>
   </div>
 )

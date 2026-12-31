@@ -45,6 +45,7 @@ export interface Shipment {
   origin: { code: string; name: string }
   destination: { code: string; name: string }
   speedKnots: number
+  tooLargeForPanama: boolean
   status: 'planned' | 'underway' | 'arrived'
   /** Rises with every route change */
   routeVersion: number
@@ -83,6 +84,7 @@ export interface ShipmentRequest extends DeliveryNeeds {
   origin: string
   destination: string
   speed_knots: number
+  too_large_for_panama: boolean
   departed_at: string
   closed_passages: string[]
   passages: string[]

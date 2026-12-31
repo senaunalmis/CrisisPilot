@@ -32,6 +32,7 @@ from app.services.route_service import (
     find_passages_near,
     find_route,
     get_ports,
+    passages_too_small,
     plan_routes,
 )
 from app.utils.clock import utc_now
@@ -52,7 +53,11 @@ class ShipmentError(ValueError):
 def track_shipment(request: ShipmentRequest) -> dict:
     _check_needed_by(request.needed_by, request.departed_at)
     plan = plan_routes(
-        request.origin, request.destination, request.closed_passages, request.speed_knots
+        request.origin,
+        request.destination,
+        request.closed_passages,
+        request.speed_knots,
+        request.too_large_for_panama,
     )
     route = _choose([plan["usual"], *plan["alternatives"]], request.passages)
     ports = get_ports()
@@ -65,6 +70,7 @@ def track_shipment(request: ShipmentRequest) -> dict:
             "name": ports[request.destination]["name"],
         },
         "speed_knots": request.speed_knots,
+        "too_large_for_panama": request.too_large_for_panama,
         "needed_by": request.needed_by,
         "stock_until": request.stock_until,
         "created_at": utc_now(),
@@ -131,7 +137,10 @@ def plan_reroute(shipment: dict, closed_passages: list[str]) -> dict:
     current = {"distance_nm": progress["remaining_nm"]}
     options = []
     for route in find_distinct_routes(
-        turn["start"], turn["end"], frozenset(closed_passages), MAX_ALTERNATIVES
+        turn["start"],
+        turn["end"],
+        _too_small_for(shipment) | frozenset(closed_passages),
+        MAX_ALTERNATIVES,
     ):
         distance_nm = route["distance_nm"] + turn["to_start_nm"]
         options.append({
@@ -191,7 +200,9 @@ def assess_closure(
     if turn is None or find_passage_at(turn["position"], turn["start"], closed):
         return None
 
-    distance_nm = _distance_without(turn["start"], turn["end"], frozenset(closed))
+    distance_nm = _distance_without(
+        turn["start"], turn["end"], _too_small_for(shipment) | frozenset(closed)
+    )
     return {
         "closedPassages": closed,
         # None: no sea route is left.
@@ -346,6 +357,7 @@ def present(shipment: dict, events: list[dict], now: datetime) -> dict:
         "origin": shipment["origin"],
         "destination": shipment["destination"],
         "speedKnots": shipment["speed_knots"],
+        "tooLargeForPanama": _is_too_large_for_panama(shipment),
         "status": status,
         "routeVersion": len(shipment["route_changes"]),
         "position": progress["position"],
@@ -376,6 +388,15 @@ def find_open_shipment(shipment_id: str) -> dict | None:
 
 def _recent_events() -> list[dict]:
     return EventRepository.created_since(utc_now() - ALERT_MAX_AGE)
+
+
+def _is_too_large_for_panama(shipment: dict) -> bool:
+    # Shipments from before this option do not have the field.
+    return shipment.get("too_large_for_panama", False)
+
+
+def _too_small_for(shipment: dict) -> frozenset:
+    return passages_too_small(_is_too_large_for_panama(shipment))
 
 
 def _check_needed_by(needed_by: datetime | None, departed_at: datetime):
