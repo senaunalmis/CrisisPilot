@@ -70,6 +70,7 @@ Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 - [ ] Singapore (SGSIN) → Rotterdam (NLRTM) yazıp **Calculate routes** düğmesine bas. **Beklenen:** alışılmış rota kapalı (8.386 nm, 25 gün) ve altında kırmızı "Warning: passes about 23 km from the event" yazısı. En kısa alternatif Ümit Burnu'ndan geçer: 11.874 nm, 35,3 gün (+10,4 gün); bu kırmızı yazı onda yoktur, çünkü olaydan uzaktan geçer.
 - [ ] Bab el-Mandeb işaretini kaldırıp yeniden hesapla. **Beklenen:** alışılmış rota açık olur, ama altındaki kırmızı "Warning: passes about 23 km from the event" yazısı kalır. Geçidi açık saymak tehlikeyi ortadan kaldırmaz.
 - [ ] `DEMO: Attack on a tanker` olayından Singapore → Ain Sokhna (EGSOK) planla. **Beklenen:** Suez Canal işaretli olduğu hâlde rota açıktır, çünkü bu liman kanaldan önce gelir. Yine de olayın yakınından geçtiği yazar.
+- [ ] Shanghai (CNSHA) → New York (USNYC) planla, hiçbir geçit işaretli olmasın. **Beklenen:** rota Panama Kanalı'ndan geçer (10.674 nm, 31,8 gün). Sonra **The ship is too large for the Panama Canal** kutusunu işaretleyip yeniden hesapla. **Beklenen:** alışılmış rota Süveyş'ten geçer (12.386 nm, 36,9 gün) ve hiçbir seçenekte Panama Kanalı yoktur. Kutu her açılışta boş gelir.
 
 ### B5. Gönderi takibi, alarm ve etki hesabı
 

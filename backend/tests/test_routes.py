@@ -89,6 +89,25 @@ class RoutePlanTest(unittest.TestCase):
         self.assertNotIn(result["usual"], result["alternatives"])
 
 
+    def test_ship_too_large_for_panama_never_goes_through_it(self):
+        fits = plan("CNSHA", "USNYC")
+        self.assertIn("Panama Canal", fits["usual"]["passages"])
+
+        large = plan_routes("CNSHA", "USNYC", ["suez"], 14, too_large_for_panama=True)
+        routes = [large["usual"], *large["alternatives"]]
+        self.assertFalse(any("Panama Canal" in route["passages"] for route in routes))
+        # The canal is no closure for this ship: its usual route goes another way.
+        self.assertIn("Suez Canal", large["usual"]["passages"])
+        self.assertFalse(large["isUsualOpen"])
+        self.assertTrue(plan_routes("CNSHA", "USNYC", [], 14, True)["isUsualOpen"])
+
+    def test_large_ship_changes_nothing_away_from_panama(self):
+        self.assertEqual(
+            plan("SGSIN", "NLRTM")["usual"],
+            plan_routes("SGSIN", "NLRTM", [], 14, too_large_for_panama=True)["usual"],
+        )
+
+
 class CountryNameTest(unittest.TestCase):
     def test_country_names_are_readable(self):
         self.assertEqual(_country_name("United_arab_emirates"), "United Arab Emirates")

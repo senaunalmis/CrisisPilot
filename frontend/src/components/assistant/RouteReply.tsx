@@ -47,7 +47,7 @@ export const RouteReply = ({ answer }: { answer: RouteAnswer }) => {
         </p>
       )}
       <p className="text-[11px] text-on-surface-variant">
-        Sailing time only, without port time, canal queues or weather. For planning, not for navigation.
+        Sailing time only, without port time, canal queues, ship size or weather. For planning, not for navigation.
       </p>
       <Link to={buildPlannerLink(answer)} className="inline-block text-primary hover:underline">
         Show on the map in the Route Planner

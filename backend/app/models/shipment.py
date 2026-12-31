@@ -41,6 +41,7 @@ class ShipmentRequest(RouteChoice, DeliveryNeeds):
     destination: str
     # Close to zero, the arrival date would be too far away to calculate.
     speed_knots: Annotated[float, Field(ge=1, le=50)]
+    too_large_for_panama: bool = False
     departed_at: AwareDatetime
 
     @field_validator("departed_at")

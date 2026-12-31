@@ -43,6 +43,10 @@ PASSAGE_LIMITS = {
 # Ice and river passages that ordinary cargo ships cannot rely on.
 NEVER_USED = ["northwest", "bering", "don-volga"]
 
+# Longer than 370.33 m or wider than 51.25 m (Panama Canal Authority, OP Notice to
+# Shipping N-1-2025). The largest container ships are both. They pass through Suez.
+CLOSED_TO_LARGE_SHIPS = frozenset({"panama"})
+
 MAX_ALTERNATIVES = 3
 NEAR_PASSAGE_KM = 300
 # A point this close to the line of a passage lies on it.
@@ -143,8 +147,17 @@ def _passage_edges() -> list[tuple]:
     ]
 
 
+def passages_too_small(too_large_for_panama: bool) -> frozenset:
+    """Passages that this ship can never use, also when they are open."""
+    return CLOSED_TO_LARGE_SHIPS if too_large_for_panama else frozenset()
+
+
 def plan_routes(
-    origin: str, destination: str, closed_passages: list[str], speed_knots: float
+    origin: str,
+    destination: str,
+    closed_passages: list[str],
+    speed_knots: float,
+    too_large_for_panama: bool = False,
 ) -> dict:
     ports = get_ports()
 
@@ -158,13 +171,15 @@ def plan_routes(
     start, end = (
         (ports[code]["x"], ports[code]["y"]) for code in (origin, destination)
     )
-    usual = find_route(start, end, frozenset())
+    # The usual route is the one that this ship would take without a crisis.
+    too_small = passages_too_small(too_large_for_panama)
+    usual = find_route(start, end, too_small)
     if usual is None:
         raise RouteError("There is no sea route between these ports.")
 
     closed = frozenset(closed_passages)
     is_usual_open = closed.isdisjoint(usual["passages"])
-    options = find_distinct_routes(start, end, closed, MAX_ALTERNATIVES + 1)
+    options = find_distinct_routes(start, end, closed | too_small, MAX_ALTERNATIVES + 1)
     # The usual route is reported on its own and not again as an alternative.
     alternatives = [
         route for route in options if route["passages"] != usual["passages"]

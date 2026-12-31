@@ -317,6 +317,31 @@ class RerouteTest(ShipmentTest):
         self.assertEqual(change["previous_route"], shipment["route"])
         self.assertEqual(change["decided_by"], "Sena")
 
+    def test_too_large_ship_is_never_sent_through_panama(self):
+        line = {"origin": "CNSHA", "destination": "USNYC"}
+        via_suez = self.api.post(
+            "/api/routes", json={**line, "speed_knots": 14, "too_large_for_panama": True}
+        ).json()["usual"]["passages"]
+        shipment = self.stored(days_ago=2, **line, passages=via_suez, too_large_for_panama=True)
+
+        def option_passages():
+            options = self.post(shipment, "reroute-options", closed_passages=["suez"]).json()["options"]
+            self.assertTrue(options)
+            return [passage for option in options for passage in option["passages"]]
+
+        def delay():
+            return present(shipment, [event(BAB_EL_MANDEB)], NOW)["closure"]["impact"]["delayDays"]
+
+        self.assertTrue(present(shipment, [], NOW)["tooLargeForPanama"])
+        self.assertNotIn("Panama Canal", option_passages())
+        delay_of_large_ship = delay()
+
+        # Shipments from before this option do not have the field.
+        del shipment["too_large_for_panama"]
+        self.assertFalse(present(shipment, [], NOW)["tooLargeForPanama"])
+        self.assertIn("Panama Canal", option_passages())
+        self.assertLess(delay(), delay_of_large_ship)
+
     def test_open_route_ahead_is_the_current_one(self):
         shipment = self.stored(days_ago=5)
         [best, *_] = self.post(shipment, "reroute-options").json()["options"]

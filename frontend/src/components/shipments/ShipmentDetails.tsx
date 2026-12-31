@@ -37,6 +37,7 @@ export const ShipmentDetails = ({ shipment, passages, onStartReroute, onPreview 
       <p className="text-[11px] text-on-surface-variant">
         {shipment.speedKnots} knots
         {shipment.passages.length > 0 && ` · via ${shipment.passages.join(', ')}`}
+        {shipment.tooLargeForPanama && ' · too large for the Panama Canal'}
       </p>
 
       {shipment.alerts.length > 0 ? (

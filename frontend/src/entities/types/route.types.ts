@@ -43,6 +43,8 @@ export interface RoutePlanRequest {
   destination: string
   closed_passages: string[]
   speed_knots: number
+  /** The ship does not fit through the Panama Canal, so no route goes through it */
+  too_large_for_panama: boolean
 }
 
 export interface SeaRoute {

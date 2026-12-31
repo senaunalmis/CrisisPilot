@@ -92,8 +92,13 @@ export const RoutePlanner = () => {
             The routes could not be calculated.
           </p>
         )}
-        {routeOptions.length > 0 && (
-          <RouteResults options={routeOptions} selectedIndex={selectedIndex} onSelect={setSelectedIndex} />
+        {plan.variables && routeOptions.length > 0 && (
+          <RouteResults
+            options={routeOptions}
+            selectedIndex={selectedIndex}
+            isTooLargeForPanama={plan.variables.too_large_for_panama}
+            onSelect={setSelectedIndex}
+          />
         )}
         {plan.variables && routeOptions[selectedIndex] && !routeOptions[selectedIndex].isClosed && (
           <TrackShipmentForm request={plan.variables} route={routeOptions[selectedIndex].route} />
