@@ -50,6 +50,8 @@ export const Events = () => {
   }, [linkedEventId, handleEventOpen])
 
   useEffect(() => {
+    // An answer that arrives after the next letter was typed must not replace the newer one.
+    let isCurrent = true
     const searchEvents = async () => {
       if (!search.trim()) {
         setMatchingTexts(null)
@@ -58,11 +60,13 @@ export const Events = () => {
 
       try {
         const results = await eventService.searchEvents(search)
+        if (!isCurrent) return
 
         setMatchingTexts(new Set(results.map((result) => result.event_text)))
         setFeedTab('events')
       } catch (err) {
         console.error(err)
+        if (!isCurrent) return
         setMatchingTexts(null)
         setToastMessage('Search failed. Showing all events.')
         setShowToast(true)
@@ -71,7 +75,10 @@ export const Events = () => {
 
     const timeout = setTimeout(searchEvents, 500)
 
-    return () => clearTimeout(timeout)
+    return () => {
+      isCurrent = false
+      clearTimeout(timeout)
+    }
   }, [search])
 
   if (isLoading) return <LoadingState />
@@ -114,6 +121,11 @@ export const Events = () => {
           ) : (
             <EventFeed
               events={events}
+              emptyMessage={
+                matchingTexts && allEvents.length > 0
+                  ? `No analyzed event matches "${search.trim()}".`
+                  : 'No analyzed events.'
+              }
               selectedEvent={selectedEvent}
               onEventSelect={setSelectedEvent}
             />

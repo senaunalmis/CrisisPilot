@@ -57,7 +57,7 @@ Deneme modu ayrı bir veritabanı kullanır (`crisispilot_demo`). Her başlatı�
 Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 
 - [ ] Live Events sayfasında **Analyzed** sekmesine geç, `DEMO: Missile attack on a container ship` olayını seç. **Beklenen:** üç hareket tarzı ve "2 of 4 statements cite a source, 1 are assumptions, 1 cite a source the system did not give."
-- [ ] Hareket tarzlarındaki cümlelere bak. **Beklenen:** 1. seçenekte `EVT-001` kaynağı, 2. seçenekte "Assumption: no source", 3. seçenekte "Cites a source it was not given: EVT-999".
+- [ ] Hareket tarzlarındaki cümlelere bak. **Beklenen:** 1. seçenekte `EVT-001` kaynağı, 2. seçenekte "Assumption: no source", 3. seçenekte "Do not rely on this: the AI named a source that it was not given (EVT-999)". `EVT-999` diye bir kayıt yoktur; yapay zekânın kaynak uydurması durumunu göstermek için örneğe bilerek konmuştur.
 
 ### B3. İnsan kararı ve kayıt
 
@@ -67,24 +67,24 @@ Yapay zekânın uydurduğu kaynağın yakalandığını gösterir.
 ### B4. Rota planlama
 
 - [ ] Aynı olaydan **Find alternative routes** düğmesine bas. **Beklenen:** Bab el-Mandeb işaretli gelir ve yanında geçitlerin günlük gemi sayıları görünür.
-- [ ] Singapore (SGSIN) → Rotterdam (NLRTM) yazıp **Calculate routes** düğmesine bas. **Beklenen:** alışılmış rota kapalı (8.386 nm, 25 gün) ve altında "Passes about 23 km from the event". En kısa alternatif Ümit Burnu'ndan geçer: 11.874 nm, 35,3 gün (+10,4 gün), uyarı yok.
-- [ ] Bab el-Mandeb işaretini kaldırıp yeniden hesapla. **Beklenen:** alışılmış rota açık olur, ama olaya yakınlık uyarısı kalır.
+- [ ] Singapore (SGSIN) → Rotterdam (NLRTM) yazıp **Calculate routes** düğmesine bas. **Beklenen:** alışılmış rota kapalı (8.386 nm, 25 gün) ve altında kırmızı "Warning: passes about 23 km from the event" yazısı. En kısa alternatif Ümit Burnu'ndan geçer: 11.874 nm, 35,3 gün (+10,4 gün); bu kırmızı yazı onda yoktur, çünkü olaydan uzaktan geçer.
+- [ ] Bab el-Mandeb işaretini kaldırıp yeniden hesapla. **Beklenen:** alışılmış rota açık olur, ama altındaki kırmızı "Warning: passes about 23 km from the event" yazısı kalır. Geçidi açık saymak tehlikeyi ortadan kaldırmaz.
 - [ ] `DEMO: Attack on a tanker` olayından Singapore → Ain Sokhna (EGSOK) planla. **Beklenen:** Suez Canal işaretli olduğu hâlde rota açıktır, çünkü bu liman kanaldan önce gelir. Yine de olayın yakınından geçtiği yazar.
 
 ### B5. Gönderi takibi, alarm ve etki hesabı
 
-- [ ] B4'ün üçüncü adımındaki gibi Bab el-Mandeb işaretsizken Singapore → Rotterdam hesapla ve alışılmış rotayı seç. Alttaki formda bir ad yaz, kalkışı olduğu gibi bırak, **Needed by** için 28 gün sonrasını, **Stock lasts until** için 26 gün sonrasını seç. **Track shipment** düğmesine bas, sonra Shipments sayfasını aç. **Beklenen:** iki alarm (Bab el-Mandeb ve Gulf of Suez). `DEMO: Old attack` rotanın üstünde olsa da alarm vermez, çünkü 30 günden eskidir.
+- [ ] B4'ün üçüncü adımındaki gibi Bab el-Mandeb işaretsizken Singapore → Rotterdam hesapla ve alışılmış rotayı seç. Alttaki formda bir ad yaz, kalkışı olduğu gibi bırak, **Needed by** için 28 gün sonrasını, **Stock lasts until** için 26 gün sonrasını seç (yıl değişiyorsa yılına dikkat et; kalkıştan önceki bir **Needed by** günü kabul edilmez). **Track shipment** düğmesine bas, sonra Shipments sayfasını aç. **Beklenen:** iki alarm (Bab el-Mandeb ve Gulf of Suez). `DEMO: Old attack` rotanın üstünde olsa da alarm vermez, çünkü 30 günden eskidir.
 - [ ] "Effect on the destination" bölümüne bak. **Beklenen:** şu anki rotada zamanında varır. "If closed" altında yaklaşık 10 gün gecikir, geç kalır ve stok birkaç gün biter.
 - [ ] Bir alarmda **Reviewed, keep the route** ile gerekçe gir. **Beklenen:** alarm sayısı 1'e iner, gerekçen altında görünür.
 - [ ] **Change the route** düğmesine basıp seçenekleri hesapla. Panel açıkken yukarıdan **Needed by** tarihini 60 gün sonrasına al. **Beklenen:** seçeneğin "too late" yazısı kendiliğinden "In time" olur.
-- [ ] Ümit Burnu rotasını gerekçeyle seç. **Beklenen:** rota haritada değişir, alarm kalmaz, değişiklik "Route changes" altında gerekçesiyle durur.
+- [ ] Ümit Burnu rotasını seç, **Reason** kutusuna bir gerekçe yaz ve **Change to the selected route** düğmesine bas. Gerekçe yazılmadan düğme açılmaz. **Beklenen:** rota haritada değişir, alarm kalmaz, değişiklik "Route changes" altında gerekçesiyle durur.
 - [ ] **Stop tracking** düğmesine bas ve sorulunca onayla. **Beklenen:** gönderi listeden kalkar.
 
 ### B6. Olay raporu taslağı
 
 - [ ] Live Events, **Analyzed** sekmesinde `DEMO: Missile attack on a container ship` olayını seç ve **Draft incident report** düğmesine bas. **Beklenen:** NATO Shipping Centre formunun 19 alanı. Yalnızca olay açıklaması dolu gelir ve kaynağı yazar; risk puanı gibi yapay zekâ değerlendirmeleri yer almaz.
 - [ ] Enlem alanının altına bak. **Beklenen:** olayın yaklaşık konumu yalnızca ipucu olarak yazar, alan boştur, çünkü form geminin konumunu ister.
-- [ ] Bir iki alanı uydurma bilgiyle doldurup **Copy report** düğmesine bas ve bir metin dosyasına yapıştır. **Beklenen:** doldurmadığın zorunlu alanlarda `[TO BE COMPLETED]` yazar.
+- [ ] Bir iki alanı uydurma bilgiyle doldur. Tarih ve saatte yalnızca rakamları yaz. **Beklenen:** ayraçlar kendiliğinden gelir (`2026-12-30`, `14:30`). Sonra **Save as PDF** düğmesine bas ve açılan pencerede yazıcı olarak PDF'i seç. **Beklenen:** doldurmadığın zorunlu alanlarda `[TO BE COMPLETED]` yazar. **Copy as text** aynı raporu düz metin olarak kopyalar.
 
 Bu adımda resmî forma gitmeyin: uydurma bir olay gerçek bir kuruma gönderilmemeli. Sistem kendisi hiçbir şey göndermez.
 
@@ -115,7 +115,7 @@ Elasticsearch'ü sonradan açtıysan `scripts.demo` komutunu yeniden başlat. Ge
 .\.venv\Scripts\python.exe -m scripts.load_historical_events
 ```
 
-- [ ] Yukarıdaki arama kutusuna `missile` yaz. **Beklenen:** yalnızca `DEMO: Missile attack on a container ship` listelenir. (Bu adım yapay zekâ kullanmaz, yalnızca Elasticsearch gerektirir.)
+- [ ] Live Events sayfasında yukarıdaki arama kutusuna `mis` yaz. **Beklenen:** yalnızca `DEMO: Missile attack on a container ship` olayı kalır; kelimeyi bitirmek gerekmez. Sonra Dashboard'a geç. **Beklenen:** arama kutusu boşalır, yazmaya başlayınca sayfa değişmez, **Enter**'a basınca Live Events açılır. (Bu adım yapay zekâ kullanmaz, yalnızca Elasticsearch gerektirir.)
 - [ ] Live Events, **Incoming News**: `DEMO: Storm closes a port` haberinde **Analyze** düğmesine bas. **Beklenen:** iki dakika kadar sonra üç hareket tarzı, tam bir öneri ve kaynak etiketleri.
 - [ ] Assistant: "Mersin'den Singapur'a Süveyş kapalıyken nasıl gideriz?" yaz. **Beklenen:** anlaşılan limanlar ve kapalı geçit yazılır, rotalar hesaplanır.
 - [ ] Assistant: "Gemilerimde alarm var mı?" yaz. **Beklenen:** Shipments sayfasındaki alarmlarla aynı bilgi.

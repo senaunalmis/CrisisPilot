@@ -50,6 +50,9 @@ export interface Shipment {
   routeVersion: number
   /** Estimated from the departure time and the speed, [longitude, latitude] */
   position: [number, number]
+  /** Start of the first route */
+  departedAt: string
+  /** Start of the current route */
   startedAt: string
   arrivesAt: string
   neededBy: string | null

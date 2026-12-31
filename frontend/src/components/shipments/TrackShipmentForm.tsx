@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { useTrackShipment } from '@/hooks/useShipments'
 import { getRefusal } from '@/services/getRefusal'
 import type { RoutePlanRequest, SeaRoute } from '@/entities/types'
-import { fromDateInput } from '@/utils/dateInput'
-import { NeedFields } from './NeedFields'
+import { fromDateInput, openPicker } from '@/utils/dateInput'
+import { NeedFields, isNeedPossible } from './NeedFields'
 
 interface TrackShipmentFormProps {
   /** The request that the routes were calculated for */
@@ -22,7 +22,8 @@ export const TrackShipmentForm = ({ request, route }: TrackShipmentFormProps) =>
   const [departure, setDeparture] = useState(() => toLocalInput(new Date()))
   const [neededBy, setNeededBy] = useState('')
   const [stockUntil, setStockUntil] = useState('')
-  const isReady = name.trim() !== '' && departure !== ''
+  const departureDay = departure.slice(0, 10)
+  const isReady = name.trim() !== '' && departure !== '' && isNeedPossible(neededBy, departureDay)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -61,11 +62,13 @@ export const TrackShipmentForm = ({ request, route }: TrackShipmentFormProps) =>
         <input
           type="datetime-local"
           value={departure}
+          onClick={openPicker}
           onChange={(event) => setDeparture(event.target.value)}
           className={inputClass}
         />
       </label>
       <NeedFields
+        departureDay={departureDay}
         neededBy={neededBy}
         stockUntil={stockUntil}
         onNeededByChange={setNeededBy}

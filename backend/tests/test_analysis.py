@@ -18,6 +18,7 @@ from app.config.settings import settings
 from app.models.analysis import ResponseAnalysis
 from app.services import evren_client, gemini_service
 from app.services.dashboard_service import build_dashboard_metrics
+from app.services.elasticsearch_service import search_events
 from app.services.grounding_service import ground_analysis
 from tests.signed_in import signed_in_client
 
@@ -292,6 +293,13 @@ class AnalyzeEndpointTest(unittest.TestCase):
             response = self.api.get("/api/events/search", params={"q": "canal"})
         self.assertEqual(response.json(), {"results": [{"event_text": "x"}]})
         search.assert_called_once_with("canal")
+
+    def test_event_search_finds_a_word_that_is_still_being_typed(self):
+        with patch("app.services.elasticsearch_service.es") as es:
+            es.search.return_value = {"hits": {"hits": [{"_source": {"event_text": "Missile attack"}}]}}
+            self.assertEqual(search_events("mis"), [{"event_text": "Missile attack"}])
+        query = es.search.call_args.kwargs["query"]["multi_match"]
+        self.assertEqual((query["query"], query["type"], query["operator"]), ("mis", "bool_prefix", "and"))
 
 
 class DashboardMetricsTest(unittest.TestCase):

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useReviewAlert } from '@/hooks/useShipments'
 import { getRefusal } from '@/services/getRefusal'
+import { Button } from '@/shared/ui'
 import type { ShipmentAlert } from '@/entities/types'
 import { ReasonForm } from './ReasonForm'
 
@@ -42,9 +43,9 @@ export const AlertItem = ({ shipmentId, routeVersion, alert }: AlertItemProps) =
           />
         </div>
       ) : (
-        <button onClick={() => setIsReviewing(true)} className="mt-1 text-primary hover:underline">
+        <Button variant="outline" size="sm" onClick={() => setIsReviewing(true)} className="mt-2 w-full">
           Reviewed, keep the route
-        </button>
+        </Button>
       )}
       {review.isError && (
         <p role="alert" className="mt-1 text-[#d29922]">

@@ -1,29 +1,24 @@
 import type { Event } from '@/entities/types'
-import { formatMetric } from '@/utils/formatMetric'
+import { getExpectedOutcome } from '@/utils/expectedOutcome'
 
 interface ExpectedOutcomeMetricsProps {
   event: Event
 }
 
 export const ExpectedOutcomeMetrics = ({ event }: ExpectedOutcomeMetricsProps) => {
-  if (!event.analysis?.expected_outcome) return null
+  const figures = getExpectedOutcome(event)
+  if (figures.length === 0) return null
 
   return (
     <div>
       <div className="text-[10px] font-label-caps text-on-surface-variant mb-2">EXPECTED OUTCOME</div>
-      <div className="grid grid-cols-3 gap-2">
-        <div className="bg-surface-container border border-outline-variant p-2 rounded text-center">
-          <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">DELAY REDUCTION</div>
-          <div className="text-data-metric font-bold text-primary">{formatMetric(event.analysis.expected_outcome.delay_reduction_percent, { suffix: '%' })}</div>
-        </div>
-        <div className="bg-surface-container border border-outline-variant p-2 rounded text-center">
-          <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">COST SAVINGS</div>
-          <div className="text-data-metric font-bold text-[#238636]">{formatMetric(event.analysis.expected_outcome.cost_saving_percent, { suffix: '%' })}</div>
-        </div>
-        <div className="bg-surface-container border border-outline-variant p-2 rounded text-center">
-          <div className="text-[10px] font-label-caps text-on-surface-variant mb-1">RISK REDUCTION</div>
-          <div className="text-data-metric font-bold text-[#d29922]">{formatMetric(event.analysis.expected_outcome.risk_reduction_percent, { suffix: '%' })}</div>
-        </div>
+      <div className="flex gap-2">
+        {figures.map(({ label, value, color }) => (
+          <div key={label} className="flex-1 bg-surface-container border border-outline-variant p-2 rounded text-center">
+            <div className="text-[10px] font-label-caps text-on-surface-variant mb-1 uppercase">{label}</div>
+            <div className={`text-data-metric font-bold ${color}`}>{value}</div>
+          </div>
+        ))}
       </div>
     </div>
   )

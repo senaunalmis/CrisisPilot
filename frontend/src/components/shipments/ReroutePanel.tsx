@@ -3,6 +3,7 @@ import { RouteResults, type RouteOption } from '@/components/routes/RouteResults
 import { TrafficTable } from '@/components/routes/TrafficTable'
 import { useReroute, useRerouteOptions } from '@/hooks/useShipments'
 import { getRefusal } from '@/services/getRefusal'
+import { Button } from '@/shared/ui'
 import type { Passage, PersonalDecision, SeaRoute, Shipment } from '@/entities/types'
 import { ImpactLines } from './ImpactLines'
 import { ReasonForm } from './ReasonForm'
@@ -141,9 +142,9 @@ export const ReroutePanel = ({ shipment, passages, onPreview, onClose }: Reroute
         </p>
       )}
       {!options?.length && (
-        <button onClick={onClose} className="text-xs text-on-surface-variant hover:text-on-surface">
+        <Button variant="outline" size="sm" onClick={onClose} className="w-full">
           Cancel
-        </button>
+        </Button>
       )}
     </div>
   )

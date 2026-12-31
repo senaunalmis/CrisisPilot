@@ -18,10 +18,6 @@ export const SideNavBar = () => {
 
   return (
     <aside className="bg-surface-container border-r border-outline-variant w-20 hover:w-64 transition-all duration-300 flex flex-col z-40 shrink-0 group overflow-hidden">
-      <div className="p-4 border-b border-outline-variant hidden group-hover:block transition-opacity opacity-0 group-hover:opacity-100 whitespace-nowrap">
-        <div className="text-label-caps font-label-caps text-on-surface">Command Center</div>
-        <div className="text-[10px] text-on-surface-variant uppercase tracking-wider">Operational Intel</div>
-      </div>
       <div className="flex-1 py-density-high flex flex-col gap-unit">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path
